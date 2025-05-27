@@ -2,6 +2,14 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertPlantGreetingSchema, insertChallengeProgressSchema } from "@shared/schema";
+import Stripe from "stripe";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2025-04-30.basil",
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Plant Greetings API
@@ -89,6 +97,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error resetting progress:", error);
       res.status(500).json({ error: "Failed to reset progress" });
+    }
+  });
+
+  // Donation payment intent endpoint
+  app.post("/api/create-donation-intent", async (req, res) => {
+    try {
+      const { amount } = req.body;
+      
+      if (!amount || amount < 50) { // Minimum 50 cents
+        return res.status(400).json({ error: "Invalid donation amount" });
+      }
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount), // Amount already in cents
+        currency: "usd",
+        metadata: {
+          type: "donation",
+          app: "plant-greetings"
+        }
+      });
+
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      console.error("Error creating donation intent:", error);
+      res.status(500).json({ error: "Failed to create donation intent" });
     }
   });
 

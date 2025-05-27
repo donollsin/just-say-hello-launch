@@ -8,6 +8,7 @@ import Challenge from "@/pages/challenge";
 import DailyGreeting from "@/pages/daily-greeting";
 import Gallery from "@/pages/gallery";
 import Settings from "@/pages/settings";
+import Donate from "@/pages/donate";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/daily-greeting" component={DailyGreeting} />
       <Route path="/gallery" component={Gallery} />
       <Route path="/settings" component={Settings} />
+      <Route path="/donate" component={Donate} />
       <Route component={NotFound} />
     </Switch>
   );
