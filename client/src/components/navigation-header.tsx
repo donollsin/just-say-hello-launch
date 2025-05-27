@@ -1,5 +1,6 @@
-import { Sprout, Menu } from "lucide-react";
+import { Sprout, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 interface NavigationHeaderProps {
   onMenuClick?: () => void;
@@ -13,14 +14,15 @@ export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
           <Sprout className="text-forest text-xl" />
           <h1 className="font-nature font-bold text-lg text-forest">Plant Greetings</h1>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="p-2 rounded-full hover:bg-sage/10"
-          onClick={onMenuClick}
-        >
-          <Menu className="text-forest" />
-        </Button>
+        <Link href="/settings">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="p-2 rounded-full hover:bg-sage/10"
+          >
+            <Settings className="text-forest" />
+          </Button>
+        </Link>
       </div>
     </header>
   );
