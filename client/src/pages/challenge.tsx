@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Plus, Camera, Settings, Share2 } from "lucide-react";
+import { Plus, Camera, Settings, Share2, Heart } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
 import { ProgressRing } from "@/components/progress-ring";
 import { Button } from "@/components/ui/button";
