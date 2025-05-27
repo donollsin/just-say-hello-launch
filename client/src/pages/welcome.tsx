@@ -1,0 +1,179 @@
+import { useState } from "react";
+import { Link } from "wouter";
+import { Sprout, Leaf, Heart, Camera } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+
+export default function Welcome() {
+  const [currentStep, setCurrentStep] = useState(0);
+
+  const steps = [
+    {
+      title: "Welcome to Plant Greetings",
+      description: "A peaceful journey of mindful connection with nature",
+      content: (
+        <div className="text-center space-y-6">
+          <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
+            <img 
+              src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+              alt="Peaceful garden scene with morning dew" 
+              className="w-full h-48 object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
+            <div className="absolute bottom-4 left-4 right-4">
+              <h2 className="text-white font-nature text-2xl font-bold mb-2">Begin Your Journey</h2>
+              <p className="text-white/90 text-sm">5 days of mindful plant connections</p>
+            </div>
+          </div>
+          
+          <div className="prose prose-sm max-w-none text-center">
+            <p className="text-leaf/80 leading-relaxed font-light">
+              In the gentle rhythm of nature, we find peace. Over the next five days, 
+              you'll greet 25 plants with mindfulness and presence, creating a bridge 
+              between your inner world and the living earth around you.
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "How It Works",
+      description: "Simple steps to mindful plant connection",
+      content: (
+        <div className="space-y-6">
+          <div className="grid gap-4">
+            <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
+              <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
+                <Leaf className="text-forest w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-medium text-forest mb-1">Find Your Plants</h3>
+                <p className="text-sm text-leaf/70">
+                  Discover 5 different plants each day - indoors, outdoors, anywhere you feel called
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
+              <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
+                <Heart className="text-forest w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-medium text-forest mb-1">Mindful Greeting</h3>
+                <p className="text-sm text-leaf/70">
+                  Take a moment to truly see, appreciate, and connect with each plant
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
+              <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
+                <Camera className="text-forest w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-medium text-forest mb-1">Capture & Reflect</h3>
+                <p className="text-sm text-leaf/70">
+                  Take a photo and optionally write about your experience
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Ready to Begin?",
+      description: "Your 5-day journey awaits",
+      content: (
+        <div className="text-center space-y-6">
+          <div className="w-24 h-24 bg-forest/10 rounded-full flex items-center justify-center mx-auto">
+            <Sprout className="text-forest w-12 h-12" />
+          </div>
+          
+          <div className="space-y-4">
+            <h3 className="font-nature text-xl font-semibold text-forest">
+              25 Plants, 5 Days, Endless Peace
+            </h3>
+            <p className="text-leaf/70 leading-relaxed">
+              Each greeting is a moment of mindfulness, each photo a memory of connection. 
+              Start whenever you're ready, and let nature guide your journey.
+            </p>
+          </div>
+
+          <div className="bg-sage/10 rounded-xl p-4">
+            <p className="text-sm text-leaf/70">
+              <strong>Tip:</strong> This challenge works best when approached with openness and curiosity. 
+              There's no wrong way to greet a plant.
+            </p>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
+  const currentStepData = steps[currentStep];
+
+  return (
+    <div className="min-h-screen bg-natural">
+      <div className="max-w-md mx-auto px-4 py-8">
+        <Card className="shadow-lg border-sage/20">
+          <CardContent className="p-6">
+            {/* Progress indicators */}
+            <div className="flex justify-center space-x-2 mb-6">
+              {steps.map((_, index) => (
+                <div
+                  key={index}
+                  className={`w-2 h-2 rounded-full transition-colors ${
+                    index === currentStep
+                      ? "bg-forest"
+                      : index < currentStep
+                      ? "bg-sage"
+                      : "bg-sage/30"
+                  }`}
+                />
+              ))}
+            </div>
+
+            {/* Step content */}
+            <div className="mb-8">
+              <h1 className="font-nature text-2xl font-bold text-forest mb-2 text-center">
+                {currentStepData.title}
+              </h1>
+              <p className="text-leaf/60 text-center mb-6">
+                {currentStepData.description}
+              </p>
+              {currentStepData.content}
+            </div>
+
+            {/* Navigation */}
+            <div className="flex justify-between items-center">
+              <Button
+                variant="outline"
+                onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
+                disabled={currentStep === 0}
+                className="border-sage/30"
+              >
+                Previous
+              </Button>
+
+              {currentStep < steps.length - 1 ? (
+                <Button
+                  onClick={() => setCurrentStep(currentStep + 1)}
+                  className="bg-forest hover:bg-forest/90"
+                >
+                  Next
+                </Button>
+              ) : (
+                <Link href="/challenge">
+                  <Button className="bg-forest hover:bg-forest/90">
+                    Start Challenge
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

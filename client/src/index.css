@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 46 20% 96%; /* #F5F5DC */
+  --foreground: 120 25% 18%; /* #2F4F2F */
+  --muted: 60 15% 92%;
+  --muted-foreground: 120 15% 45%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 120 25% 18%;
+  --card: 0 0% 100%;
+  --card-foreground: 120 25% 18%;
+  --border: 120 25% 75%; /* #8FBC8F with opacity */
+  --input: 120 25% 85%;
+  --primary: 120 25% 35%; /* #4A7C59 */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 120 25% 75%; /* #8FBC8F */
+  --secondary-foreground: 120 25% 18%;
+  --accent: 36 30% 70%; /* #D2B48C */
+  --accent-foreground: 120 25% 18%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 60 9% 98%;
+  --ring: 120 25% 35%;
+  --radius: 0.75rem;
+  
+  /* Custom nature colors */
+  --forest: 120 25% 35%; /* #4A7C59 */
+  --sage: 120 25% 75%; /* #8FBC8F */
+  --earth: 36 30% 70%; /* #D2B48C */
+  --natural: 46 20% 96%; /* #F5F5DC */
+  --leaf: 120 25% 18%; /* #2F4F2F */
+}
+
+.dark {
+  --background: 120 15% 8%;
+  --foreground: 120 10% 90%;
+  --muted: 120 10% 15%;
+  --muted-foreground: 120 8% 65%;
+  --popover: 120 15% 8%;
+  --popover-foreground: 120 10% 90%;
+  --card: 120 15% 8%;
+  --card-foreground: 120 10% 90%;
+  --border: 120 10% 20%;
+  --input: 120 10% 20%;
+  --primary: 120 25% 45%;
+  --primary-foreground: 120 15% 8%;
+  --secondary: 120 10% 20%;
+  --secondary-foreground: 120 10% 90%;
+  --accent: 36 20% 40%;
+  --accent-foreground: 120 10% 90%;
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 120 10% 90%;
+  --ring: 120 25% 45%;
+  
+  /* Custom nature colors for dark mode */
+  --forest: 120 25% 45%;
+  --sage: 120 20% 40%;
+  --earth: 36 20% 40%;
+  --natural: 120 15% 8%;
+  --leaf: 120 10% 90%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .text-forest {
+    color: hsl(var(--forest));
+  }
+  
+  .text-sage {
+    color: hsl(var(--sage));
+  }
+  
+  .text-earth {
+    color: hsl(var(--earth));
+  }
+  
+  .text-natural {
+    color: hsl(var(--natural));
+  }
+  
+  .text-leaf {
+    color: hsl(var(--leaf));
+  }
+  
+  .bg-forest {
+    background-color: hsl(var(--forest));
+  }
+  
+  .bg-sage {
+    background-color: hsl(var(--sage));
+  }
+  
+  .bg-earth {
+    background-color: hsl(var(--earth));
+  }
+  
+  .bg-natural {
+    background-color: hsl(var(--natural));
+  }
+  
+  .bg-leaf {
+    background-color: hsl(var(--leaf));
+  }
+  
+  .border-forest {
+    border-color: hsl(var(--forest));
+  }
+  
+  .border-sage {
+    border-color: hsl(var(--sage));
+  }
+  
+  .hover\:bg-forest\/90:hover {
+    background-color: hsl(var(--forest) / 0.9);
+  }
+  
+  .hover\:bg-sage\/10:hover {
+    background-color: hsl(var(--sage) / 0.1);
+  }
+}
+
+@keyframes float {
+  0%, 100% { 
+    transform: translateY(0px); 
+  }
+  50% { 
+    transform: translateY(-10px); 
+  }
+}
+
+@keyframes gentle-pulse {
+  0%, 100% { 
+    opacity: 1; 
+  }
+  50% { 
+    opacity: 0.7; 
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-gentle-pulse {
+  animation: gentle-pulse 3s ease-in-out infinite;
+}
+
+.progress-ring {
+  transform: rotate(-90deg);
+}
+
+.progress-ring-circle {
+  transition: stroke-dashoffset 0.8s ease-in-out;
+}
+
+.font-nature {
+  font-family: 'Merriweather', serif;
+}
+
+.font-clean {
+  font-family: 'Inter', sans-serif;
+}
