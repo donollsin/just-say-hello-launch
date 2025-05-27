@@ -1,39 +1,79 @@
-import { users, type User, type InsertUser } from "@shared/schema";
-
-// modify the interface with any CRUD methods
-// you might need
+import { PlantGreeting, ChallengeProgress, InsertPlantGreeting, InsertChallengeProgress } from "@shared/schema";
+import { db } from "./db";
+import { plantGreetings, challengeProgress } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: number): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Plant Greetings
+  getPlantGreeting(id: number): Promise<PlantGreeting | undefined>;
+  createPlantGreeting(greeting: InsertPlantGreeting): Promise<PlantGreeting>;
+  getPlantGreetingsByDay(day: number): Promise<PlantGreeting[]>;
+  getAllPlantGreetings(): Promise<PlantGreeting[]>;
+  deletePlantGreeting(id: number): Promise<void>;
+  
+  // Challenge Progress
+  getChallengeProgress(): Promise<ChallengeProgress | undefined>;
+  updateChallengeProgress(progress: InsertChallengeProgress): Promise<ChallengeProgress>;
+  resetChallengeProgress(): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  currentId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.currentId = 1;
+export class DatabaseStorage implements IStorage {
+  async getPlantGreeting(id: number): Promise<PlantGreeting | undefined> {
+    const [greeting] = await db.select().from(plantGreetings).where(eq(plantGreetings.id, id));
+    return greeting || undefined;
   }
 
-  async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+  async createPlantGreeting(insertGreeting: InsertPlantGreeting): Promise<PlantGreeting> {
+    const [greeting] = await db
+      .insert(plantGreetings)
+      .values(insertGreeting)
+      .returning();
+    return greeting;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getPlantGreetingsByDay(day: number): Promise<PlantGreeting[]> {
+    return await db.select().from(plantGreetings).where(eq(plantGreetings.day, day));
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentId++;
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async getAllPlantGreetings(): Promise<PlantGreeting[]> {
+    return await db.select().from(plantGreetings);
+  }
+
+  async deletePlantGreeting(id: number): Promise<void> {
+    await db.delete(plantGreetings).where(eq(plantGreetings.id, id));
+  }
+
+  async getChallengeProgress(): Promise<ChallengeProgress | undefined> {
+    const [progress] = await db.select().from(challengeProgress).limit(1);
+    return progress || undefined;
+  }
+
+  async updateChallengeProgress(insertProgress: InsertChallengeProgress): Promise<ChallengeProgress> {
+    // First try to get existing progress
+    const existing = await this.getChallengeProgress();
+    
+    if (existing) {
+      // Update existing record
+      const [updated] = await db
+        .update(challengeProgress)
+        .set({ ...insertProgress, updatedAt: new Date() })
+        .where(eq(challengeProgress.id, existing.id))
+        .returning();
+      return updated;
+    } else {
+      // Create new record
+      const [created] = await db
+        .insert(challengeProgress)
+        .values(insertProgress)
+        .returning();
+      return created;
+    }
+  }
+
+  async resetChallengeProgress(): Promise<void> {
+    await db.delete(challengeProgress);
+    await db.delete(plantGreetings);
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
