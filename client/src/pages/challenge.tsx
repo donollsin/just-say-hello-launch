@@ -132,10 +132,18 @@ export default function Challenge() {
                     <p className="text-sm text-forest font-medium">
                       Challenge Complete! 🎉
                     </p>
-                    <Button className="w-full bg-earth text-white hover:bg-earth/90">
-                      <Share2 className="w-4 h-4 mr-2" />
-                      Share Your Journey
-                    </Button>
+                    <div className="flex space-x-2">
+                      <Link href="/donate" className="flex-1">
+                        <Button className="w-full bg-forest text-white hover:bg-forest/90">
+                          <Heart className="w-4 h-4 mr-2" />
+                          Support Our Mission
+                        </Button>
+                      </Link>
+                      <Button className="flex-1 bg-earth text-white hover:bg-earth/90">
+                        <Share2 className="w-4 h-4 mr-2" />
+                        Share
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>
