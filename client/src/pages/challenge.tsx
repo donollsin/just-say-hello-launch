@@ -11,18 +11,22 @@ export default function Challenge() {
   const { state } = useLocalStorage();
   const { progress, greetings } = state;
 
-  const progressPercentage = (progress.plantsGreeted / progress.totalPlants) * 100;
+  // Safe fallbacks for calculations
+  const progressPercentage = progress?.plantsGreeted && progress?.totalPlants 
+    ? (progress.plantsGreeted / progress.totalPlants) * 100 
+    : 0;
 
   const getDayProgress = (day: number) => {
-    const dayGreetings = greetings.filter(g => g.day === day);
+    if (!greetings || !Array.isArray(greetings)) return { completed: 0, total: 5 };
+    const dayGreetings = greetings.filter(g => g?.day === day);
     return {
       completed: dayGreetings.length,
       total: 5,
     };
   };
 
-  const currentDayGreetings = greetings.filter(g => g.day === progress.currentDay);
-  const todaysProgress = getDayProgress(progress.currentDay);
+  const currentDayGreetings = greetings?.filter(g => g?.day === progress?.currentDay) || [];
+  const todaysProgress = getDayProgress(progress?.currentDay || 1);
 
   return (
     <div className="min-h-screen bg-natural">
