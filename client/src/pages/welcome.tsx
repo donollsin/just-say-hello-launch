@@ -13,8 +13,8 @@ export default function Welcome() {
     {
       title: (
         <>
-          Earthsong Movement<br />
-          5 Day Challenge
+          <span className="text-3xl">Earthsong Movement</span><br />
+          <span className="text-xl">5 Day Joyful Challenge</span>
         </>
       ),
       description: (
