@@ -9,7 +9,7 @@ export default function Welcome() {
 
   const steps = [
     {
-      title: "Earthsong Movement \"just say Hello\"",
+      title: "Earthsong Movement \"just say hello\"",
       description: "A peaceful journey of mindful connection with nature",
       content: (
         <div className="text-center space-y-6">
