@@ -22,7 +22,7 @@ export default function Welcome() {
             <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
             <div className="absolute bottom-4 left-4 right-4">
               <h2 className="text-white font-nature text-2xl font-bold mb-2">"just say hello"</h2>
-              <p className="text-white/90 text-sm">5 days of mindful plant connections</p>
+              <p className="text-white/90 text-sm">5 Day Challenge</p>
             </div>
           </div>
           
