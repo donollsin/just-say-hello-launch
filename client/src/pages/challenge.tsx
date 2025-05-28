@@ -13,11 +13,16 @@ export default function Challenge() {
 
   const progressPercentage = (progress.plantsGreeted / progress.totalPlants) * 100;
 
-  const currentDayGreetings = greetings.filter(g => g.day === progress.currentDay);
-  const todaysProgress = {
-    completed: currentDayGreetings.length,
-    total: 5,
+  const getDayProgress = (day: number) => {
+    const dayGreetings = greetings.filter(g => g.day === day);
+    return {
+      completed: dayGreetings.length,
+      total: 5,
+    };
   };
+
+  const currentDayGreetings = greetings.filter(g => g.day === progress.currentDay);
+  const todaysProgress = getDayProgress(progress.currentDay);
 
   return (
     <div className="min-h-screen bg-natural">
