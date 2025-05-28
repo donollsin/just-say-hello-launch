@@ -122,7 +122,7 @@ export default function Welcome() {
           <div className="bg-sage/10 rounded-xl p-4">
             <p className="text-sm text-leaf/70">
               <strong>Tip:</strong> This challenge works best when approached with openness and curiosity. 
-              There's no wrong way to greet a plant.
+              There's no wrong way to greet a plant. Keep it simple. Just do it.
             </p>
           </div>
         </div>
