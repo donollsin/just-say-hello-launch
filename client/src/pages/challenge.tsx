@@ -208,7 +208,6 @@ export default function Challenge() {
                 </div>
                 <div>
                   <h3 className="font-nature text-lg font-semibold text-forest">Helpful Tip</h3>
-                  <p className="text-leaf/60 text-sm">Mindful tip for today</p>
                 </div>
               </div>
               
