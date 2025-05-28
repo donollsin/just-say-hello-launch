@@ -33,7 +33,7 @@ export default function Welcome() {
           
           <div className="prose prose-sm max-w-none text-center">
             <p className="text-leaf/80 leading-relaxed font-light">
-              In the gentle rhythm of nature, we find peace. Over the next five days, 
+              Over the next five days, 
               you'll greet 25 plants with mindfulness and presence, creating a bridge 
               between your inner world and the living earth around you.
             </p>
