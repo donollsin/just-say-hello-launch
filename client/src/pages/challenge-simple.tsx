@@ -1,0 +1,161 @@
+import { Link } from "wouter";
+import { Plus, Camera, Settings, Share2, Heart } from "lucide-react";
+import { NavigationHeader } from "@/components/navigation-header";
+import { ProgressRing } from "@/components/progress-ring";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import pathImagePath from "@assets/Don_Path.jpeg";
+
+export default function Challenge() {
+  const { state } = useLocalStorage();
+  const progress = state.progress || { currentDay: 1, plantsGreeted: 0, totalPlants: 25 };
+  const greetings = state.greetings || [];
+
+  const progressPercentage = (progress.plantsGreeted / progress.totalPlants) * 100;
+  const todayGreetings = greetings.filter(g => g.day === progress.currentDay);
+  const todaysProgress = { completed: todayGreetings.length, total: 5 };
+
+  return (
+    <div className="min-h-screen bg-natural">
+      <NavigationHeader />
+
+      {/* Welcome Hero */}
+      <section className="px-4 pt-8 pb-6">
+        <div className="max-w-md mx-auto text-center">
+          <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
+            <img 
+              src={pathImagePath}
+              alt="Peaceful forest path through nature" 
+              className="w-full h-48 object-cover object-bottom"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
+            <div className="absolute bottom-2 left-4 right-4">
+              <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center">Your Journey Continues</h2>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Progress Overview */}
+      <section className="px-4 pb-6">
+        <div className="max-w-md mx-auto">
+          <Card className="shadow-sm border-sage/10">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-nature text-lg font-semibold text-forest">Your Progress</h3>
+                <span className="text-sm text-leaf/60">Day {progress.currentDay} of 5</span>
+              </div>
+              
+              <div className="flex items-center justify-center mb-6">
+                <ProgressRing percentage={progressPercentage} size={128} />
+              </div>
+              
+              <div className="text-center">
+                <p className="text-sm text-leaf/60 mb-4">
+                  {todaysProgress.completed} of {todaysProgress.total} plants greeted today
+                </p>
+                {todaysProgress.completed < todaysProgress.total ? (
+                  <Link href="/daily-greeting">
+                    <Button className="w-full bg-forest text-white hover:bg-forest/90">
+                      Continue Day {progress.currentDay}
+                    </Button>
+                  </Link>
+                ) : progress.currentDay < 5 ? (
+                  <div className="space-y-2">
+                    <p className="text-sm text-forest font-medium">
+                      Day {progress.currentDay} Complete! 🌱
+                    </p>
+                    <p className="text-xs text-leaf/60">
+                      Return tomorrow for Day {progress.currentDay + 1}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-sm text-forest font-medium">
+                      Challenge Complete! 🎉
+                    </p>
+                    <Link href="/gallery">
+                      <Button variant="outline" className="w-full">
+                        View Your Journey
+                      </Button>
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Daily Insight */}
+      <section className="px-4 pb-6">
+        <div className="max-w-md mx-auto">
+          <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3 mb-4">
+                <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
+                  <div className="text-forest text-lg">💡</div>
+                </div>
+                <div>
+                  <h3 className="font-nature text-lg font-semibold text-forest">Helpful Tip</h3>
+                </div>
+              </div>
+              
+              <p className="text-leaf leading-relaxed mb-4">
+                <strong>Pause. Become present.</strong><br/>
+                Reach out with your heart.<br/>
+                Notice where the plant lives, and the beings it shares its space with.<br/>
+                Feel into the connection.<br/>
+                Then, inwardly or aloud, just say hello.
+              </p>
+              
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-leaf/60">Tip {progress.currentDay} of 5</span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Quick Actions */}
+      <section className="px-4 pb-6">
+        <div className="max-w-md mx-auto">
+          <div className="grid grid-cols-2 gap-4">
+            <Link href="/gallery">
+              <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                <CardContent className="p-4 text-center">
+                  <Heart className="w-6 h-6 text-sage mx-auto mb-2" />
+                  <p className="text-sm font-medium text-forest">View Gallery</p>
+                  <p className="text-xs text-leaf/60">{greetings.length} memories</p>
+                </CardContent>
+              </Card>
+            </Link>
+            
+            <Link href="/settings">
+              <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                <CardContent className="p-4 text-center">
+                  <Settings className="w-6 h-6 text-sage mx-auto mb-2" />
+                  <p className="text-sm font-medium text-forest">Settings</p>
+                  <p className="text-xs text-leaf/60">Customize</p>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Floating Action Button */}
+      <div className="fixed bottom-6 right-6 z-40">
+        <Link href="/daily-greeting">
+          <Button 
+            size="lg"
+            className="w-14 h-14 bg-forest text-white rounded-full shadow-lg hover:bg-forest/90 transition-all duration-300 hover:scale-105 animate-float"
+          >
+            <Camera className="w-6 h-6" />
+          </Button>
+        </Link>
+      </div>
+    </div>
+  );
+}
