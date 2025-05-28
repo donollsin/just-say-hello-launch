@@ -23,7 +23,8 @@ export default function Welcome() {
           <br />
           <span className="text-sm text-leaf/60 mt-2 block">
             Offered in service by Don Ollsin<br />
-            Herbal Elder · M.A. Environmental Education & Communication
+            Herbal Elder · M.A. Environmental Education & Communication<br />
+            <em>Regeneration begins with Relationship.</em>
           </span>
         </>
       ),
