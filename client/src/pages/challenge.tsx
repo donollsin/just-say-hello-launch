@@ -39,7 +39,7 @@ export default function Challenge() {
             <img 
               src={pathImagePath}
               alt="Peaceful forest path through nature" 
-              className="w-full h-48 object-cover"
+              className="w-full h-48 object-cover object-bottom"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
             <div className="absolute top-12 left-4 right-4">
