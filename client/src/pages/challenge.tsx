@@ -42,13 +42,8 @@ export default function Challenge() {
               className="w-full h-48 object-cover object-bottom"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
-            <div className="absolute top-12 left-4 right-4">
-              <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center">Your Journey Continues</h2>
-            </div>
             <div className="absolute bottom-4 left-4 right-4">
-              <p className="text-white/90 text-sm text-center">
-                Day {progress.currentDay} of 5 • {progress.plantsGreeted} plants greeted
-              </p>
+              <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center">Your Journey Continues</h2>
             </div>
           </div>
         </div>
