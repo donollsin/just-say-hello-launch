@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Sprout, Leaf, Heart, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import gardenImagePath from "@assets/UBC_Botanical_Gardens.jpeg";
 
 export default function Welcome() {
   const [currentStep, setCurrentStep] = useState(0);
@@ -20,8 +21,8 @@ export default function Welcome() {
         <div className="text-center space-y-6">
           <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
             <img 
-              src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
-              alt="Peaceful garden scene with morning dew" 
+              src={gardenImagePath} 
+              alt="Colorful botanical garden with diverse plants and flowers" 
               className="w-full h-48 object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
