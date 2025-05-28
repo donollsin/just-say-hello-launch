@@ -36,10 +36,8 @@ export default function Welcome() {
               className="w-full h-48 object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
-            <div className="absolute top-4 left-4 right-4">
-              <div className="bg-black/50 rounded-lg px-3 py-2 backdrop-blur-sm">
-                <p className="text-white font-nature text-lg italic mb-0 text-center">"Regeneration begins with Relationship."</p>
-              </div>
+            <div className="absolute top-12 left-4 right-4">
+              <p className="text-white font-nature text-lg italic mb-2 text-center">"Regeneration begins with Relationship."</p>
             </div>
             <div className="absolute bottom-4 left-4 right-4">
               <h2 className="text-white font-nature text-3xl font-bold mb-2">"just say hello"</h2>
