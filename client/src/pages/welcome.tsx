@@ -4,6 +4,7 @@ import { Sprout, Leaf, Heart, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import gardenImagePath from "@assets/UBC_Botanical_Gardens.jpeg";
+import logoImagePath from "@assets/E047A76D-2722-48A6-AE18-CA741ECA5209_1_105_c.jpeg";
 
 export default function Welcome() {
   const [currentStep, setCurrentStep] = useState(0);
@@ -91,8 +92,12 @@ export default function Welcome() {
       description: "Your 5-day journey awaits",
       content: (
         <div className="text-center space-y-6">
-          <div className="w-24 h-24 bg-forest/10 rounded-full flex items-center justify-center mx-auto">
-            <Sprout className="text-forest w-12 h-12" />
+          <div className="w-24 h-24 rounded-full flex items-center justify-center mx-auto overflow-hidden">
+            <img 
+              src={logoImagePath} 
+              alt="Earthsong Movement Logo" 
+              className="w-full h-full object-cover"
+            />
           </div>
           
           <div className="space-y-4">
