@@ -123,13 +123,9 @@ export default function Welcome() {
           </div>
 
           <div className="bg-sage/10 rounded-xl p-4">
-            <p className="text-sm text-leaf/70 leading-relaxed">
-              <strong>How to greet a plant:</strong><br/>
-              Pause. Become present.<br/>
-              Reach out with your heart.<br/>
-              Notice where the plant lives, and the beings it shares its space with.<br/>
-              Feel into the connection.<br/>
-              Then, inwardly or aloud, just say hello.
+            <p className="text-sm text-leaf/70">
+              <strong>Tip:</strong> This challenge works best when approached with openness and curiosity. 
+              There's no wrong way to greet a plant. Keep it simple. Just do it.
             </p>
           </div>
         </div>

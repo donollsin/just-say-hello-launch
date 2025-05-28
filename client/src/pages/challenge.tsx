@@ -213,9 +213,11 @@ export default function Challenge() {
               </div>
               
               <p className="text-leaf leading-relaxed mb-4">
-                When greeting plants, try to engage all your senses. Notice the texture of leaves, 
-                the subtle fragrances, and the way light plays across their surfaces. This deepens 
-                your connection and enhances mindfulness.
+                Pause. Become present.<br/>
+                Reach out with your heart.<br/>
+                Notice where the plant lives, and the beings it shares its space with.<br/>
+                Feel into the connection.<br/>
+                Then, inwardly or aloud, just say hello.
               </p>
               
               <div className="flex items-center justify-between">
