@@ -98,10 +98,10 @@ export default function Welcome() {
     },
     {
       title: "Ready to Begin?",
-      description: "Your 5-day journey awaits",
+      description: "",
       content: (
         <div className="text-center space-y-6">
-          <div className="w-32 h-32 rounded-full flex items-center justify-center mx-auto overflow-hidden">
+          <div className="w-40 h-40 rounded-full flex items-center justify-center mx-auto overflow-hidden">
             <img 
               src={logoImagePath} 
               alt="Earthsong Movement Logo" 
