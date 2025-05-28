@@ -5,6 +5,7 @@ import { ProgressRing } from "@/components/progress-ring";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import pathImagePath from "@assets/Don_Path.jpeg";
 
 export default function Challenge() {
   const { state } = useLocalStorage();
@@ -36,8 +37,8 @@ export default function Challenge() {
         <div className="max-w-md mx-auto text-center">
           <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
             <img 
-              src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
-              alt="Peaceful garden scene with morning dew" 
+              src={pathImagePath}
+              alt="Peaceful forest path through nature" 
               className="w-full h-48 object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
