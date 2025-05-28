@@ -11,6 +11,7 @@ interface CameraCaptureProps {
 export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -62,10 +63,12 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
         canvas.height = video.videoHeight;
         context.drawImage(video, 0, 0);
 
+        // Create blob and image URL immediately
         canvas.toBlob((blob) => {
           if (blob) {
             const imageUrl = URL.createObjectURL(blob);
             setCapturedImage(imageUrl);
+            setCapturedBlob(blob);
           }
         }, "image/jpeg", 0.8);
       }
@@ -73,18 +76,15 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
   }, []);
 
   const confirmCapture = useCallback(() => {
-    if (capturedImage && canvasRef.current) {
-      canvasRef.current.toBlob((blob) => {
-        if (blob) {
-          onCapture(blob);
-          stopCamera();
-        }
-      }, "image/jpeg", 0.8);
+    if (capturedBlob) {
+      onCapture(capturedBlob);
+      stopCamera();
     }
-  }, [capturedImage, onCapture, stopCamera]);
+  }, [capturedBlob, onCapture, stopCamera]);
 
   const retakePhoto = useCallback(() => {
     setCapturedImage(null);
+    setCapturedBlob(null);
     if (capturedImage) {
       URL.revokeObjectURL(capturedImage);
     }
