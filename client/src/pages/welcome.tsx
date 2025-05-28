@@ -28,7 +28,7 @@ export default function Welcome() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
             <div className="absolute bottom-4 left-4 right-4">
-              <h2 className="text-white font-nature text-4xl font-bold mb-2">"just say hello"</h2>
+              <h2 className="text-white font-nature text-3xl font-bold mb-2">"just say hello"</h2>
             </div>
           </div>
           
