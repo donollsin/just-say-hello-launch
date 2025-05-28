@@ -207,13 +207,13 @@ export default function Challenge() {
                   <div className="text-forest text-lg">💡</div>
                 </div>
                 <div>
-                  <h3 className="font-nature text-lg font-semibold text-forest">Daily Insight</h3>
+                  <h3 className="font-nature text-lg font-semibold text-forest">Helpful Tip</h3>
                   <p className="text-leaf/60 text-sm">Mindful tip for today</p>
                 </div>
               </div>
               
               <p className="text-leaf leading-relaxed mb-4">
-                Pause. Become present.<br/>
+                <strong>Pause. Become present.</strong><br/>
                 Reach out with your heart.<br/>
                 Notice where the plant lives, and the beings it shares its space with.<br/>
                 Feel into the connection.<br/>
