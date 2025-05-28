@@ -12,7 +12,7 @@ export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
       <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Sprout className="text-forest text-xl" />
-          <h1 className="font-nature font-bold text-lg text-forest">Plant Greetings</h1>
+          <h1 className="font-nature font-bold text-lg text-forest">Earthsong Movement</h1>
         </div>
         <Link href="/settings">
           <Button
