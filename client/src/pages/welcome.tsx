@@ -17,7 +17,16 @@ export default function Welcome() {
           5 Day Challenge
         </>
       ),
-      description: "A living practice of attunement, relationship, and sacred presence",
+      description: (
+        <>
+          A living practice of attunement, relationship, and sacred presence
+          <br />
+          <span className="text-sm text-leaf/60 mt-2 block">
+            Offered in service by Don Ollsin<br />
+            Herbal Elder · M.A. Environmental Education & Communication
+          </span>
+        </>
+      ),
       content: (
         <div className="text-center space-y-6">
           <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
