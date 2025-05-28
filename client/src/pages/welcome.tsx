@@ -55,7 +55,7 @@ export default function Welcome() {
               <div>
                 <h3 className="font-medium text-forest mb-1">Find Your Plants</h3>
                 <p className="text-sm text-leaf/70">
-                  Discover 5 different plants each day - indoors, outdoors, anywhere you feel called
+                  Discover 5 different plants each day - indoors, outdoors, let the plants call to you
                 </p>
               </div>
             </div>
