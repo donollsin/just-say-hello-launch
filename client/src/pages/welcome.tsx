@@ -111,7 +111,7 @@ export default function Welcome() {
           
           <div className="space-y-4">
             <h3 className="font-nature text-xl font-semibold text-forest">
-              25 Plants, 5 Days, Relationship
+              25 Plants, 5 Days, Say Hello
             </h3>
             <p className="text-leaf/70 leading-relaxed">
               Each greeting is a moment of mindfulness, each photo a memory of connection. 
