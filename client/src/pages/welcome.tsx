@@ -65,7 +65,7 @@ export default function Welcome() {
                 <Heart className="text-forest w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-medium text-forest mb-1">Mindful Greeting</h3>
+                <h3 className="font-medium text-forest mb-1">Heartful Greeting</h3>
                 <p className="text-sm text-leaf/70">
                   Take a moment to truly see, appreciate, and connect with each plant
                 </p>
