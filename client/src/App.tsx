@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Welcome from "@/pages/welcome";
-import Challenge from "@/pages/challenge";
+import ChallengeSimple from "@/pages/challenge-simple";
 import DailyGreeting from "@/pages/daily-greeting";
 import Gallery from "@/pages/gallery";
 import Settings from "@/pages/settings";
@@ -16,7 +16,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Welcome} />
       <Route path="/welcome" component={Welcome} />
-      <Route path="/challenge" component={Challenge} />
+      <Route path="/challenge" component={ChallengeSimple} />
       <Route path="/daily-greeting" component={DailyGreeting} />
       <Route path="/gallery" component={Gallery} />
       <Route path="/settings" component={Settings} />
