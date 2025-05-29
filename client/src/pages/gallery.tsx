@@ -98,9 +98,15 @@ export default function Gallery() {
                           onClick={() => setSelectedGreeting(greeting)}
                         >
                           <div className="relative aspect-square">
-                            {greeting.photoBlob ? (
+                            {greeting.photoBlob && greeting.photoBlob instanceof Blob ? (
                               <img
                                 src={URL.createObjectURL(greeting.photoBlob)}
+                                alt={`Plant ${greeting.plantNumber} from day ${greeting.day}`}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : greeting.photoPath ? (
+                              <img
+                                src={greeting.photoPath}
                                 alt={`Plant ${greeting.plantNumber} from day ${greeting.day}`}
                                 className="w-full h-full object-cover"
                               />
