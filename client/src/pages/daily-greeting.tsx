@@ -57,24 +57,31 @@ export default function DailyGreeting() {
     setShowCamera(false);
   };
 
-  const handleSaveGreeting = () => {
+  const handleSaveGreeting = async () => {
     if (!capturedPhoto) return;
 
-    addGreeting({
-      day: progress.currentDay,
-      plantNumber: currentPlantNumber,
-      photoBlob: capturedPhoto,
-      reflection: reflection.trim() || undefined,
-    });
+    // Convert blob to data URL for storage
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      
+      addGreeting({
+        day: progress.currentDay,
+        plantNumber: currentPlantNumber,
+        photoPath: dataUrl, // Store as data URL instead of blob
+        reflection: reflection.trim() || undefined,
+      });
 
-    // Check if day is complete
-    if (currentPlantNumber >= 5) {
-      setLocation("/challenge");
-    } else {
-      // Reset for next plant
-      setCapturedPhoto(null);
-      setReflection("");
-    }
+      // Check if day is complete
+      if (currentPlantNumber >= 5) {
+        setLocation("/challenge");
+      } else {
+        // Reset for next plant
+        setCapturedPhoto(null);
+        setReflection("");
+      }
+    };
+    reader.readAsDataURL(capturedPhoto);
   };
 
   const handleSkipPhoto = () => {
