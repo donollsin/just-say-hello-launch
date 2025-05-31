@@ -146,11 +146,13 @@ export default function DailyGreeting() {
                     className="w-full h-48 object-cover rounded-xl shadow-sm"
                   />
                 ) : (
-                  <img 
-                    src={currentPlant.image}
-                    alt={currentPlant.name}
-                    className="w-full h-48 object-cover rounded-xl shadow-sm"
-                  />
+                  <div className="w-full h-48 bg-gradient-to-br from-sage/20 to-earth/20 rounded-xl shadow-sm flex items-center justify-center border-2 border-dashed border-sage/30">
+                    <div className="text-center">
+                      <Camera className="w-12 h-12 text-sage/60 mx-auto mb-3" />
+                      <p className="text-sage/70 font-medium">Choose Your Plant</p>
+                      <p className="text-sage/50 text-sm">Find a plant that calls to you</p>
+                    </div>
+                  </div>
                 )}
                 <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm rounded-full p-2">
                   <Leaf className="text-forest text-sm" />
@@ -159,12 +161,12 @@ export default function DailyGreeting() {
               
               <div className="text-center mb-6">
                 <h4 className="font-nature text-xl font-semibold text-forest mb-2">
-                  {capturedPhoto ? "Your Plant Friend" : currentPlant.name}
+                  {capturedPhoto ? "Your Plant Friend" : "Find Your Plant"}
                 </h4>
                 <p className="text-leaf/70 text-sm leading-relaxed">
                   {capturedPhoto 
                     ? "Beautiful! Take a moment to appreciate this living being and the connection you've made."
-                    : currentPlant.description
+                    : "Look around you - indoors or outdoors. Which plant draws your attention? Trust your instincts and choose one that feels right."
                   }
                 </p>
               </div>
