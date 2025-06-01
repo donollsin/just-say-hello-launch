@@ -91,9 +91,17 @@ export default function DailyGreeting() {
 
       // Check if day is complete
       if (currentPlantNumber >= 5) {
-        // Day complete - advance to next day if not on last day
+        // Day complete - offer option to continue or return to overview
         if (progress.currentDay < 5) {
-          updateProgress({ currentDay: progress.currentDay + 1 });
+          // Show option to continue to next day or finish for today
+          const continueToNextDay = window.confirm("Day complete! Would you like to continue to the next day's plants, or return to overview?");
+          if (continueToNextDay) {
+            updateProgress({ currentDay: progress.currentDay + 1 });
+            // Reset for next day
+            setCapturedPhoto(null);
+            setReflection("");
+            return; // Stay on this page for next day
+          }
         }
         setLocation("/challenge");
       } else {
