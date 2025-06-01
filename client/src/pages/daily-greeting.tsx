@@ -58,19 +58,32 @@ export default function DailyGreeting() {
   };
 
   const handleSaveGreeting = async () => {
-    if (!capturedPhoto) return;
+    console.log("Starting to save greeting...");
+    console.log("Captured photo:", capturedPhoto);
+    
+    if (!capturedPhoto) {
+      console.log("No captured photo, returning");
+      return;
+    }
 
     // Convert blob to data URL for storage
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
+      console.log("Data URL created, length:", dataUrl.length);
       
-      addGreeting({
+      const greetingData = {
         day: progress.currentDay,
         plantNumber: currentPlantNumber,
         photoPath: dataUrl, // Store as data URL instead of blob
         reflection: reflection.trim() || undefined,
-      });
+      };
+      
+      console.log("About to save greeting:", greetingData);
+      
+      addGreeting(greetingData);
+      
+      console.log("Greeting saved successfully");
 
       // Check if day is complete
       if (currentPlantNumber >= 5) {
@@ -81,6 +94,11 @@ export default function DailyGreeting() {
         setReflection("");
       }
     };
+    
+    reader.onerror = (error) => {
+      console.error("Error reading file:", error);
+    };
+    
     reader.readAsDataURL(capturedPhoto);
   };
 

@@ -53,7 +53,10 @@ export class LocalStorage {
   }
 
   static addGreeting(greetingData: Partial<PlantGreeting>): void {
+    console.log("LocalStorage.addGreeting called with:", greetingData);
+    
     const state = this.getAppState();
+    console.log("Current state before adding greeting:", state);
     
     // Create complete greeting object with required fields
     const greeting: PlantGreeting = {
@@ -66,6 +69,8 @@ export class LocalStorage {
       createdAt: new Date(),
     };
     
+    console.log("Created greeting object:", greeting);
+    
     state.greetings.push(greeting);
     
     // Update progress
@@ -73,7 +78,11 @@ export class LocalStorage {
     state.progress.currentDay = Math.floor((state.progress.plantsGreeted - 1) / 5) + 1;
     state.progress.isCompleted = state.progress.plantsGreeted >= state.progress.totalPlants;
     
+    console.log("Updated state before saving:", state);
+    
     this.saveAppState(state);
+    
+    console.log("Greeting saved to localStorage");
   }
 
   static updateProgress(updates: Partial<ChallengeProgress>): void {
