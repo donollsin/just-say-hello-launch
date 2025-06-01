@@ -48,6 +48,10 @@ export default function DailyGreeting() {
   const currentDayGreetings = state.greetings.filter(g => g.day === progress.currentDay);
   const currentPlantNumber = currentDayGreetings.length + 1;
   
+  console.log("Current day:", progress.currentDay);
+  console.log("Current day greetings:", currentDayGreetings);
+  console.log("Calculated plant number:", currentPlantNumber);
+  
   // Get suggestion for current plant
   const plantIndex = ((progress.currentDay - 1) * 5 + (currentPlantNumber - 1)) % plantSuggestions.length;
   const currentPlant = plantSuggestions[plantIndex];
