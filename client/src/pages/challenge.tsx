@@ -245,7 +245,9 @@ export default function Challenge() {
                     className="border-sage/30"
                     onClick={() => {
                       if (window.confirm("Reset your progress? This will delete all photos and start over.")) {
-                        resetChallenge();
+                        // Force clear all storage
+                        localStorage.clear();
+                        window.location.reload();
                       }
                     }}
                   >
