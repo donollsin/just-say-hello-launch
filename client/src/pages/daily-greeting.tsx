@@ -91,8 +91,13 @@ export default function DailyGreeting() {
 
       // Check if day is complete
       if (currentPlantNumber >= 5) {
-        // Day complete - offer option to continue or return to overview
-        if (progress.currentDay < 5) {
+        // Day complete - check if this is the final day
+        if (progress.currentDay >= 5) {
+          // Final day completed - show completion message
+          alert("Congratulations! You've completed all 5 days of the plant greeting challenge!");
+          updateProgress({ isCompleted: true });
+          setLocation("/challenge");
+        } else {
           // Show option to continue to next day or finish for today
           const continueToNextDay = window.confirm("Day complete! Would you like to continue to the next day's plants, or return to overview?");
           if (continueToNextDay) {
@@ -101,9 +106,10 @@ export default function DailyGreeting() {
             setCapturedPhoto(null);
             setReflection("");
             return; // Stay on this page for next day
+          } else {
+            setLocation("/challenge");
           }
         }
-        setLocation("/challenge");
       } else {
         // Reset for next plant
         setCapturedPhoto(null);
