@@ -14,6 +14,10 @@ export default function Gallery() {
   const [selectedGreeting, setSelectedGreeting] = useState<PlantGreeting | null>(null);
 
   const { greetings } = state;
+  
+  console.log("Gallery - Current state:", state);
+  console.log("Gallery - Greetings array:", greetings);
+  console.log("Gallery - Number of greetings:", greetings.length);
 
   const groupedGreetings = greetings.reduce((acc, greeting) => {
     const day = greeting.day;
