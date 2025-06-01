@@ -39,7 +39,7 @@ const plantSuggestions = [
 
 export default function DailyGreeting() {
   const [, setLocation] = useLocation();
-  const { state, addGreeting } = useLocalStorage();
+  const { state, addGreeting, updateProgress } = useLocalStorage();
   const [showCamera, setShowCamera] = useState(false);
   const [reflection, setReflection] = useState("");
   const [capturedPhoto, setCapturedPhoto] = useState<Blob | null>(null);
