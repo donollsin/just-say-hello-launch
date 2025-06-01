@@ -52,8 +52,20 @@ export class LocalStorage {
     }
   }
 
-  static addGreeting(greeting: PlantGreeting): void {
+  static addGreeting(greetingData: Partial<PlantGreeting>): void {
     const state = this.getAppState();
+    
+    // Create complete greeting object with required fields
+    const greeting: PlantGreeting = {
+      id: Date.now().toString(), // Simple ID generation
+      day: greetingData.day!,
+      plantNumber: greetingData.plantNumber!,
+      photoPath: greetingData.photoPath,
+      photoBlob: greetingData.photoBlob,
+      reflection: greetingData.reflection,
+      createdAt: new Date(),
+    };
+    
     state.greetings.push(greeting);
     
     // Update progress
