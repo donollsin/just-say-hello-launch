@@ -52,38 +52,7 @@ export class LocalStorage {
     }
   }
 
-  static addGreeting(greetingData: Partial<PlantGreeting>): void {
-    console.log("LocalStorage.addGreeting called with:", greetingData);
-    
-    const state = this.getAppState();
-    console.log("Current state before adding greeting:", state);
-    
-    // Create complete greeting object with required fields
-    const greeting: PlantGreeting = {
-      id: Date.now().toString(), // Simple ID generation
-      day: greetingData.day!,
-      plantNumber: greetingData.plantNumber!,
-      photoPath: greetingData.photoPath,
-      photoBlob: greetingData.photoBlob,
-      reflection: greetingData.reflection,
-      createdAt: new Date(),
-    };
-    
-    console.log("Created greeting object:", greeting);
-    
-    state.greetings.push(greeting);
-    
-    // Update progress
-    state.progress.plantsGreeted = state.greetings.length;
-    state.progress.currentDay = Math.floor((state.progress.plantsGreeted - 1) / 5) + 1;
-    state.progress.isCompleted = state.progress.plantsGreeted >= state.progress.totalPlants;
-    
-    console.log("Updated state before saving:", state);
-    
-    this.saveAppState(state);
-    
-    console.log("Greeting saved to localStorage");
-  }
+  // This method is no longer used - using hook-based storage instead
 
   static updateProgress(updates: Partial<ChallengeProgress>): void {
     const state = this.getAppState();
