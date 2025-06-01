@@ -91,6 +91,10 @@ export default function DailyGreeting() {
 
       // Check if day is complete
       if (currentPlantNumber >= 5) {
+        // Day complete - advance to next day if not on last day
+        if (progress.currentDay < 5) {
+          updateProgress({ currentDay: progress.currentDay + 1 });
+        }
         setLocation("/challenge");
       } else {
         // Reset for next plant

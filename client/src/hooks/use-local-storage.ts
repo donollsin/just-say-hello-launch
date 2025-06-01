@@ -33,11 +33,7 @@ export function useLocalStorage() {
       // Update progress
       newState.progress.plantsGreeted = newState.greetings.length;
       
-      // Check if current day is complete (5 plants) and advance to next day
-      const currentDayGreetings = newState.greetings.filter(g => g.day === newState.progress.currentDay);
-      if (currentDayGreetings.length >= 5 && newState.progress.currentDay < 5) {
-        newState.progress.currentDay += 1;
-      }
+      // Don't auto-advance days - let the UI handle day transitions
       
       newState.progress.isCompleted = newState.progress.plantsGreeted >= newState.progress.totalPlants;
       
