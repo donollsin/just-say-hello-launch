@@ -57,13 +57,13 @@ export default function Welcome() {
               Now we are remembering too.
             </p>
             
-            <div className="bg-sage/10 p-4 rounded-lg italic">
-              <p className="text-leaf/70 text-sm">
+            <blockquote className="bg-sage/10 p-4 rounded-lg m-4 leading-relaxed">
+              <em className="text-leaf/70 text-sm">
                 "The trees are sad… not just when people harm them,<br/>
-                but because we've stopped talking to them."<br/>
-                <span className="font-medium">—Dorothy Maclean, Findhorn</span>
-              </p>
-            </div>
+                but because we've stopped talking to them."
+              </em><br/>
+              <strong className="text-leaf/80 text-sm">—Dorothy Maclean, Findhorn</strong>
+            </blockquote>
             
             <p className="text-leaf/80 leading-relaxed">
               Let this small act become a rhythm—<br/>
