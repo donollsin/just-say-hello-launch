@@ -26,7 +26,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/greetings/day/:day", async (req, res) => {
     try {
       const day = parseInt(req.params.day);
-      if (isNaN(day) || day < 1 || day > 5) {
+      if (isNaN(day) || day < 1 || day > 3) {
         return res.status(400).json({ error: "Invalid day parameter" });
       }
       const greetings = await storage.getPlantGreetingsByDay(day);

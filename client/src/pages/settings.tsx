@@ -53,8 +53,15 @@ export default function Settings() {
     }
   };
 
-  const resetJourney = () => {
+  const resetJourney = async () => {
     try {
+      // Clear database storage via API
+      try {
+        await fetch('/api/progress', { method: 'DELETE' });
+      } catch (dbError) {
+        console.log('Database reset not available, using localStorage only');
+      }
+      
       // Clear relevant local storage keys
       localStorage.removeItem('currentDay');
       localStorage.removeItem('plantEntries');
