@@ -13,7 +13,7 @@ export default function Welcome() {
     {
       title: (
         <>
-          <span className="text-3xl">🌍 EarthSong Movement</span>
+          <span className="text-3xl">EarthSong Movement</span>
         </>
       ),
       description: (
