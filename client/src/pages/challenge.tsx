@@ -9,7 +9,7 @@ import { LocalStorage } from "@/lib/storage";
 import pathImagePath from "@assets/Don_Path.jpeg";
 
 export default function Challenge() {
-  const { state } = useLocalStorage();
+  const { state, advanceToNextDay, setCurrentDay } = useLocalStorage();
   
   if (!state?.progress || !state?.greetings) {
     return <div className="min-h-screen bg-natural flex items-center justify-center">
@@ -18,13 +18,13 @@ export default function Challenge() {
   }
 
   const { progress, greetings } = state;
-  const progressPercentage = Math.max(0, Math.min(100, (progress.plantsGreeted / progress.totalPlants) * 100));
+  const progressPercentage = (progress.currentDay / 3) * 100;
 
   const getDayProgress = (day: number) => {
     const dayGreetings = greetings.filter(g => g && g.day === day);
     return {
       completed: dayGreetings.length,
-      total: 5,
+      total: 1, // At least one plant per day
     };
   };
 
@@ -120,10 +120,7 @@ export default function Challenge() {
                     </p>
                     <Button 
                       className="w-full bg-sage text-white hover:bg-sage/90"
-                      onClick={() => {
-                        LocalStorage.advanceToNextDay();
-                        window.location.reload();
-                      }}
+                      onClick={advanceToNextDay}
                     >
                       Begin Day {progress.currentDay + 1}
                     </Button>

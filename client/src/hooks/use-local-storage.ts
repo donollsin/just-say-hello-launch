@@ -79,5 +79,7 @@ export function useLocalStorage() {
     addGreeting,
     updateProgress,
     resetChallenge,
+    advanceToNextDay,
+    setCurrentDay,
   };
 }
