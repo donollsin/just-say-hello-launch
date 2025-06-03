@@ -13,18 +13,12 @@ export default function Welcome() {
     {
       title: (
         <>
-          <span className="text-3xl">Earthsong Movement</span><br />
-          <span className="text-xl">5 Day Joyful Challenge</span>
+          <span className="text-3xl">🌍 EarthSong Movement</span>
         </>
       ),
       description: (
         <>
-          A living practice of attunement, relationship, and sacred presence
-          <br />
-          <span className="text-sm text-leaf/60 mt-2 block">
-            Offered in service by Don Ollsin<br />
-            Herbal Elder · M.A. Environmental Education & Communication
-          </span>
+          "To awaken a sacred, reciprocal relationship with the plant world—one photo, one hello, one reflection at a time."
         </>
       ),
       content: (
@@ -44,11 +38,45 @@ export default function Welcome() {
             </div>
           </div>
           
-          <div className="prose prose-sm max-w-none text-center">
-            <p className="text-leaf/80 leading-relaxed font-light">
-              Over the next five days, 
-              you'll greet 25 plants with heartfulness and presence, creating a bridge 
-              between your inner world and the living earth around you.
+          <div className="prose prose-sm max-w-none text-left space-y-4">
+            <h2 className="text-xl font-semibold text-forest mb-4">🌱 3-Day Healing Walk with Plants</h2>
+            <p className="text-leaf/80 leading-relaxed">
+              For three days, you're invited to greet at least one plant a day.<br/>
+              Take a photo if you'd like. But more importantly—say hello.<br/>
+              Reflect. Listen. Let yourself be seen too.
+            </p>
+            <p className="text-leaf/80 leading-relaxed">
+              We do this not just for beauty—but to break a long, quiet spell.<br/>
+              Too often, plants have become background.<br/>
+              But they are beings. And they remember when we talked to them.<br/>
+              Now we are remembering too.
+            </p>
+            <div className="bg-sage/10 p-4 rounded-lg italic">
+              <p className="text-leaf/70 text-sm">
+                "The trees are sad… not just when people harm them,<br/>
+                but because we've stopped talking to them."<br/>
+                <span className="font-medium">—Dorothy Maclean, Findhorn</span>
+              </p>
+            </div>
+            <p className="text-leaf/80 leading-relaxed">
+              Let this small act become a rhythm—<br/>
+              a sacred habit of reconnection.<br/>
+              One hello at a time.
+            </p>
+          </div>
+          
+          <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
+            <img 
+              src={gardenImagePath} 
+              alt="Peaceful botanical garden" 
+              className="w-full h-48 object-cover"
+            />
+          </div>
+          
+          <div className="text-center">
+            <p className="text-sm text-leaf/60">
+              Offered in service by <span className="font-medium">Don Ollsin</span><br/>
+              Herbal Elder · M.A. Environmental Education & Communication
             </p>
           </div>
         </div>
