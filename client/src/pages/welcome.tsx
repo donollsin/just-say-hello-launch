@@ -72,10 +72,7 @@ export default function Welcome() {
       content: (
         <div className="space-y-6">
           <div className="grid gap-4">
-            <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
-              <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
-                <Leaf className="text-forest w-5 h-5" />
-              </div>
+            <div className="p-4 bg-sage/10 rounded-xl">
               <div>
                 <h3 className="font-medium text-forest mb-1">Find Your Plant</h3>
                 <p className="text-sm text-leaf/70">
@@ -84,10 +81,7 @@ export default function Welcome() {
               </div>
             </div>
 
-            <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
-              <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
-                <Heart className="text-forest w-5 h-5" />
-              </div>
+            <div className="p-4 bg-sage/10 rounded-xl">
               <div>
                 <h3 className="font-medium text-forest mb-1">Heartful Greeting</h3>
                 <p className="text-sm text-leaf/70">
@@ -96,10 +90,7 @@ export default function Welcome() {
               </div>
             </div>
 
-            <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
-              <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
-                <Camera className="text-forest w-5 h-5" />
-              </div>
+            <div className="p-4 bg-sage/10 rounded-xl">
               <div>
                 <h3 className="font-medium text-forest mb-1">Capture & Reflect</h3>
                 <p className="text-sm text-leaf/70">
@@ -111,10 +102,7 @@ export default function Welcome() {
               </div>
             </div>
 
-            <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
-              <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
-                <Heart className="text-forest w-5 h-5" />
-              </div>
+            <div className="p-4 bg-sage/10 rounded-xl">
               <div>
                 <h3 className="font-medium text-forest mb-1">Gratitude</h3>
                 <p className="text-sm text-leaf/70">
