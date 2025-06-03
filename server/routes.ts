@@ -100,6 +100,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/reset", async (req, res) => {
+    try {
+      await storage.resetChallengeProgress();
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error resetting challenge:", error);
+      res.status(500).json({ error: "Failed to reset challenge" });
+    }
+  });
+
   // Donation payment intent endpoint
   app.post("/api/create-donation-intent", async (req, res) => {
     try {

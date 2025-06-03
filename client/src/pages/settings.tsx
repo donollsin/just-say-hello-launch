@@ -55,11 +55,16 @@ export default function Settings() {
 
   const resetJourney = async () => {
     try {
-      // Clear database storage via API
-      try {
-        await fetch('/api/progress', { method: 'DELETE' });
-      } catch (dbError) {
-        console.log('Database reset not available, using localStorage only');
+      // Reset database storage via API
+      const response = await fetch('/api/reset', { 
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Reset API failed: ${response.status}`);
       }
       
       // Clear relevant local storage keys
@@ -71,6 +76,9 @@ export default function Settings() {
       
       // Clear any sessionStorage as well
       sessionStorage.clear();
+      
+      // Reset the hook's state to Day 1
+      resetChallenge();
       
       // Show confirmation message
       toast({
