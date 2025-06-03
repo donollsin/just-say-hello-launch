@@ -19,6 +19,11 @@ export default function Welcome() {
       description: (
         <>
           "To awaken a sacred, reciprocal relationship with the plant world—one photo, one hello, one reflection at a time."
+          <br />
+          <span className="text-sm text-leaf/60 mt-3 block">
+            Offered in service by Don Ollsin<br />
+            Herbal Elder · M.A. Environmental Education & Communication
+          </span>
         </>
       ),
       content: (
@@ -65,13 +70,7 @@ export default function Welcome() {
               a sacred habit of reconnection.<br/>
               One hello at a time.
             </p>
-            
-            <div className="text-center mt-6">
-              <p className="text-sm text-leaf/60">
-                Offered in service by <span className="font-medium">Don Ollsin</span><br/>
-                Herbal Elder · M.A. Environmental Education & Communication
-              </p>
-            </div>
+
           </div>
         </div>
       ),
