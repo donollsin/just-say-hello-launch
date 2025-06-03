@@ -14,6 +14,8 @@ export default function Welcome() {
       title: (
         <>
           <span className="text-3xl">EarthSong Movement</span>
+          <br />
+          <span className="text-xl font-semibold text-forest mt-2 block">3-Day Healing Walk with Plants</span>
         </>
       ),
       description: (
@@ -44,7 +46,6 @@ export default function Welcome() {
           </div>
           
           <div className="prose prose-sm max-w-none text-left space-y-3">
-            <h2 className="text-xl font-semibold text-forest mb-4">3-Day Healing Walk with Plants</h2>
             <p className="text-leaf/80 leading-relaxed">
               For three days, you're invited to greet at least one plant a day.<br/>
               Take a photo if you'd like. But more importantly—say hello.<br/>
