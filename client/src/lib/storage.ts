@@ -79,7 +79,7 @@ export class LocalStorage {
     const dayGreetings = state.greetings.filter(g => g.day === day);
     return {
       completed: dayGreetings.length,
-      total: 5,
+      total: 1, // At least one plant per day for 3-day format
     };
   }
 
