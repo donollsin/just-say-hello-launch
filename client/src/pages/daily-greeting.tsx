@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { LocalStorage } from "@/lib/storage";
 
 const plantSuggestions = [
   {
@@ -39,7 +40,7 @@ const plantSuggestions = [
 
 export default function DailyGreeting() {
   const [, setLocation] = useLocation();
-  const { state, addGreeting } = useLocalStorage();
+  const { state, addGreeting, advanceToNextDay } = useLocalStorage();
   const [showCamera, setShowCamera] = useState(false);
   const [reflection, setReflection] = useState("");
   const [capturedPhoto, setCapturedPhoto] = useState<Blob | null>(null);
@@ -81,15 +82,20 @@ export default function DailyGreeting() {
     reader.readAsDataURL(capturedPhoto);
   };
 
-  const handleSkipPhoto = () => {
+  const handleSaveReflectionOnly = () => {
+    if (!reflection.trim()) return;
+    
     addGreeting({
       day: progress.currentDay,
       plantNumber: currentPlantNumber,
-      reflection: reflection.trim() || undefined,
+      reflection: reflection.trim(),
     });
 
     setLocation("/challenge");
   };
+
+  const canCompleteDay = capturedPhoto || reflection.trim();
+  const hasCompletedToday = currentDayGreetings.some(g => g.photoPath || g.reflection);
 
 
 
@@ -189,14 +195,15 @@ export default function DailyGreeting() {
                 {hasPhotoToday && !capturedPhoto && (
                   <div className="text-center p-4 bg-sage/10 rounded-lg">
                     <p className="text-sm text-leaf/70 mb-3">
-                      You've already taken a photo today. You can still add more reflections without photos.
+                      You've already taken a photo today. You can still add more reflections.
                     </p>
                     <Button 
-                      onClick={handleSkipPhoto}
-                      className="bg-sage text-white hover:bg-sage/90"
+                      onClick={handleSaveReflectionOnly}
+                      disabled={!reflection.trim()}
+                      className="bg-sage text-white hover:bg-sage/90 disabled:opacity-50"
                     >
                       <Heart className="w-4 h-4 mr-2" />
-                      Add Reflection Only
+                      Save Reflection
                     </Button>
                   </div>
                 )}
@@ -233,46 +240,52 @@ export default function DailyGreeting() {
                   />
                 </div>
 
-                {!capturedPhoto && (
+                {!capturedPhoto && !hasPhotoToday && reflection.trim() && (
                   <Button 
-                    variant="outline"
-                    onClick={handleSkipPhoto}
-                    className="w-full border-sage/30 text-leaf/70"
+                    onClick={handleSaveReflectionOnly}
+                    className="w-full bg-sage text-white hover:bg-sage/90"
                   >
-                    Continue without photo
+                    <Heart className="w-4 h-4 mr-2" />
+                    Save Reflection & Continue
                   </Button>
+                )}
+
+                {!canCompleteDay && (
+                  <div className="bg-earth/10 rounded-lg p-3 text-center">
+                    <p className="text-xs text-leaf/70">
+                      Please take a photo or write a reflection to continue your journey.
+                    </p>
+                  </div>
                 )}
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Progress for today */}
-        <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="font-medium text-forest">Today's Progress</h4>
-              <span className="text-sm text-leaf/60">
-                {currentDayGreetings.length} of 5 complete
-              </span>
-            </div>
-            
-            <div className="flex space-x-1">
-              {[...Array(5)].map((_, i) => (
-                <div
-                  key={i}
-                  className={`flex-1 h-2 rounded-full ${
-                    i < currentDayGreetings.length
-                      ? "bg-forest"
-                      : i === currentDayGreetings.length && capturedPhoto
-                      ? "bg-sage"
-                      : "bg-sage/30"
-                  }`}
-                />
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        {/* Day Completion Status */}
+        {hasCompletedToday && (
+          <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
+            <CardContent className="p-4">
+              <div className="text-center">
+                <h4 className="font-medium text-forest mb-2">Day {progress.currentDay} Complete</h4>
+                <p className="text-sm text-leaf/70 mb-3">
+                  You've connected with nature today. Take time to let this experience settle.
+                </p>
+                {progress.currentDay < 3 && (
+                  <Button 
+                    onClick={() => {
+                      advanceToNextDay();
+                      setLocation("/challenge");
+                    }}
+                    className="bg-sage text-white hover:bg-sage/90"
+                  >
+                    Begin Day {progress.currentDay + 1}
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
