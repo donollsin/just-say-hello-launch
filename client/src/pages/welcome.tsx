@@ -98,18 +98,6 @@ export default function Welcome() {
 
             <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
               <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
-                <Heart className="text-forest w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-medium text-forest mb-1">Gratitude</h3>
-                <p className="text-sm text-leaf/70">
-                  Thank the plant. Maybe make an offering. Ask it if it needs anything
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
-              <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
                 <Camera className="text-forest w-5 h-5" />
               </div>
               <div>
@@ -119,6 +107,18 @@ export default function Welcome() {
                 </p>
                 <p className="text-sm text-leaf/70 italic font-bold mt-2">
                   "A photo captures a moment, but a reflection deepens a relationship."
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-4 p-4 bg-sage/10 rounded-xl">
+              <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center flex-shrink-0">
+                <Heart className="text-forest w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-medium text-forest mb-1">Gratitude</h3>
+                <p className="text-sm text-leaf/70">
+                  Thank the plant. Maybe make an offering. Ask it if it needs anything
                 </p>
               </div>
             </div>
