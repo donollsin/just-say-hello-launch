@@ -15,7 +15,7 @@ export default function Welcome() {
         <>
           <span className="text-3xl">EarthSong Movement</span>
           <br />
-          <span className="text-xl font-semibold text-forest mt-2 block">3-Day Connecting with Plants: Days</span>
+          <span className="text-xl font-semibold text-forest mt-2 block">3-Days Connecting with Plants: Days</span>
         </>
       ),
       description: (
