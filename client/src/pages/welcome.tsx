@@ -14,16 +14,16 @@ export default function Welcome() {
       title: (
         <>
           <span className="text-3xl">EarthSong Movement</span>
-        </>
-      ),
-      description: (
-        <>
-          "To awaken a sacred, reciprocal relationship with the plant world—one photo, one hello, one reflection at a time."
           <br />
           <span className="text-sm text-leaf/60 mt-3 block">
             Offered in service by Don Ollsin<br />
             Herbal Elder · M.A. Environmental Education & Communication
           </span>
+        </>
+      ),
+      description: (
+        <>
+          "To awaken a sacred, reciprocal relationship with the plant world—one photo, one hello, one reflection at a time."
         </>
       ),
       content: (
