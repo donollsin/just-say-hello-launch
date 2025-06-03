@@ -47,15 +47,10 @@ export default function Welcome() {
           
           <div className="prose prose-sm max-w-none text-left space-y-3">
             <p className="text-leaf/80 leading-relaxed">
-              For three days, you're invited to greet at least one plant a day.<br/>
-              Take a photo if you'd like. But more importantly—say hello.<br/>
-              Reflect. Listen. Let yourself be seen too.
+              For three days, you're invited to greet at least one plant a day. Take a photo if you'd like. But more importantly—say hello. Reflect. Listen. Let yourself be seen too.
             </p>
             <p className="text-leaf/80 leading-relaxed">
-              We do this not just for beauty—but to break a long, quiet spell.<br/>
-              Too often, plants have become background.<br/>
-              But they are beings. And they remember when we talked to them.<br/>
-              Now we are remembering too.
+              We do this not just for beauty—but to break a long, quiet spell. Too often, plants have become background. But they are beings. And they remember when we talked to them. Now we are remembering too.
             </p>
             
             <blockquote className="bg-sage/10 p-4 rounded-lg m-4 leading-relaxed">
