@@ -24,19 +24,41 @@ export function useLocalStorage() {
       const newState = { ...prev };
       newState.greetings.push(newGreeting);
       
-      // Update progress
+      // Update progress - keep current day as is, just track total greetings
       newState.progress.plantsGreeted = newState.greetings.length;
-      
-      // Check if current day is complete (5 plants) and advance to next day
-      const currentDayGreetings = newState.greetings.filter(g => g.day === newState.progress.currentDay);
-      if (currentDayGreetings.length >= 5 && newState.progress.currentDay < 5) {
-        newState.progress.currentDay += 1;
-      }
-      
-      newState.progress.isCompleted = newState.progress.plantsGreeted >= newState.progress.totalPlants;
+      newState.progress.isCompleted = newState.progress.currentDay >= 3;
       
       return newState;
     });
+  };
+
+  const advanceToNextDay = () => {
+    updateState(prev => {
+      if (prev.progress.currentDay < 3) {
+        return {
+          ...prev,
+          progress: {
+            ...prev.progress,
+            currentDay: prev.progress.currentDay + 1,
+            isCompleted: prev.progress.currentDay + 1 >= 3,
+          }
+        };
+      }
+      return prev;
+    });
+  };
+
+  const setCurrentDay = (day: number) => {
+    if (day >= 1 && day <= 3) {
+      updateState(prev => ({
+        ...prev,
+        progress: {
+          ...prev.progress,
+          currentDay: day,
+          isCompleted: day >= 3,
+        }
+      }));
+    }
   };
 
   const updateProgress = (updates: Partial<import("@/types").ChallengeProgress>) => {

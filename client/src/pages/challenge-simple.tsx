@@ -5,6 +5,7 @@ import { ProgressRing } from "@/components/progress-ring";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { LocalStorage } from "@/lib/storage";
 import pathImagePath from "@assets/Don_Path.jpeg";
 
 export default function Challenge() {
@@ -60,18 +61,30 @@ export default function Challenge() {
                     </Button>
                   </Link>
                 ) : progress.currentDay < 3 ? (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <p className="text-sm text-forest font-medium">
-                      Day {progress.currentDay} Complete! 🌱
+                      Day {progress.currentDay} reflections complete
                     </p>
-                    <p className="text-xs text-leaf/60">
-                      Return tomorrow for Day {progress.currentDay + 1}
+                    <p className="text-xs text-leaf/60 leading-relaxed">
+                      Take time to let today's connections settle. When you're ready, continue your journey.
                     </p>
+                    <Button 
+                      className="w-full bg-sage text-white hover:bg-sage/90"
+                      onClick={() => {
+                        LocalStorage.advanceToNextDay();
+                        window.location.reload();
+                      }}
+                    >
+                      Begin Day {progress.currentDay + 1}
+                    </Button>
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <p className="text-sm text-forest font-medium">
-                      Challenge Complete! 🎉
+                      Your 3-day journey is complete
+                    </p>
+                    <p className="text-xs text-leaf/60 leading-relaxed">
+                      You've cultivated beautiful connections with the plant world. Your reflections are a gift.
                     </p>
                     <Link href="/gallery">
                       <Button variant="outline" className="w-full">

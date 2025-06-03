@@ -5,7 +5,7 @@ const STORAGE_KEY = "plantGreetingApp";
 const defaultProgress: ChallengeProgress = {
   currentDay: 1,
   plantsGreeted: 0,
-  totalPlants: 3,
+  totalPlants: 3, // 3-day journey
   isCompleted: false,
   remindersEnabled: true,
   soundsEnabled: false,
@@ -56,12 +56,29 @@ export class LocalStorage {
     const state = this.getAppState();
     state.greetings.push(greeting);
     
-    // Update progress
+    // Update progress - keep current day as is, just track total greetings
     state.progress.plantsGreeted = state.greetings.length;
-    state.progress.currentDay = Math.floor((state.progress.plantsGreeted - 1) / 5) + 1;
-    state.progress.isCompleted = state.progress.plantsGreeted >= state.progress.totalPlants;
+    state.progress.isCompleted = state.progress.currentDay >= 3;
     
     this.saveAppState(state);
+  }
+
+  static advanceToNextDay(): void {
+    const state = this.getAppState();
+    if (state.progress.currentDay < 3) {
+      state.progress.currentDay += 1;
+      state.progress.isCompleted = state.progress.currentDay >= 3;
+      this.saveAppState(state);
+    }
+  }
+
+  static setCurrentDay(day: number): void {
+    const state = this.getAppState();
+    if (day >= 1 && day <= 3) {
+      state.progress.currentDay = day;
+      state.progress.isCompleted = day >= 3;
+      this.saveAppState(state);
+    }
   }
 
   static updateProgress(updates: Partial<ChallengeProgress>): void {
