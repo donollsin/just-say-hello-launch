@@ -51,6 +51,7 @@ export default function Welcome() {
               But they are beings. And they remember when we talked to them.<br/>
               Now we are remembering too.
             </p>
+            
             <div className="bg-sage/10 p-4 rounded-lg italic">
               <p className="text-leaf/70 text-sm">
                 "The trees are sad… not just when people harm them,<br/>
@@ -58,26 +59,19 @@ export default function Welcome() {
                 <span className="font-medium">—Dorothy Maclean, Findhorn</span>
               </p>
             </div>
+            
             <p className="text-leaf/80 leading-relaxed">
               Let this small act become a rhythm—<br/>
               a sacred habit of reconnection.<br/>
               One hello at a time.
             </p>
-          </div>
-          
-          <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
-            <img 
-              src={gardenImagePath} 
-              alt="Peaceful botanical garden" 
-              className="w-full h-48 object-cover"
-            />
-          </div>
-          
-          <div className="text-center">
-            <p className="text-sm text-leaf/60">
-              Offered in service by <span className="font-medium">Don Ollsin</span><br/>
-              Herbal Elder · M.A. Environmental Education & Communication
-            </p>
+            
+            <div className="text-center mt-6">
+              <p className="text-sm text-leaf/60">
+                Offered in service by <span className="font-medium">Don Ollsin</span><br/>
+                Herbal Elder · M.A. Environmental Education & Communication
+              </p>
+            </div>
           </div>
         </div>
       ),
