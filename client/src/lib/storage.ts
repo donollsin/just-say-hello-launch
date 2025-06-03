@@ -52,7 +52,17 @@ export class LocalStorage {
     }
   }
 
-  // This method is no longer used - using hook-based storage instead
+  static addGreeting(greeting: PlantGreeting): void {
+    const state = this.getAppState();
+    state.greetings.push(greeting);
+    
+    // Update progress
+    state.progress.plantsGreeted = state.greetings.length;
+    state.progress.currentDay = Math.floor((state.progress.plantsGreeted - 1) / 5) + 1;
+    state.progress.isCompleted = state.progress.plantsGreeted >= state.progress.totalPlants;
+    
+    this.saveAppState(state);
+  }
 
   static updateProgress(updates: Partial<ChallengeProgress>): void {
     const state = this.getAppState();

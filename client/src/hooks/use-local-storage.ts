@@ -14,30 +14,26 @@ export function useLocalStorage() {
   };
 
   const addGreeting = (greeting: Omit<import("@/types").PlantGreeting, "id" | "createdAt">) => {
-    console.log("Hook addGreeting called with:", greeting);
-    
     const newGreeting: import("@/types").PlantGreeting = {
       ...greeting,
       id: crypto.randomUUID(),
       createdAt: new Date(),
     };
 
-    console.log("Created new greeting in hook:", newGreeting);
-
     updateState(prev => {
       const newState = { ...prev };
       newState.greetings.push(newGreeting);
       
-      console.log("Updated greetings array:", newState.greetings);
-      
       // Update progress
       newState.progress.plantsGreeted = newState.greetings.length;
       
-      // Don't auto-advance days - let the UI handle day transitions
+      // Check if current day is complete (5 plants) and advance to next day
+      const currentDayGreetings = newState.greetings.filter(g => g.day === newState.progress.currentDay);
+      if (currentDayGreetings.length >= 5 && newState.progress.currentDay < 5) {
+        newState.progress.currentDay += 1;
+      }
       
       newState.progress.isCompleted = newState.progress.plantsGreeted >= newState.progress.totalPlants;
-      
-      console.log("Final state after adding greeting:", newState);
       
       return newState;
     });

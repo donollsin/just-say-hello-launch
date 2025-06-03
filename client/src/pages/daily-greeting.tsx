@@ -39,7 +39,7 @@ const plantSuggestions = [
 
 export default function DailyGreeting() {
   const [, setLocation] = useLocation();
-  const { state, addGreeting, updateProgress } = useLocalStorage();
+  const { state, addGreeting } = useLocalStorage();
   const [showCamera, setShowCamera] = useState(false);
   const [reflection, setReflection] = useState("");
   const [capturedPhoto, setCapturedPhoto] = useState<Blob | null>(null);
@@ -47,10 +47,6 @@ export default function DailyGreeting() {
   const { progress } = state;
   const currentDayGreetings = state.greetings.filter(g => g.day === progress.currentDay);
   const currentPlantNumber = currentDayGreetings.length + 1;
-  
-  console.log("Current day:", progress.currentDay);
-  console.log("Current day greetings:", currentDayGreetings);
-  console.log("Calculated plant number:", currentPlantNumber);
   
   // Get suggestion for current plant
   const plantIndex = ((progress.currentDay - 1) * 5 + (currentPlantNumber - 1)) % plantSuggestions.length;
@@ -62,65 +58,29 @@ export default function DailyGreeting() {
   };
 
   const handleSaveGreeting = async () => {
-    console.log("Starting to save greeting...");
-    console.log("Captured photo:", capturedPhoto);
-    
-    if (!capturedPhoto) {
-      console.log("No captured photo, returning");
-      return;
-    }
+    if (!capturedPhoto) return;
 
     // Convert blob to data URL for storage
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
-      console.log("Data URL created, length:", dataUrl.length);
       
-      const greetingData = {
+      addGreeting({
         day: progress.currentDay,
         plantNumber: currentPlantNumber,
         photoPath: dataUrl, // Store as data URL instead of blob
         reflection: reflection.trim() || undefined,
-      };
-      
-      console.log("About to save greeting:", greetingData);
-      
-      addGreeting(greetingData);
-      
-      console.log("Greeting saved successfully");
+      });
 
       // Check if day is complete
       if (currentPlantNumber >= 5) {
-        // Day complete - check if this is the final day
-        if (progress.currentDay >= 5) {
-          // Final day completed - show completion message
-          alert("Congratulations! You've completed all 5 days of the plant greeting challenge!");
-          updateProgress({ isCompleted: true });
-          setLocation("/challenge");
-        } else {
-          // Show option to continue to next day or finish for today
-          const continueToNextDay = window.confirm("Day complete! Would you like to continue to the next day's plants, or return to overview?");
-          if (continueToNextDay) {
-            updateProgress({ currentDay: progress.currentDay + 1 });
-            // Reset for next day
-            setCapturedPhoto(null);
-            setReflection("");
-            return; // Stay on this page for next day
-          } else {
-            setLocation("/challenge");
-          }
-        }
+        setLocation("/challenge");
       } else {
         // Reset for next plant
         setCapturedPhoto(null);
         setReflection("");
       }
     };
-    
-    reader.onerror = (error) => {
-      console.error("Error reading file:", error);
-    };
-    
     reader.readAsDataURL(capturedPhoto);
   };
 

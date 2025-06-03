@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Plus, Camera, Settings, Share2, Heart, RotateCcw } from "lucide-react";
+import { Plus, Camera, Settings, Share2, Heart } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
 import { ProgressRing } from "@/components/progress-ring";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
 import pathImagePath from "@assets/Don_Path.jpeg";
 
 export default function Challenge() {
-  const { state, resetChallenge } = useLocalStorage();
+  const { state } = useLocalStorage();
   
   if (!state?.progress || !state?.greetings) {
     return <div className="min-h-screen bg-natural flex items-center justify-center">
@@ -238,27 +238,11 @@ export default function Challenge() {
                   <h3 className="font-nature text-lg font-semibold text-forest">Settings & Sharing</h3>
                   <p className="text-sm text-leaf/60">Customize your experience</p>
                 </div>
-                <div className="flex space-x-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="border-sage/30"
-                    onClick={() => {
-                      if (window.confirm("Reset your progress? This will delete all photos and start over.")) {
-                        // Force clear all storage
-                        localStorage.clear();
-                        window.location.reload();
-                      }
-                    }}
-                  >
-                    <RotateCcw className="w-4 h-4" />
+                <Link href="/settings">
+                  <Button variant="outline" size="sm" className="border-sage/30">
+                    <Settings className="w-4 h-4" />
                   </Button>
-                  <Link href="/settings">
-                    <Button variant="outline" size="sm" className="border-sage/30">
-                      <Settings className="w-4 h-4" />
-                    </Button>
-                  </Link>
-                </div>
+                </Link>
               </div>
             </CardContent>
           </Card>
