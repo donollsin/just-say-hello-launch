@@ -60,12 +60,7 @@ export default function Welcome() {
               </em><br/>
               <strong className="text-leaf/80 text-sm">—Dorothy Maclean, Findhorn</strong>
             </blockquote>
-            
-            <p className="text-leaf/80 leading-relaxed">
-              Let this small act become a rhythm—<br/>
-              a sacred habit of reconnection.<br/>
-              One hello at a time.
-            </p>
+
 
           </div>
         </div>
