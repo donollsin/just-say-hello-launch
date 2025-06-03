@@ -108,9 +108,7 @@ export default function Challenge() {
                 Then, inwardly or aloud, just say hello.
               </p>
               
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-leaf/60">Tip {progress.currentDay} of 5</span>
-              </div>
+
             </CardContent>
           </Card>
         </div>
