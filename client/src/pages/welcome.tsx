@@ -77,9 +77,9 @@ export default function Welcome() {
                 <Leaf className="text-forest w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-medium text-forest mb-1">Find Your Plants</h3>
+                <h3 className="font-medium text-forest mb-1">Find Your Plant</h3>
                 <p className="text-sm text-leaf/70">
-                  Discover 5 different plants each day - indoors, outdoors, let the plants call to you
+                  Find one or more plants - indoors, outdoors, let the plants call to you and open your heart to them
                 </p>
               </div>
             </div>
@@ -91,7 +91,7 @@ export default function Welcome() {
               <div>
                 <h3 className="font-medium text-forest mb-1">Heartful Greeting</h3>
                 <p className="text-sm text-leaf/70">
-                  Take a moment to truly see, appreciate, and connect with each plant
+                  Feel the connection. Take a moment to truly see, appreciate, and connect with each plant
                 </p>
               </div>
             </div>
