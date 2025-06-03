@@ -53,15 +53,17 @@ export default function Settings() {
     }
   };
 
-  const handleReset = () => {
-    if (showResetConfirm) {
-      // Clear all localStorage data completely
-      localStorage.clear();
+  const resetJourney = () => {
+    try {
+      // Clear relevant local storage keys
+      localStorage.removeItem('currentDay');
+      localStorage.removeItem('plantEntries');
+      localStorage.removeItem('sessionComplete');
+      localStorage.removeItem('photoTaken');
+      localStorage.removeItem('plantGreetingApp'); // Our main app storage key
       
       // Clear any sessionStorage as well
       sessionStorage.clear();
-      
-      setShowResetConfirm(false);
       
       // Show confirmation message
       toast({
@@ -70,12 +72,25 @@ export default function Settings() {
         duration: 4000,
       });
       
-      // Redirect to welcome screen immediately
+      // Redirect to welcome screen
       setTimeout(() => {
-        setLocation("/welcome");
-        // Force complete refresh to ensure clean state
-        window.location.reload();
-      }, 500);
+        window.location.href = '/welcome';
+      }, 1000);
+      
+    } catch (error) {
+      console.error('Reset failed:', error);
+      toast({
+        title: "Reset failed",
+        description: "Something went wrong. Please refresh the page or try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleReset = () => {
+    if (showResetConfirm) {
+      resetJourney();
+      setShowResetConfirm(false);
     } else {
       setShowResetConfirm(true);
     }
