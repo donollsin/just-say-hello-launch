@@ -57,20 +57,25 @@ export default function Settings() {
     if (showResetConfirm) {
       // Clear all localStorage data completely
       localStorage.clear();
+      
+      // Clear any sessionStorage as well
+      sessionStorage.clear();
+      
       setShowResetConfirm(false);
       
       // Show confirmation message
       toast({
-        title: "Your healing walk has been reset",
-        description: "Welcome back to Day 1. All data has been cleared from your device.",
-        duration: 5000,
+        title: "Your journey has been reset",
+        description: "Welcome back to Day 1.",
+        duration: 4000,
       });
       
-      // Redirect to welcome screen after a brief delay
+      // Redirect to welcome screen immediately
       setTimeout(() => {
         setLocation("/welcome");
-        window.location.reload(); // Force complete refresh
-      }, 1000);
+        // Force complete refresh to ensure clean state
+        window.location.reload();
+      }, 500);
     } else {
       setShowResetConfirm(true);
     }
