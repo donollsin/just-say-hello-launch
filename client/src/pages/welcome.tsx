@@ -105,7 +105,7 @@ export default function Welcome() {
                 <p className="text-sm text-leaf/70">
                   Take a photo and write about your experience. Dorothy Maclean taught us to capture the plant's message as part of the exchange.
                 </p>
-                <p className="text-sm text-leaf/70 italic mt-2">
+                <p className="text-sm text-leaf/70 italic font-bold mt-2">
                   "A photo captures a moment, but a reflection deepens a relationship."
                 </p>
               </div>
