@@ -87,7 +87,7 @@ export default function Challenge() {
                         Day {day}
                       </div>
                       <div className="flex space-x-1">
-                        {[...Array(5)].map((_, i) => (
+                        {[...Array(3)].map((_, i) => (
                           <div
                             key={i}
                             className={`w-1.5 h-1.5 rounded-full ${
@@ -111,7 +111,7 @@ export default function Challenge() {
                       Continue Day {progress.currentDay}
                     </Button>
                   </Link>
-                ) : progress.currentDay < 5 ? (
+                ) : progress.currentDay < 3 ? (
                   <div className="space-y-2">
                     <p className="text-sm text-forest font-medium">
                       Day {progress.currentDay} complete! 🌱

@@ -72,14 +72,8 @@ export default function DailyGreeting() {
         reflection: reflection.trim() || undefined,
       });
 
-      // Check if day is complete
-      if (currentPlantNumber >= 5) {
-        setLocation("/challenge");
-      } else {
-        // Reset for next plant
-        setCapturedPhoto(null);
-        setReflection("");
-      }
+      // Check if day is complete (no limit on plants per day for 3-day format)
+      setLocation("/challenge");
     };
     reader.readAsDataURL(capturedPhoto);
   };
@@ -91,17 +85,10 @@ export default function DailyGreeting() {
       reflection: reflection.trim() || undefined,
     });
 
-    if (currentPlantNumber >= 5) {
-      setLocation("/challenge");
-    } else {
-      setReflection("");
-    }
+    setLocation("/challenge");
   };
 
-  if (currentPlantNumber > 5) {
-    setLocation("/challenge");
-    return null;
-  }
+
 
   return (
     <div className="min-h-screen bg-natural">
@@ -132,7 +119,7 @@ export default function DailyGreeting() {
               <div className="flex items-center justify-between">
                 <h3 className="font-nature text-lg font-semibold text-forest">Today's Plant</h3>
                 <span className="text-sm text-leaf/60">
-                  Plant {currentPlantNumber} of 5 • Day {progress.currentDay}
+                  Day {progress.currentDay} of 3
                 </span>
               </div>
             </div>

@@ -44,7 +44,7 @@ export default function Challenge() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-nature text-lg font-semibold text-forest">Your Progress</h3>
-                <span className="text-sm text-leaf/60">Day {progress.currentDay} of 5</span>
+                <span className="text-sm text-leaf/60">Day {progress.currentDay} of 3</span>
               </div>
               
               <div className="flex items-center justify-center mb-6">
@@ -61,7 +61,7 @@ export default function Challenge() {
                       Continue Day {progress.currentDay}
                     </Button>
                   </Link>
-                ) : progress.currentDay < 5 ? (
+                ) : progress.currentDay < 3 ? (
                   <div className="space-y-2">
                     <p className="text-sm text-forest font-medium">
                       Day {progress.currentDay} Complete! 🌱
