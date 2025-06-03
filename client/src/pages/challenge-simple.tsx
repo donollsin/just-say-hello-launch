@@ -52,9 +52,7 @@ export default function Challenge() {
               </div>
               
               <div className="text-center">
-                <p className="text-sm text-leaf/60 mb-4">
-                  {todaysProgress.completed} of {todaysProgress.total} plants greeted today
-                </p>
+
                 {todaysProgress.completed < todaysProgress.total ? (
                   <Link href="/daily-greeting">
                     <Button className="w-full bg-forest text-white hover:bg-forest/90">
