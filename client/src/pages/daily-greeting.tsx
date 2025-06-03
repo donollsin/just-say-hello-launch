@@ -48,6 +48,9 @@ export default function DailyGreeting() {
   const currentDayGreetings = state.greetings.filter(g => g.day === progress.currentDay);
   const currentPlantNumber = currentDayGreetings.length + 1;
   
+  // Check if user already has a photo for today
+  const hasPhotoToday = currentDayGreetings.some(g => g.photoPath);
+  
   // Get suggestion for current plant
   const plantIndex = ((progress.currentDay - 1) * 5 + (currentPlantNumber - 1)) % plantSuggestions.length;
   const currentPlant = plantSuggestions[plantIndex];
@@ -158,8 +161,22 @@ export default function DailyGreeting() {
                 </p>
               </div>
               
+              {/* Privacy Notice */}
+              <div className="bg-earth/10 rounded-lg p-3 mb-4">
+                <p className="text-xs text-leaf/70 text-center leading-relaxed">
+                  You can take one photo per plant per day. All photos are stored privately on your device.
+                </p>
+              </div>
+
+              {/* Reflection Reminder */}
+              <div className="bg-sage/10 rounded-lg p-3 mb-4">
+                <p className="text-sm text-forest text-center italic leading-relaxed">
+                  <strong>Remember:</strong> a photo captures a moment, but your reflection deepens the relationship.
+                </p>
+              </div>
+              
               <div className="space-y-4">
-                {!capturedPhoto ? (
+                {!capturedPhoto && !hasPhotoToday && (
                   <Button 
                     onClick={() => setShowCamera(true)}
                     className="w-full bg-forest text-white hover:bg-forest/90 flex items-center justify-center space-x-2 shadow-sm"
@@ -167,7 +184,24 @@ export default function DailyGreeting() {
                     <Camera className="w-4 h-4" />
                     <span>Take Photo & Greet</span>
                   </Button>
-                ) : (
+                )}
+                
+                {hasPhotoToday && !capturedPhoto && (
+                  <div className="text-center p-4 bg-sage/10 rounded-lg">
+                    <p className="text-sm text-leaf/70 mb-3">
+                      You've already taken a photo today. You can still add more reflections without photos.
+                    </p>
+                    <Button 
+                      onClick={handleSkipPhoto}
+                      className="bg-sage text-white hover:bg-sage/90"
+                    >
+                      <Heart className="w-4 h-4 mr-2" />
+                      Add Reflection Only
+                    </Button>
+                  </div>
+                )}
+                
+                {capturedPhoto && (
                   <div className="flex space-x-3">
                     <Button 
                       variant="outline"

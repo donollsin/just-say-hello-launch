@@ -38,15 +38,52 @@ export default function Challenge() {
         </div>
       </section>
 
+      {/* Day Navigation */}
+      <section className="px-4 pb-4">
+        <div className="max-w-md mx-auto">
+          <div className="flex justify-center space-x-2 mb-4">
+            {[1, 2, 3].map(day => {
+              const dayGreetings = greetings.filter(g => g.day === day);
+              const hasGreetings = dayGreetings.length > 0;
+              const isCurrent = day === progress.currentDay;
+              const isAccessible = day <= progress.currentDay;
+              
+              return (
+                <Button
+                  key={day}
+                  variant={isCurrent ? "default" : "outline"}
+                  size="sm"
+                  className={`w-12 h-12 rounded-full ${
+                    isCurrent 
+                      ? "bg-forest text-white" 
+                      : hasGreetings
+                      ? "bg-sage/20 text-sage border-sage/40"
+                      : isAccessible
+                      ? "border-leaf/40 text-leaf/60"
+                      : "border-leaf/20 text-leaf/30 cursor-not-allowed"
+                  }`}
+                  onClick={() => isAccessible ? setCurrentDay(day) : undefined}
+                  disabled={!isAccessible}
+                >
+                  {day}
+                </Button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-center text-leaf/60 mb-2">
+            Return to any day to add more reflections
+          </p>
+        </div>
+      </section>
+
       {/* Progress Overview */}
       <section className="px-4 pb-6">
         <div className="max-w-md mx-auto">
           <Card className="shadow-sm border-sage/10">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-nature text-lg font-semibold text-forest">Your Progress</h3>
-                <span className="text-sm text-leaf/60">Day {progress.currentDay} of 3</span>
-              </div>
+              <h2 className="text-xl font-nature font-semibold text-forest mb-6 text-center">
+                Day {progress.currentDay} of 3
+              </h2>
               
               <div className="flex items-center justify-center mb-6">
                 <ProgressRing percentage={progressPercentage} size={128} />
