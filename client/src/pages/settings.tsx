@@ -36,11 +36,11 @@ export default function Settings() {
   };
 
   const handleShare = () => {
-    const shareText = `I'm on a peaceful journey greeting ${state.progress.plantsGreeted} plants over 5 days! 🌱 Join me in this mindful plant greeting challenge.`;
+    const shareText = `I'm on a peaceful 3-day healing walk, connecting with plants through mindful greetings! 🌱 Join me in this transformative plant connection journey.`;
     
     if (navigator.share) {
       navigator.share({
-        title: "Plant Greetings Challenge",
+        title: "EarthSong Movement - 3-Day Plant Connection",
         text: shareText,
         url: window.location.origin,
       });
@@ -55,13 +55,22 @@ export default function Settings() {
 
   const handleReset = () => {
     if (showResetConfirm) {
-      resetChallenge();
+      // Clear all localStorage data completely
+      localStorage.clear();
       setShowResetConfirm(false);
-      setLocation("/welcome");
+      
+      // Show confirmation message
       toast({
-        title: "Challenge reset",
-        description: "Your progress has been cleared. Ready for a fresh start!",
+        title: "Your healing walk has been reset",
+        description: "Welcome back to Day 1. All data has been cleared from your device.",
+        duration: 5000,
       });
+      
+      // Redirect to welcome screen after a brief delay
+      setTimeout(() => {
+        setLocation("/welcome");
+        window.location.reload(); // Force complete refresh
+      }, 1000);
     } else {
       setShowResetConfirm(true);
     }
@@ -150,10 +159,10 @@ export default function Settings() {
             </CardContent>
           </Card>
 
-          {/* Challenge Info */}
+          {/* Journey Info */}
           <Card className="shadow-sm border-sage/10">
             <CardHeader>
-              <CardTitle className="font-nature text-lg text-forest">Challenge Info</CardTitle>
+              <CardTitle className="font-nature text-lg text-forest">Journey Info</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4 text-center">
@@ -173,7 +182,7 @@ export default function Settings() {
                   <div>
                     <h4 className="font-medium text-leaf mb-1">About This Challenge</h4>
                     <p className="text-sm text-leaf/70 leading-relaxed">
-                      This 5-day mindfulness practice encourages you to slow down and connect 
+                      This 3-day healing walk encourages you to slow down and connect 
                       with the natural world around you, one plant at a time.
                     </p>
                   </div>
@@ -182,14 +191,14 @@ export default function Settings() {
             </CardContent>
           </Card>
 
-          {/* Reset Challenge */}
+          {/* Reset Healing Walk */}
           <Card className="shadow-sm border-sage/10">
             <CardHeader>
-              <CardTitle className="font-nature text-lg text-forest">Reset Challenge</CardTitle>
+              <CardTitle className="font-nature text-lg text-forest">Reset Healing Walk</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-leaf/70 text-sm mb-4">
-                Start fresh with a new 5-day challenge. This will clear all your progress and photos.
+                Start fresh with a new 3-day healing walk. This will completely clear all your progress, photos, and reflections from your device.
               </p>
               
               <Button
@@ -198,7 +207,7 @@ export default function Settings() {
                 className={showResetConfirm ? "" : "border-sage/30 text-leaf/70"}
               >
                 <RotateCcw className="w-4 h-4 mr-2" />
-                {showResetConfirm ? "Confirm Reset" : "Reset Challenge"}
+                {showResetConfirm ? "Confirm Reset" : "Reset Healing Walk"}
               </Button>
               
               {showResetConfirm && (
