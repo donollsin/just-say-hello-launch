@@ -52,6 +52,10 @@ export default function DailyGreeting() {
   // Check if user already has a photo for today
   const hasPhotoToday = currentDayGreetings.some(g => g.photoPath);
   
+  // Debug logging
+  console.log('Current day greetings:', currentDayGreetings);
+  console.log('Has completed today:', currentDayGreetings.some(g => g.photoPath && g.reflection));
+  
   // Get suggestion for current plant
   const plantIndex = ((progress.currentDay - 1) * 5 + (currentPlantNumber - 1)) % plantSuggestions.length;
   const currentPlant = plantSuggestions[plantIndex];
