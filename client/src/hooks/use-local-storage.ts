@@ -14,11 +14,15 @@ export function useLocalStorage() {
   };
 
   const addGreeting = (greeting: Omit<import("@/types").PlantGreeting, "id" | "createdAt">) => {
+    console.log('addGreeting called with:', greeting);
+    
     const newGreeting: import("@/types").PlantGreeting = {
       ...greeting,
       id: crypto.randomUUID(),
       createdAt: new Date(),
     };
+
+    console.log('newGreeting created:', newGreeting);
 
     updateState(prev => {
       const newState = { ...prev };
@@ -28,6 +32,7 @@ export function useLocalStorage() {
       newState.progress.plantsGreeted = newState.greetings.length;
       newState.progress.isCompleted = newState.progress.currentDay >= 3;
       
+      console.log('Updated state greetings:', newState.greetings);
       return newState;
     });
   };

@@ -70,17 +70,23 @@ export default function DailyGreeting() {
   const handleSaveGreeting = async () => {
     if (!capturedPhoto || !reflection.trim()) return;
 
+    const reflectionText = reflection.trim();
+    console.log('About to save greeting with reflection:', reflectionText);
+
     // Convert blob to data URL for storage
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
       
-      addGreeting({
+      const greetingData = {
         day: progress.currentDay,
         plantNumber: currentPlantNumber,
         photoPath: dataUrl,
-        reflection: reflection.trim(),
-      });
+        reflection: reflectionText,
+      };
+      
+      console.log('Saving greeting data:', greetingData);
+      addGreeting(greetingData);
 
       // Keep the form data so user can see what they submitted
       // The completion status will show below
