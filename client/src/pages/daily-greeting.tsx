@@ -170,7 +170,7 @@ export default function DailyGreeting() {
               {/* Privacy Notice */}
               <div className="bg-earth/10 rounded-lg p-3 mb-4">
                 <p className="text-xs text-leaf/70 text-center leading-relaxed">
-                  You can take one photo per plant per day. All photos are stored privately on your device.
+                  Please take both a photo and write a reflection to complete your plant connection. All photos are stored privately on your device.
                 </p>
               </div>
 
@@ -192,21 +192,7 @@ export default function DailyGreeting() {
                   </Button>
                 )}
                 
-                {hasPhotoToday && !capturedPhoto && (
-                  <div className="text-center p-4 bg-sage/10 rounded-lg">
-                    <p className="text-sm text-leaf/70 mb-3">
-                      You've already taken a photo today. You can still add more reflections.
-                    </p>
-                    <Button 
-                      onClick={handleSaveReflectionOnly}
-                      disabled={!reflection.trim()}
-                      className="bg-sage text-white hover:bg-sage/90 disabled:opacity-50"
-                    >
-                      <Heart className="w-4 h-4 mr-2" />
-                      Save Reflection
-                    </Button>
-                  </div>
-                )}
+
                 
                 {capturedPhoto && (
                   <div className="flex space-x-3">
@@ -219,17 +205,18 @@ export default function DailyGreeting() {
                     </Button>
                     <Button 
                       onClick={handleSaveGreeting}
-                      className="flex-1 bg-forest text-white hover:bg-forest/90"
+                      disabled={!canCompleteDay}
+                      className="flex-1 bg-forest text-white hover:bg-forest/90 disabled:opacity-50"
                     >
                       <Heart className="w-4 h-4 mr-2" />
-                      Save Greeting
+                      Complete Connection
                     </Button>
                   </div>
                 )}
                 
                 <div className="bg-sage/10 rounded-xl p-4">
                   <Label className="block text-sm font-medium text-leaf mb-2">
-                    Optional Reflection
+                    Reflection (Required)
                   </Label>
                   <Textarea 
                     value={reflection}
@@ -237,23 +224,27 @@ export default function DailyGreeting() {
                     className="resize-none focus:ring-forest/20 border-sage/20" 
                     rows={3} 
                     placeholder="How did this plant make you feel? What did you notice?"
+                    required
                   />
+                  {!reflection.trim() && capturedPhoto && (
+                    <p className="text-xs text-leaf/60 mt-2">
+                      Please write a reflection to complete your connection.
+                    </p>
+                  )}
                 </div>
 
-                {!capturedPhoto && !hasPhotoToday && reflection.trim() && (
-                  <Button 
-                    onClick={handleSaveReflectionOnly}
-                    className="w-full bg-sage text-white hover:bg-sage/90"
-                  >
-                    <Heart className="w-4 h-4 mr-2" />
-                    Save Reflection & Continue
-                  </Button>
-                )}
-
-                {!canCompleteDay && (
+                {!canCompleteDay && (capturedPhoto || reflection.trim()) && (
                   <div className="bg-earth/10 rounded-lg p-3 text-center">
                     <p className="text-xs text-leaf/70">
-                      Please take a photo or write a reflection to continue your journey.
+                      {!capturedPhoto ? "Please take a photo to complete your connection." : "Please write a reflection to complete your connection."}
+                    </p>
+                  </div>
+                )}
+
+                {!capturedPhoto && !reflection.trim() && (
+                  <div className="bg-earth/10 rounded-lg p-3 text-center">
+                    <p className="text-xs text-leaf/70">
+                      Please take a photo and write a reflection to complete your plant connection.
                     </p>
                   </div>
                 )}
@@ -262,26 +253,21 @@ export default function DailyGreeting() {
           </CardContent>
         </Card>
 
-        {/* Day Completion Status */}
+        {/* Completion Status */}
         {hasCompletedToday && (
           <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
             <CardContent className="p-4">
               <div className="text-center">
-                <h4 className="font-medium text-forest mb-2">Day {progress.currentDay} Complete</h4>
+                <h4 className="font-medium text-forest mb-2">Plant Connection Complete!</h4>
                 <p className="text-sm text-leaf/70 mb-3">
-                  You've connected with nature today. Take time to let this experience settle.
+                  You've created a beautiful connection with this plant. Your photo and reflection capture this sacred moment.
                 </p>
-                {progress.currentDay < 3 && (
-                  <Button 
-                    onClick={() => {
-                      advanceToNextDay();
-                      setLocation("/challenge");
-                    }}
-                    className="bg-sage text-white hover:bg-sage/90"
-                  >
-                    Begin Day {progress.currentDay + 1}
-                  </Button>
-                )}
+                <Button 
+                  onClick={() => setLocation("/challenge")}
+                  className="bg-sage text-white hover:bg-sage/90"
+                >
+                  Next
+                </Button>
               </div>
             </CardContent>
           </Card>

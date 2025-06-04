@@ -13,14 +13,13 @@ export default function Settings() {
   const { toast } = useToast();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
-  const handleReset = async () => {
+  const handleReset = () => {
     if (showResetConfirm) {
-      await fetch("/api/progress/reset", { method: "POST" });
       resetChallenge();
       setShowResetConfirm(false);
       setLocation("/welcome");
       toast({
-        title: "Challenge reset",
+        title: "Experience reset",
         description: "Your progress has been cleared. Ready for a fresh start!",
       });
     } else {
