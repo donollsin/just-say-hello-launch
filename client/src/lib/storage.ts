@@ -5,7 +5,7 @@ const STORAGE_KEY = "plantGreetingApp";
 const defaultProgress: ChallengeProgress = {
   currentDay: 1,
   plantsGreeted: 0,
-  totalPlants: 3, // 3-day journey
+  totalPlants: 1, // One plant experience
   isCompleted: false,
   remindersEnabled: true,
   soundsEnabled: false,

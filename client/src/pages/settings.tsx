@@ -1,60 +1,21 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Bell, Volume2, Share2, UserPlus, RotateCcw, Info } from "lucide-react";
+import { ArrowLeft, RotateCcw, Info } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Settings() {
   const [, setLocation] = useLocation();
-  const { state, updateProgress, resetChallenge } = useLocalStorage();
+  const { state, resetChallenge } = useLocalStorage();
   const { toast } = useToast();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
-  const handleToggleReminders = (enabled: boolean) => {
-    updateProgress({ remindersEnabled: enabled });
-    toast({
-      title: enabled ? "Reminders enabled" : "Reminders disabled",
-      description: enabled 
-        ? "You'll receive gentle daily reminders at 9:00 AM"
-        : "You won't receive any reminder notifications",
-    });
-  };
-
-  const handleToggleSounds = (enabled: boolean) => {
-    updateProgress({ soundsEnabled: enabled });
-    toast({
-      title: enabled ? "Sounds enabled" : "Sounds disabled",
-      description: enabled 
-        ? "You'll hear gentle nature sounds during interactions"
-        : "All sounds are now muted",
-    });
-  };
-
-  const handleShare = () => {
-    const shareText = `I'm on a peaceful journey greeting ${state.progress.plantsGreeted} plants over 5 days! 🌱 Join me in this mindful plant greeting challenge.`;
-    
-    if (navigator.share) {
-      navigator.share({
-        title: "Plant Greetings Challenge",
-        text: shareText,
-        url: window.location.origin,
-      });
-    } else {
-      navigator.clipboard.writeText(`${shareText} ${window.location.origin}`);
-      toast({
-        title: "Copied to clipboard",
-        description: "Share link copied! Paste it anywhere to invite friends.",
-      });
-    }
-  };
-
-  const handleReset = () => {
+  const handleReset = async () => {
     if (showResetConfirm) {
+      await fetch("/api/progress/reset", { method: "POST" });
       resetChallenge();
       setShowResetConfirm(false);
       setLocation("/welcome");
@@ -87,69 +48,6 @@ export default function Settings() {
         </div>
 
         <div className="space-y-6">
-          {/* Notification Settings */}
-          <Card className="shadow-sm border-sage/10">
-            <CardHeader>
-              <CardTitle className="font-nature text-lg text-forest">Notifications</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label className="text-leaf font-medium">Daily Reminders</Label>
-                  <p className="text-sm text-leaf/60">
-                    Gentle notifications at 9:00 AM
-                  </p>
-                </div>
-                <Switch
-                  checked={state.progress.remindersEnabled}
-                  onCheckedChange={handleToggleReminders}
-                />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label className="text-leaf font-medium">Sound Effects</Label>
-                  <p className="text-sm text-leaf/60">
-                    Gentle nature sounds during interactions
-                  </p>
-                </div>
-                <Switch
-                  checked={state.progress.soundsEnabled}
-                  onCheckedChange={handleToggleSounds}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Sharing */}
-          <Card className="shadow-sm border-sage/10">
-            <CardHeader>
-              <CardTitle className="font-nature text-lg text-forest">Share Your Journey</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-leaf/70 text-sm mb-4 leading-relaxed">
-                Inspire others to connect with nature by sharing your mindful plant greeting experience.
-              </p>
-              
-              <div className="flex space-x-3">
-                <Button 
-                  onClick={handleShare}
-                  className="flex-1 bg-sage/20 text-forest hover:bg-sage/30 border-0"
-                >
-                  <Share2 className="w-4 h-4 mr-2" />
-                  Share Progress
-                </Button>
-                <Button 
-                  onClick={handleShare}
-                  className="flex-1 bg-earth/20 text-leaf hover:bg-earth/30 border-0"
-                >
-                  <UserPlus className="w-4 h-4 mr-2" />
-                  Invite Friends
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Challenge Info */}
           <Card className="shadow-sm border-sage/10">
             <CardHeader>
@@ -166,15 +64,14 @@ export default function Settings() {
                   <div className="text-xs text-leaf/60">Current Day</div>
                 </div>
               </div>
-              
               <div className="bg-earth/10 rounded-lg p-4">
                 <div className="flex items-start space-x-3">
                   <Info className="w-5 h-5 text-earth flex-shrink-0 mt-0.5" />
                   <div>
                     <h4 className="font-medium text-leaf mb-1">About This Challenge</h4>
                     <p className="text-sm text-leaf/70 leading-relaxed">
-                      This 5-day mindfulness practice encourages you to slow down and connect 
-                      with the natural world around you, one plant at a time.
+                      This 3-day healing walk invites you to greet one plant per day.
+                      A single photo or reflection is your doorway. Slowness is the medicine.
                     </p>
                   </div>
                 </div>
@@ -189,9 +86,9 @@ export default function Settings() {
             </CardHeader>
             <CardContent>
               <p className="text-leaf/70 text-sm mb-4">
-                Start fresh with a new 5-day challenge. This will clear all your progress and photos.
+                Start fresh with a new 3-day plant greeting experience. This will clear all your progress and photos.
               </p>
-              
+
               <Button
                 variant={showResetConfirm ? "destructive" : "outline"}
                 onClick={handleReset}
@@ -200,7 +97,7 @@ export default function Settings() {
                 <RotateCcw className="w-4 h-4 mr-2" />
                 {showResetConfirm ? "Confirm Reset" : "Reset Challenge"}
               </Button>
-              
+
               {showResetConfirm && (
                 <Button
                   variant="ghost"

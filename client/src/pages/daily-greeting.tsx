@@ -94,8 +94,8 @@ export default function DailyGreeting() {
     setLocation("/challenge");
   };
 
-  const canCompleteDay = capturedPhoto || reflection.trim();
-  const hasCompletedToday = currentDayGreetings.some(g => g.photoPath || g.reflection);
+  const canCompleteDay = capturedPhoto && reflection.trim();
+  const hasCompletedToday = currentDayGreetings.some(g => g.photoPath && g.reflection);
 
 
 

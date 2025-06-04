@@ -104,13 +104,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/create-donation-intent", async (req, res) => {
     try {
       const { amount } = req.body;
-      
-      if (!amount || amount < 50) { // Minimum 50 cents
+      if (!amount || amount < 50) {
         return res.status(400).json({ error: "Invalid donation amount" });
       }
 
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(amount), // Amount already in cents
+        amount: Math.round(amount),
         currency: "usd",
         metadata: {
           type: "donation",
