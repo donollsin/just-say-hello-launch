@@ -55,6 +55,8 @@ export default function DailyGreeting() {
   // Debug logging
   console.log('Current day greetings:', currentDayGreetings);
   console.log('Has completed today:', currentDayGreetings.some(g => g.photoPath && g.reflection));
+  console.log('Current reflection text:', reflection);
+  console.log('Captured photo exists:', !!capturedPhoto);
   
   // Get suggestion for current plant
   const plantIndex = ((progress.currentDay - 1) * 5 + (currentPlantNumber - 1)) % plantSuggestions.length;
@@ -281,6 +283,12 @@ export default function DailyGreeting() {
         <div className="mt-4 p-3 bg-gray-100 rounded text-xs">
           <p>Debug: hasCompletedToday = {hasCompletedToday ? 'true' : 'false'}</p>
           <p>Debug: greetings count = {currentDayGreetings.length}</p>
+          <p>Debug: reflection text = "{reflection}"</p>
+          <p>Debug: photo exists = {capturedPhoto ? 'true' : 'false'}</p>
+          <p>Debug: can complete = {canCompleteDay ? 'true' : 'false'}</p>
+          {currentDayGreetings.map((g, i) => (
+            <p key={i}>Greeting {i+1}: photo={g.photoPath ? 'yes' : 'no'}, reflection="{g.reflection || 'none'}"</p>
+          ))}
         </div>
       </div>
     </div>
