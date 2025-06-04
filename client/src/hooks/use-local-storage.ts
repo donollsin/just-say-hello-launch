@@ -28,9 +28,8 @@ export function useLocalStorage() {
       const newState = { ...prev };
       newState.greetings = [...prev.greetings, newGreeting];
       
-      // Update progress - keep current day as is, just track total greetings
+      // Update progress - track total greetings but don't auto-complete
       newState.progress.plantsGreeted = newState.greetings.length;
-      newState.progress.isCompleted = newState.progress.currentDay >= 3;
       
       return newState;
     });

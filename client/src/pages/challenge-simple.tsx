@@ -16,8 +16,8 @@ export default function Challenge() {
   const hasCompletedConnection = greetings.some(g => g.photoPath && g.reflection);
   const progressPercentage = hasCompletedConnection ? 100 : 0;
   
-  // If completed, show completion state
-  if (hasCompletedConnection && progress.isCompleted) {
+  // Only show completion state if all 3 days are done AND marked as completed
+  if (progress.currentDay >= 3 && hasCompletedConnection && progress.isCompleted) {
     return (
       <div className="min-h-screen bg-natural">
         <NavigationHeader />

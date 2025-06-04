@@ -272,15 +272,20 @@ export default function DailyGreeting() {
                 </p>
                 <Button 
                   onClick={() => {
-                    // Use LocalStorage directly to mark as completed
-                    const currentState = LocalStorage.getAppState();
-                    currentState.progress.isCompleted = true;
-                    LocalStorage.saveAppState(currentState);
+                    // Advance to next day or complete if on day 3
+                    if (progress.currentDay < 3) {
+                      advanceToNextDay();
+                    } else {
+                      // Mark as completed on day 3
+                      const currentState = LocalStorage.getAppState();
+                      currentState.progress.isCompleted = true;
+                      LocalStorage.saveAppState(currentState);
+                    }
                     setLocation("/challenge");
                   }}
                   className="bg-sage text-white hover:bg-sage/90 px-8 py-2 font-semibold shadow-lg transition-all duration-200 hover:shadow-xl"
                 >
-                  Complete Journey →
+                  {progress.currentDay < 3 ? 'Next Day →' : 'Complete Journey →'}
                 </Button>
               </div>
             </CardContent>
