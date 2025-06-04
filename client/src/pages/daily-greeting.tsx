@@ -62,7 +62,7 @@ export default function DailyGreeting() {
   };
 
   const handleSaveGreeting = async () => {
-    if (!capturedPhoto) return;
+    if (!capturedPhoto || !reflection.trim()) return;
 
     // Convert blob to data URL for storage
     const reader = new FileReader();
@@ -72,12 +72,13 @@ export default function DailyGreeting() {
       addGreeting({
         day: progress.currentDay,
         plantNumber: currentPlantNumber,
-        photoPath: dataUrl, // Store as data URL instead of blob
-        reflection: reflection.trim() || undefined,
+        photoPath: dataUrl,
+        reflection: reflection.trim(),
       });
 
-      // Check if day is complete (no limit on plants per day for 3-day format)
-      setLocation("/challenge");
+      // Clear the form state to show completion
+      setCapturedPhoto(null);
+      setReflection("");
     };
     reader.readAsDataURL(capturedPhoto);
   };
