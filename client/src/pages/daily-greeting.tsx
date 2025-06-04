@@ -276,9 +276,9 @@ export default function DailyGreeting() {
                 </p>
                 <Button 
                   onClick={() => setLocation("/challenge")}
-                  className="bg-sage text-white hover:bg-sage/90 px-8 py-2"
+                  className="bg-sage text-white hover:bg-sage/90 px-8 py-2 font-semibold shadow-lg transition-all duration-200 hover:shadow-xl"
                 >
-                  Next
+                  Next →
                 </Button>
               </div>
             </CardContent>

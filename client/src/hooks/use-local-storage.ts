@@ -17,16 +17,20 @@ export function useLocalStorage() {
     console.log('addGreeting called with:', greeting);
     
     const newGreeting: import("@/types").PlantGreeting = {
-      ...greeting,
       id: crypto.randomUUID(),
       createdAt: new Date(),
+      day: greeting.day,
+      plantNumber: greeting.plantNumber,
+      photoPath: greeting.photoPath,
+      photoBlob: greeting.photoBlob,
+      reflection: greeting.reflection, // Explicitly include reflection
     };
 
     console.log('newGreeting created:', newGreeting);
 
     updateState(prev => {
       const newState = { ...prev };
-      newState.greetings.push(newGreeting);
+      newState.greetings = [...prev.greetings, newGreeting]; // Use spread to ensure immutability
       
       // Update progress - keep current day as is, just track total greetings
       newState.progress.plantsGreeted = newState.greetings.length;
