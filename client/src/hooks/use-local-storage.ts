@@ -14,8 +14,6 @@ export function useLocalStorage() {
   };
 
   const addGreeting = (greeting: Omit<import("@/types").PlantGreeting, "id" | "createdAt">) => {
-    console.log('addGreeting called with:', greeting);
-    
     const newGreeting: import("@/types").PlantGreeting = {
       id: crypto.randomUUID(),
       createdAt: new Date(),
@@ -23,20 +21,17 @@ export function useLocalStorage() {
       plantNumber: greeting.plantNumber,
       photoPath: greeting.photoPath,
       photoBlob: greeting.photoBlob,
-      reflection: greeting.reflection, // Explicitly include reflection
+      reflection: greeting.reflection,
     };
-
-    console.log('newGreeting created:', newGreeting);
 
     updateState(prev => {
       const newState = { ...prev };
-      newState.greetings = [...prev.greetings, newGreeting]; // Use spread to ensure immutability
+      newState.greetings = [...prev.greetings, newGreeting];
       
       // Update progress - keep current day as is, just track total greetings
       newState.progress.plantsGreeted = newState.greetings.length;
       newState.progress.isCompleted = newState.progress.currentDay >= 3;
       
-      console.log('Updated state greetings:', newState.greetings);
       return newState;
     });
   };

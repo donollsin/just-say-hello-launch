@@ -287,17 +287,7 @@ export default function DailyGreeting() {
           </Card>
         )}
 
-        {/* Debug Info */}
-        <div className="mt-4 p-3 bg-gray-100 rounded text-xs">
-          <p>Debug: hasCompletedToday = {hasCompletedToday ? 'true' : 'false'}</p>
-          <p>Debug: greetings count = {currentDayGreetings.length}</p>
-          <p>Debug: reflection text = "{reflection}"</p>
-          <p>Debug: photo exists = {capturedPhoto ? 'true' : 'false'}</p>
-          <p>Debug: can complete = {canCompleteDay ? 'true' : 'false'}</p>
-          {currentDayGreetings.map((g, i) => (
-            <p key={i}>Greeting {i+1}: photo={g.photoPath ? 'yes' : 'no'}, reflection="{g.reflection || 'none'}"</p>
-          ))}
-        </div>
+
       </div>
     </div>
   );
