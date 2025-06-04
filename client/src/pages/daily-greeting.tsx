@@ -275,13 +275,15 @@ export default function DailyGreeting() {
                     // Advance to next day or complete if on day 3
                     if (progress.currentDay < 3) {
                       advanceToNextDay();
+                      setLocation("/challenge");
                     } else {
-                      // Mark as completed on day 3
+                      // Mark as completed on day 3 and advance to day 4 (completion state)
                       const currentState = LocalStorage.getAppState();
+                      currentState.progress.currentDay = 4; // Move beyond day 3
                       currentState.progress.isCompleted = true;
                       LocalStorage.saveAppState(currentState);
+                      setLocation("/challenge");
                     }
-                    setLocation("/challenge");
                   }}
                   className="bg-forest text-white hover:bg-forest/90 px-8 py-2 font-semibold shadow-lg transition-all duration-200 hover:shadow-xl"
                 >
