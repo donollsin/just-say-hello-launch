@@ -23,8 +23,16 @@ export default function Challenge() {
   ).length;
   const progressPercentage = Math.round((totalDaysCompleted / 3) * 100);
   
-  // Only show completion state if all 3 days are done AND marked as completed
-  if (progress.currentDay > 3 && totalDaysCompleted === 3 && progress.isCompleted) {
+  // Debug logging
+  console.log('Challenge page debug:', {
+    currentDay: progress.currentDay,
+    totalDaysCompleted,
+    isCompleted: progress.isCompleted,
+    shouldShowCompletion: (progress.currentDay > 3 || totalDaysCompleted === 3) && progress.isCompleted
+  });
+
+  // Show completion state if all 3 days are done OR marked as completed
+  if ((progress.currentDay > 3 || totalDaysCompleted === 3) && progress.isCompleted) {
     return (
       <div className="min-h-screen bg-natural">
         <NavigationHeader />
@@ -56,6 +64,12 @@ export default function Challenge() {
               <Link href="/gallery">
                 <Button className="w-full bg-sage text-white hover:bg-sage/90">
                   View Your Gallery
+                </Button>
+              </Link>
+              
+              <Link href="/donate">
+                <Button className="w-full bg-forest text-white hover:bg-forest/90">
+                  Support Our Mission
                 </Button>
               </Link>
               
