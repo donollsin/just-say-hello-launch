@@ -283,7 +283,7 @@ export default function DailyGreeting() {
                     }
                     setLocation("/challenge");
                   }}
-                  className="bg-sage text-white hover:bg-sage/90 px-8 py-2 font-semibold shadow-lg transition-all duration-200 hover:shadow-xl"
+                  className="bg-forest text-white hover:bg-forest/90 px-8 py-2 font-semibold shadow-lg transition-all duration-200 hover:shadow-xl"
                 >
                   {progress.currentDay < 3 ? 'Next Day →' : 'Complete Journey →'}
                 </Button>
