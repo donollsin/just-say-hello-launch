@@ -10,12 +10,11 @@ import pathImagePath from "@assets/Don_Path.jpeg";
 
 export default function Challenge() {
   const { state, advanceToNextDay, setCurrentDay } = useLocalStorage();
-const progress = state.progress || { currentDay: 1, plantsGreeted: 0, totalPlants: 1 };
-const greetings = state.greetings || [];
+  const progress = state.progress || { currentDay: 1, plantsGreeted: 0, totalPlants: 1 };
+  const greetings = state.greetings || [];
 
-const progressPercentage = (progress.currentDay / 3) * 100;
-const todayGreetings = greetings.filter(g => g.day === progress.currentDay);
-const todaysProgress = { completed: todayGreetings.length, total: 1 };
+  const hasCompletedConnection = greetings.some(g => g.photoPath && g.reflection);
+  const progressPercentage = hasCompletedConnection ? 100 : 0;
 
 
   return (
@@ -83,7 +82,7 @@ const todaysProgress = { completed: todayGreetings.length, total: 1 };
           <Card className="shadow-sm border-sage/10">
             <CardContent className="p-6">
               <h2 className="text-xl font-nature font-semibold text-forest mb-6 text-center">
-                Day {progress.currentDay} of 3
+                Plant Connection Experience
               </h2>
               
               <div className="flex items-center justify-center mb-6">
@@ -91,39 +90,23 @@ const todaysProgress = { completed: todayGreetings.length, total: 1 };
               </div>
               
               <div className="text-center">
-
-                {todaysProgress.completed < todaysProgress.total ? (
+                {!hasCompletedConnection ? (
                   <Link href="/daily-greeting">
                     <Button className="w-full bg-forest text-white hover:bg-forest/90">
-                      Continue Day {progress.currentDay}
+                      Begin Plant Connection
                     </Button>
                   </Link>
-                ) : progress.currentDay < 3 ? (
-                  <div className="space-y-3">
-                    <p className="text-sm text-forest font-medium">
-                      Day {progress.currentDay} reflections complete
-                    </p>
-                    <p className="text-xs text-leaf/60 leading-relaxed">
-                      Take time to let today's connections settle. When you're ready, continue your journey.
-                    </p>
-                    <Button 
-                      className="w-full bg-sage text-white hover:bg-sage/90"
-                      onClick={advanceToNextDay}
-                    >
-                      Begin Day {progress.currentDay + 1}
-                    </Button>
-                  </div>
                 ) : (
                   <div className="space-y-3">
                     <p className="text-sm text-forest font-medium">
-                      Your 3-day journey is complete
+                      Plant Connection Complete!
                     </p>
                     <p className="text-xs text-leaf/60 leading-relaxed">
-                      You've cultivated beautiful connections with the plant world. Your reflections are a gift.
+                      You've created a beautiful sacred connection. Your photo and reflection capture this special moment.
                     </p>
                     <Link href="/gallery">
-                      <Button variant="outline" className="w-full">
-                        View Your Journey
+                      <Button className="w-full bg-sage text-white hover:bg-sage/90">
+                        View Your Connection
                       </Button>
                     </Link>
                   </div>
