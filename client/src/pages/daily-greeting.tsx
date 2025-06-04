@@ -40,7 +40,7 @@ const plantSuggestions = [
 
 export default function DailyGreeting() {
   const [, setLocation] = useLocation();
-  const { state, addGreeting, advanceToNextDay } = useLocalStorage();
+  const { state, addGreeting, advanceToNextDay, updateProgress } = useLocalStorage();
   const [showCamera, setShowCamera] = useState(false);
   const [reflection, setReflection] = useState("");
   const [capturedPhoto, setCapturedPhoto] = useState<Blob | null>(null);
@@ -52,11 +52,7 @@ export default function DailyGreeting() {
   // Check if user already has a photo for today
   const hasPhotoToday = currentDayGreetings.some(g => g.photoPath);
   
-  // Debug logging
-  console.log('Current day greetings:', currentDayGreetings);
-  console.log('Has completed today:', currentDayGreetings.some(g => g.photoPath && g.reflection));
-  console.log('Current reflection text:', reflection);
-  console.log('Captured photo exists:', !!capturedPhoto);
+
   
   // Get suggestion for current plant
   const plantIndex = ((progress.currentDay - 1) * 5 + (currentPlantNumber - 1)) % plantSuggestions.length;
@@ -275,10 +271,16 @@ export default function DailyGreeting() {
                   You've created a beautiful connection with this plant. Your photo and reflection capture this sacred moment.
                 </p>
                 <Button 
-                  onClick={() => setLocation("/challenge")}
+                  onClick={() => {
+                    // Use LocalStorage directly to mark as completed
+                    const currentState = LocalStorage.getAppState();
+                    currentState.progress.isCompleted = true;
+                    LocalStorage.saveAppState(currentState);
+                    setLocation("/challenge");
+                  }}
                   className="bg-sage text-white hover:bg-sage/90 px-8 py-2 font-semibold shadow-lg transition-all duration-200 hover:shadow-xl"
                 >
-                  Next →
+                  Complete Journey →
                 </Button>
               </div>
             </CardContent>

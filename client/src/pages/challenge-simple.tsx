@@ -15,6 +15,59 @@ export default function Challenge() {
 
   const hasCompletedConnection = greetings.some(g => g.photoPath && g.reflection);
   const progressPercentage = hasCompletedConnection ? 100 : 0;
+  
+  // If completed, show completion state
+  if (hasCompletedConnection && progress.isCompleted) {
+    return (
+      <div className="min-h-screen bg-natural">
+        <NavigationHeader />
+        
+        {/* Completion Hero */}
+        <section className="px-4 pt-8 pb-6">
+          <div className="max-w-md mx-auto text-center">
+            <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
+              <img 
+                src={pathImagePath}
+                alt="Peaceful forest path through nature" 
+                className="w-full h-48 object-cover object-bottom"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
+              <div className="absolute bottom-2 left-4 right-4">
+                <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center">Journey Complete!</h2>
+              </div>
+            </div>
+            
+            <div className="text-center mb-6">
+              <h3 className="text-xl font-semibold text-forest mb-2">Sacred Connection Achieved</h3>
+              <p className="text-leaf/70 text-sm leading-relaxed">
+                You have successfully created a meaningful connection with the plant world. 
+                Your photo and reflection are now part of your personal gallery.
+              </p>
+            </div>
+            
+            <div className="space-y-3">
+              <Link href="/gallery">
+                <Button className="w-full bg-sage text-white hover:bg-sage/90">
+                  View Your Gallery
+                </Button>
+              </Link>
+              
+              <Button 
+                onClick={() => {
+                  LocalStorage.resetChallenge();
+                  window.location.reload();
+                }}
+                variant="outline" 
+                className="w-full border-sage text-sage hover:bg-sage/10"
+              >
+                Start New Journey
+              </Button>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
 
   return (
