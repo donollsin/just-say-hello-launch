@@ -80,9 +80,8 @@ export default function DailyGreeting() {
         reflection: reflection.trim(),
       });
 
-      // Clear the form state to show completion
-      setCapturedPhoto(null);
-      setReflection("");
+      // Keep the form data so user can see what they submitted
+      // The completion status will show below
     };
     reader.readAsDataURL(capturedPhoto);
   };
@@ -260,16 +259,16 @@ export default function DailyGreeting() {
 
         {/* Completion Status */}
         {hasCompletedToday && (
-          <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
-            <CardContent className="p-4">
+          <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20 mt-6">
+            <CardContent className="p-6">
               <div className="text-center">
-                <h4 className="font-medium text-forest mb-2">Plant Connection Complete!</h4>
-                <p className="text-sm text-leaf/70 mb-3">
+                <h4 className="font-medium text-forest mb-3 text-lg">🌿 Plant Connection Complete!</h4>
+                <p className="text-sm text-leaf/70 mb-4 leading-relaxed">
                   You've created a beautiful connection with this plant. Your photo and reflection capture this sacred moment.
                 </p>
                 <Button 
                   onClick={() => setLocation("/challenge")}
-                  className="bg-sage text-white hover:bg-sage/90"
+                  className="bg-sage text-white hover:bg-sage/90 px-8 py-2"
                 >
                   Next
                 </Button>
@@ -277,6 +276,12 @@ export default function DailyGreeting() {
             </CardContent>
           </Card>
         )}
+
+        {/* Debug Info */}
+        <div className="mt-4 p-3 bg-gray-100 rounded text-xs">
+          <p>Debug: hasCompletedToday = {hasCompletedToday ? 'true' : 'false'}</p>
+          <p>Debug: greetings count = {currentDayGreetings.length}</p>
+        </div>
       </div>
     </div>
   );
