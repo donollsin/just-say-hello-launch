@@ -13,11 +13,18 @@ export default function Challenge() {
   const progress = state.progress || { currentDay: 1, plantsGreeted: 0, totalPlants: 1 };
   const greetings = state.greetings || [];
 
-  const hasCompletedConnection = greetings.some(g => g.photoPath && g.reflection);
-  const progressPercentage = hasCompletedConnection ? 100 : 0;
+  // Check if current day has been completed
+  const currentDayGreetings = greetings.filter(g => g.day === progress.currentDay);
+  const hasCompletedCurrentDay = currentDayGreetings.some(g => g.photoPath && g.reflection);
+  
+  // Calculate overall progress across all 3 days
+  const totalDaysCompleted = [1, 2, 3].filter(day => 
+    greetings.some(g => g.day === day && g.photoPath && g.reflection)
+  ).length;
+  const progressPercentage = Math.round((totalDaysCompleted / 3) * 100);
   
   // Only show completion state if all 3 days are done AND marked as completed
-  if (progress.currentDay >= 3 && hasCompletedConnection && progress.isCompleted) {
+  if (progress.currentDay > 3 && totalDaysCompleted === 3 && progress.isCompleted) {
     return (
       <div className="min-h-screen bg-natural">
         <NavigationHeader />
@@ -143,12 +150,29 @@ export default function Challenge() {
               </div>
               
               <div className="text-center">
-                {!hasCompletedConnection ? (
+                {totalDaysCompleted === 0 ? (
                   <Link href="/daily-greeting">
                     <Button className="w-full bg-forest text-white hover:bg-forest/90">
                       Begin Plant Connection
                     </Button>
                   </Link>
+                ) : progress.currentDay <= 3 ? (
+                  <div className="space-y-3">
+                    <h3 className="font-medium text-forest mb-2">Day {progress.currentDay} of 3</h3>
+                    <p className="text-sm text-leaf/70 mb-4">
+                      {hasCompletedCurrentDay 
+                        ? progress.currentDay < 3 
+                          ? `Day ${progress.currentDay} complete! Continue to Day ${progress.currentDay + 1}`
+                          : "All days complete! View your journey."
+                        : `Continue Day ${progress.currentDay} plant connection.`
+                      }
+                    </p>
+                    <Link href="/daily-greeting">
+                      <Button className="w-full bg-sage text-white hover:bg-sage/90">
+                        {progress.currentDay < 3 ? `Day ${progress.currentDay}` : 'Final Day'}
+                      </Button>
+                    </Link>
+                  </div>
                 ) : (
                   <div className="space-y-3">
                     <p className="text-sm text-forest font-medium">
