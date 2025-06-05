@@ -35,6 +35,9 @@ export default function Gallery() {
     acc[day].push(greeting);
     return acc;
   }, {} as Record<number, PlantGreeting[]>);
+  
+  console.log('Grouped greetings:', groupedGreetings);
+  console.log('Object.entries(groupedGreetings):', Object.entries(groupedGreetings));
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat('en-US', {
