@@ -14,8 +14,6 @@ export default function Challenge() {
   const progress = state.progress || { currentDay: 1, plantsGreeted: 0, totalPlants: 1 };
   const greetings = state.greetings || [];
 
-
-
   const handleShare = async () => {
     const shareText = `I just completed a 3-day sacred plant connection journey with EarthSong Movement! 🌱 I connected with ${totalDaysCompleted} plants and created meaningful reflections. Join me in awakening a reciprocal relationship with the plant world.\n\nExperience your own plant connection journey at: ${window.location.origin}`;
     
@@ -85,58 +83,82 @@ export default function Challenge() {
         {/* Bright Forest Celebration */}
         <section className="px-4 pt-8 pb-6">
           <div className="max-w-md mx-auto text-center">
-            {/* Vibrant celebration header with forest path image */}
-            <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
-              <img 
-                src="/attached_assets/Don_Path.jpeg"
-                alt="Peaceful forest path through nature" 
-                className="w-full h-48 object-cover object-bottom"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
-              <div className="absolute bottom-2 left-4 right-4">
-                <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center">Journey Complete!</h2>
+            {/* Vibrant celebration header */}
+            <div className="relative mb-8 rounded-3xl overflow-hidden shadow-2xl">
+              <div className="h-56 bg-gradient-to-br from-emerald-400 via-green-500 to-teal-600 relative">
+                <div className="absolute inset-0 bg-gradient-to-t from-green-800/20 via-transparent to-emerald-300/30"></div>
+                
+                {/* Bright decorative elements */}
+                <div className="absolute top-4 left-4 w-6 h-6 bg-yellow-300 rounded-full opacity-80 animate-pulse"></div>
+                <div className="absolute top-8 right-8 w-4 h-4 bg-orange-300 rounded-full opacity-70 animate-pulse delay-300"></div>
+                <div className="absolute bottom-12 left-8 w-5 h-5 bg-lime-300 rounded-full opacity-75 animate-pulse delay-700"></div>
+                <div className="absolute bottom-8 right-6 w-3 h-3 bg-cyan-300 rounded-full opacity-80 animate-pulse delay-1000"></div>
+                
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="text-6xl mb-4 animate-bounce">🌿</div>
+                    <h2 className="text-white font-nature text-3xl font-bold mb-2 drop-shadow-lg">Journey Complete!</h2>
+                    <div className="text-emerald-100 text-lg font-medium">Sacred Connection Achieved</div>
+                  </div>
+                </div>
               </div>
             </div>
             
-            <div className="text-center mb-6">
-              <h3 className="text-xl font-semibold text-forest mb-2">Sacred Connection Achieved</h3>
-              <p className="text-leaf/70 text-sm leading-relaxed">
-                You have successfully created a meaningful connection with the plant world. 
-                Your photos and reflections are now part of your personal gallery.
+            {/* Celebration content */}
+            <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 mb-8 shadow-lg border border-emerald-200">
+              <div className="flex items-center justify-center space-x-2 mb-4">
+                <Heart className="w-6 h-6 text-rose-500" />
+                <span className="text-2xl font-bold text-emerald-800">{totalDaysCompleted}</span>
+                <span className="text-emerald-700 font-medium">Plant Connections</span>
+              </div>
+              <p className="text-emerald-800 text-sm leading-relaxed">
+                You have awakened a sacred relationship with the plant world through mindful photography and heartfelt reflection. 
+                Your journey creates ripples of connection that extend beyond yourself.
               </p>
             </div>
             
-            <div className="space-y-6">
+            {/* Bright action buttons */}
+            <div className="space-y-4">
               <Link href="/gallery">
-                <Button className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white">
-                  View Your Gallery
+                <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg font-semibold py-3 text-lg">
+                  🌸 View Your Garden Gallery
                 </Button>
               </Link>
               
               <Button 
                 onClick={handleShare}
-                className="w-full bg-gradient-to-r from-lime-500 to-green-500 hover:from-lime-600 hover:to-green-600 text-white flex items-center justify-center space-x-2"
+                className="w-full bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white shadow-lg font-semibold py-3 text-lg flex items-center justify-center space-x-2"
               >
-                <Share2 className="w-4 h-4" />
-                <span>Share Your Journey</span>
+                <Share2 className="w-5 h-5" />
+                <span>🌿 Share Your Journey</span>
               </Button>
               
-              <Button 
-                className="w-full bg-gradient-to-r from-green-700 to-green-800 hover:from-green-800 hover:to-green-900 text-white"
-                asChild
-              >
-                <Link href="/donate">Support Our Mission</Link>
-              </Button>
+              <Link href="/donate">
+                <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white shadow-lg font-semibold py-3 text-lg">
+                  🌱 Support Our Mission
+                </Button>
+              </Link>
               
               <Button 
                 onClick={() => {
                   LocalStorage.resetChallenge();
                   window.location.reload();
                 }}
-                className="w-full bg-gradient-to-r from-amber-700 to-yellow-800 hover:from-amber-800 hover:to-yellow-900 text-white"
+                className="w-full bg-gradient-to-r from-slate-400 to-slate-500 hover:from-slate-500 hover:to-slate-600 text-white shadow-lg font-medium py-3"
               >
-                Start New Journey
+                🔄 Begin New Journey
               </Button>
+            </div>
+            
+            {/* Floating elements for forest atmosphere */}
+            <div className="fixed top-20 left-4 animate-float">
+              <div className="text-2xl opacity-60">🍃</div>
+            </div>
+            <div className="fixed top-32 right-8 animate-float-delayed">
+              <div className="text-xl opacity-50">🌿</div>
+            </div>
+            <div className="fixed bottom-32 left-8 animate-float-slow">
+              <div className="text-lg opacity-40">🌱</div>
             </div>
           </div>
         </section>
