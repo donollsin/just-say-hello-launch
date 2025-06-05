@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Plus, Camera, Settings, Share2, Heart } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
 import { ProgressRing } from "@/components/progress-ring";
@@ -9,6 +9,7 @@ import { LocalStorage } from "@/lib/storage";
 import pathImagePath from "@assets/Don_Path.jpeg";
 
 export default function Challenge() {
+  const [, setLocation] = useLocation();
   const { state, advanceToNextDay, setCurrentDay } = useLocalStorage();
   const progress = state.progress || { currentDay: 1, plantsGreeted: 0, totalPlants: 1 };
   const greetings = state.greetings || [];
@@ -176,16 +177,31 @@ export default function Challenge() {
                     <p className="text-sm text-leaf/70 mb-4">
                       {hasCompletedCurrentDay 
                         ? progress.currentDay < 3 
-                          ? `Day ${progress.currentDay} complete! Continue to Day ${progress.currentDay + 1}`
+                          ? `Day ${progress.currentDay} complete! Ready for Day ${progress.currentDay + 1}`
                           : "All days complete! View your journey."
-                        : `Continue Day ${progress.currentDay} plant connection.`
+                        : `Ready for Day ${progress.currentDay} plant connection.`
                       }
                     </p>
-                    <Link href="/daily-greeting">
-                      <Button className="w-full bg-sage text-white hover:bg-sage/90">
-                        {progress.currentDay < 3 ? `Day ${progress.currentDay}` : 'Final Day'}
+                    
+                    {hasCompletedCurrentDay && progress.currentDay < 3 ? (
+                      // Show next day button if current day is complete
+                      <Button 
+                        onClick={() => {
+                          advanceToNextDay();
+                          setLocation("/daily-greeting");
+                        }}
+                        className="w-full bg-forest text-white hover:bg-forest/90"
+                      >
+                        Start Day {progress.currentDay + 1} →
                       </Button>
-                    </Link>
+                    ) : (
+                      // Show current day button if not complete
+                      <Link href="/daily-greeting">
+                        <Button className="w-full bg-sage text-white hover:bg-sage/90">
+                          {hasCompletedCurrentDay ? 'Add More Connections' : `Begin Day ${progress.currentDay}`}
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-3">
