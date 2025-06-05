@@ -92,11 +92,7 @@ export default function Challenge() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-emerald-800/40 via-transparent to-emerald-300/20"></div>
               
-              {/* Bright decorative elements */}
-              <div className="absolute top-4 left-4 w-6 h-6 bg-yellow-300 rounded-full opacity-80 animate-pulse"></div>
-              <div className="absolute top-8 right-8 w-4 h-4 bg-orange-300 rounded-full opacity-70 animate-pulse delay-300"></div>
-              <div className="absolute bottom-12 left-8 w-5 h-5 bg-lime-300 rounded-full opacity-75 animate-pulse delay-700"></div>
-              <div className="absolute bottom-8 right-6 w-3 h-3 bg-cyan-300 rounded-full opacity-80 animate-pulse delay-1000"></div>
+
               
               <div className="absolute bottom-4 left-4 right-4">
                 <div className="text-center">
