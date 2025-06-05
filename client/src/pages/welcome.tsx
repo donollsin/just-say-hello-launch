@@ -50,7 +50,7 @@ export default function Welcome() {
           </div>
           
           <div className="prose prose-sm max-w-none text-left space-y-4">
-            <h3 className="text-forest font-semibold text-lg mb-3">A Sacred Reminder</h3>
+            <h3 className="text-forest text-lg mb-3 text-center font-bold">A Sacred Reminder</h3>
             
             <p className="text-leaf/80 leading-relaxed">
               Plants are beings, not background.<br/>
