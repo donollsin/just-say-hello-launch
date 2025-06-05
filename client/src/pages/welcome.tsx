@@ -49,21 +49,33 @@ export default function Welcome() {
             </div>
           </div>
           
-          <div className="prose prose-sm max-w-none text-left space-y-3">
+          <div className="prose prose-sm max-w-none text-left space-y-4">
+            <h3 className="text-forest font-semibold text-lg mb-3">A Sacred Reminder</h3>
+            
             <p className="text-leaf/80 leading-relaxed">
-              You're invited to create a sacred connection with one plant. Take a photo and write a reflection. Say hello. Listen. Let yourself be seen too.
-            </p>
-            <p className="text-leaf/80 leading-relaxed">
-              We do this not just for beauty—but to break a long, quiet spell. Too often, plants have become background. But they are beings. And they remember when we talked to them. Now we are remembering too.
+              Plants are beings, not background.<br/>
+              Start with one plant. One moment of presence. One simple greeting.
             </p>
             
-            <blockquote className="bg-sage/10 p-4 rounded-lg m-4 leading-relaxed">
-              <em className="text-leaf/70 text-sm">
-                "The trees are sad… not just when people harm them,<br/>
-                but because we've stopped talking to them."
-              </em><br/>
-              <strong className="text-leaf/80 text-sm">—Dorothy Maclean, Findhorn</strong>
-            </blockquote>
+            <p className="text-leaf/80 leading-relaxed">
+              We've forgotten that plants are not a backdrop to our lives—they are living beings, listening and feeling, part of a deeper communion we've drifted from.
+            </p>
+            
+            <p className="text-leaf/80 leading-relaxed">
+              Even those of us who love them can forget to speak. To see. To greet.
+            </p>
+            
+            <p className="text-leaf/80 leading-relaxed">
+              As Dorothy MacLean once shared, the trees feel sadness—not only when people harm them, but because we have stopped talking to them.
+            </p>
+            
+            <p className="text-leaf/80 leading-relaxed font-medium">
+              Let's begin again.
+            </p>
+            
+            <p className="text-leaf/80 leading-relaxed">
+              Today, find one plant. Pause. Become present. Let your heart reach out. Say hello—aloud or silently.
+            </p>
 
 
           </div>
