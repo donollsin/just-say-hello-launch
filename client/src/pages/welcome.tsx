@@ -20,7 +20,10 @@ export default function Welcome() {
       ),
       description: (
         <>
-          "To awaken a sacred, reciprocal relationship with the plant world—one photo, one hello, one reflection at a time."
+          "Awakening—and reawakening—humanity's conscious relationship with plants and nature."
+          <br />
+          <br />
+          "A movement rooted in attunement, reverence, and the sacred presence of the living world."
           <br />
           <span className="text-sm text-leaf/60 mt-3 block">
             Offered in service by Don Ollsin<br />
