@@ -41,7 +41,7 @@ export default function Welcome() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
             <div className="absolute top-8 left-4 right-4">
-              <p className="text-white font-nature text-lg font-bold mb-2 text-center">"The trees are sad… not just when people harm them,but because we've stopped talking to them."</p>
+              <p className="text-white font-nature text-lg font-bold mb-2 text-center">"The trees are sad… not just when people harm them, but because we've stopped talking to them."</p>
               <p className="text-white font-nature text-sm text-center mt-2">—Dorothy Maclean, Findhorn</p>
             </div>
             <div className="absolute bottom-4 left-4 right-4">
