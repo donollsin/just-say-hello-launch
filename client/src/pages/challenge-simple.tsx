@@ -106,7 +106,7 @@ export default function Challenge() {
             
             <div className="space-y-6">
               <Link href="/gallery">
-                <Button className="w-full bg-sage text-white hover:bg-sage/90">
+                <Button className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white">
                   View Your Gallery
                 </Button>
               </Link>
@@ -131,8 +131,7 @@ export default function Challenge() {
                   LocalStorage.resetChallenge();
                   window.location.reload();
                 }}
-                variant="outline" 
-                className="w-full border-earth text-earth hover:bg-earth/10"
+                className="w-full bg-gradient-to-r from-amber-700 to-yellow-800 hover:from-amber-800 hover:to-yellow-900 text-white"
               >
                 Start New Journey
               </Button>
