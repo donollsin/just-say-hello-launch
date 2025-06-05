@@ -41,7 +41,7 @@ export default function Welcome() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
             <div className="absolute top-16 left-4 right-4">
-              <p className="text-white font-nature text-2xl font-bold mb-2 text-center">"Regeneration begins with Relationship."</p>
+              <p className="text-white font-nature text-lg font-bold mb-2 text-center">"Regeneration begins with Relationship."</p>
             </div>
             <div className="absolute bottom-4 left-4 right-4">
               <h2 className="text-white font-nature text-3xl font-bold mb-2">"just say hello"</h2>
