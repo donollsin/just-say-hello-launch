@@ -26,7 +26,7 @@ export default function Welcome() {
           <br />
           "A movement rooted in attunement, reverence, and the sacred presence of the living world."
           <br />
-          <span className="text-sm text-leaf/60 mt-3 block">
+          <span className="mt-3 block text-[14px] font-bold text-[#12733f]">
             Offered in service by Don Ollsin<br />
             Herbal Elder · M.A. Environmental Education & Communication
           </span>
