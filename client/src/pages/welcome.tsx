@@ -151,9 +151,11 @@ export default function Welcome() {
           </div>
 
           <div className="bg-sage/10 rounded-xl p-4">
+            <p className="text-sm text-leaf/70 mb-2">
+              <strong>The Deva of the Oak</strong>
+            </p>
             <p className="text-sm text-leaf/70">
-              <strong>Tip:</strong> This challenge works best when approached with openness and curiosity. 
-              There's no wrong way to greet a plant. Keep it simple. Just do it.
+              I once had a waking with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, I came and appeared to her and I talked to her, and systems oriented herbalism to me.
             </p>
           </div>
         </div>
