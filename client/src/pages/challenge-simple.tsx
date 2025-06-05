@@ -84,11 +84,11 @@ export default function Challenge() {
         <section className="px-4 pt-8 pb-6">
           <div className="max-w-md mx-auto text-center">
             {/* Vibrant celebration header with forest path image */}
-            <div className="relative mb-8 rounded-3xl overflow-hidden shadow-2xl">
+            <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
               <img 
                 src={pathImagePath}
                 alt="Peaceful forest path through nature" 
-                className="w-full h-56 object-cover object-bottom"
+                className="w-full h-48 object-cover object-bottom"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
               <div className="absolute bottom-2 left-4 right-4">
@@ -104,36 +104,37 @@ export default function Challenge() {
               </p>
             </div>
             
-            {/* Bright action buttons */}
-            <div className="space-y-4">
+            <div className="space-y-6">
               <Link href="/gallery">
-                <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg font-semibold py-3 text-lg">
-                  🌸 View Your Garden Gallery
+                <Button className="w-full bg-sage text-white hover:bg-sage/90">
+                  View Your Gallery
                 </Button>
               </Link>
               
               <Button 
                 onClick={handleShare}
-                className="w-full bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white shadow-lg font-semibold py-3 text-lg flex items-center justify-center space-x-2"
+                className="w-full bg-gradient-to-r from-lime-500 to-green-500 hover:from-lime-600 hover:to-green-600 text-white flex items-center justify-center space-x-2"
               >
-                <Share2 className="w-5 h-5" />
-                <span>🌿 Share Your Journey</span>
+                <Share2 className="w-4 h-4" />
+                <span>Share Your Journey</span>
               </Button>
               
-              <Link href="/donate">
-                <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white shadow-lg font-semibold py-3 text-lg">
-                  🌱 Support Our Mission
-                </Button>
-              </Link>
+              <Button 
+                className="w-full bg-gradient-to-r from-green-700 to-green-800 hover:from-green-800 hover:to-green-900 text-white"
+                asChild
+              >
+                <Link href="/donate">Support Our Mission</Link>
+              </Button>
               
               <Button 
                 onClick={() => {
                   LocalStorage.resetChallenge();
                   window.location.reload();
                 }}
-                className="w-full bg-gradient-to-r from-slate-400 to-slate-500 hover:from-slate-500 hover:to-slate-600 text-white shadow-lg font-medium py-3"
+                variant="outline" 
+                className="w-full border-earth text-earth hover:bg-earth/10"
               >
-                🔄 Begin New Journey
+                Start New Journey
               </Button>
             </div>
           </div>
