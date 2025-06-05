@@ -296,7 +296,27 @@ export default function Challenge() {
         </div>
       </section>
 
-
+      {/* The Deva of the Oak */}
+      <section className="px-4 pb-6">
+        <div className="max-w-md mx-auto">
+          <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3 mb-4">
+                <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
+                  <div className="text-forest text-lg">🌳</div>
+                </div>
+                <div>
+                  <h3 className="font-nature text-lg font-semibold text-forest">The Deva of the Oak</h3>
+                </div>
+              </div>
+              
+              <p className="text-leaf leading-relaxed mb-4">
+                I once had a waking with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, I came and appeared to her and I talked to her, and systems oriented herbalism to me.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
       {/* Quick Actions */}
       <section className="px-4 pb-6">
