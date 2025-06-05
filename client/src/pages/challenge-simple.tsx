@@ -89,6 +89,11 @@ export default function Challenge() {
                 src={pathImagePath}
                 alt="Peaceful forest path through nature" 
                 className="w-full h-48 object-cover object-bottom"
+                onError={(e) => {
+                  console.log('Image failed to load:', pathImagePath);
+                  e.currentTarget.style.display = 'none';
+                  e.currentTarget.nextElementSibling.style.background = 'linear-gradient(45deg, #22c55e, #15803d)';
+                }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
               <div className="absolute bottom-2 left-4 right-4">
