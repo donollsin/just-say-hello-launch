@@ -83,23 +83,26 @@ export default function Challenge() {
         {/* Bright Forest Celebration */}
         <section className="px-4 pt-8 pb-6">
           <div className="max-w-md mx-auto text-center">
-            {/* Vibrant celebration header */}
+            {/* Vibrant celebration header with forest path image */}
             <div className="relative mb-8 rounded-3xl overflow-hidden shadow-2xl">
-              <div className="h-56 bg-gradient-to-br from-emerald-400 via-green-500 to-teal-600 relative">
-                <div className="absolute inset-0 bg-gradient-to-t from-green-800/20 via-transparent to-emerald-300/30"></div>
-                
-                {/* Bright decorative elements */}
-                <div className="absolute top-4 left-4 w-6 h-6 bg-yellow-300 rounded-full opacity-80 animate-pulse"></div>
-                <div className="absolute top-8 right-8 w-4 h-4 bg-orange-300 rounded-full opacity-70 animate-pulse delay-300"></div>
-                <div className="absolute bottom-12 left-8 w-5 h-5 bg-lime-300 rounded-full opacity-75 animate-pulse delay-700"></div>
-                <div className="absolute bottom-8 right-6 w-3 h-3 bg-cyan-300 rounded-full opacity-80 animate-pulse delay-1000"></div>
-                
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="text-6xl mb-4 animate-bounce">🌿</div>
-                    <h2 className="text-white font-nature text-3xl font-bold mb-2 drop-shadow-lg">Journey Complete!</h2>
-                    <div className="text-emerald-100 text-lg font-medium">Sacred Connection Achieved</div>
-                  </div>
+              <img 
+                src={pathImagePath}
+                alt="Peaceful forest path through nature" 
+                className="w-full h-56 object-cover object-bottom"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-emerald-800/60 via-green-600/30 to-emerald-400/20"></div>
+              
+              {/* Bright decorative elements */}
+              <div className="absolute top-4 left-4 w-6 h-6 bg-yellow-300 rounded-full opacity-80 animate-pulse"></div>
+              <div className="absolute top-8 right-8 w-4 h-4 bg-orange-300 rounded-full opacity-70 animate-pulse delay-300"></div>
+              <div className="absolute bottom-12 left-8 w-5 h-5 bg-lime-300 rounded-full opacity-75 animate-pulse delay-700"></div>
+              <div className="absolute bottom-8 right-6 w-3 h-3 bg-cyan-300 rounded-full opacity-80 animate-pulse delay-1000"></div>
+              
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-6xl mb-4 animate-bounce">🌿</div>
+                  <h2 className="text-white font-nature text-3xl font-bold mb-2 drop-shadow-lg">Journey Complete!</h2>
+                  <div className="text-emerald-100 text-lg font-medium drop-shadow-md">Sacred Connection Achieved</div>
                 </div>
               </div>
             </div>
