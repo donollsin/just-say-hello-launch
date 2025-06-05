@@ -15,37 +15,45 @@ export default function Challenge() {
   const greetings = state.greetings || [];
 
   const handleShare = async () => {
-    const shareData = {
-      title: 'EarthSong Movement - Plant Connection Journey',
-      text: `I just completed a 3-day sacred plant connection journey! 🌱 I connected with ${greetings.length} plants and created meaningful reflections. Join me in awakening a reciprocal relationship with the plant world.`,
-      url: window.location.origin
-    };
-
+    const shareText = `I just completed a 3-day sacred plant connection journey with EarthSong Movement! 🌱 I connected with ${greetings.length} plants and created meaningful reflections. Join me in awakening a reciprocal relationship with the plant world.\n\nExperience your own plant connection journey at: ${window.location.origin}`;
+    
     try {
-      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
-        await navigator.share(shareData);
-      } else {
-        // Fallback to copying to clipboard
-        await navigator.clipboard.writeText(
-          `${shareData.text}\n\nExperience your own plant connection journey at: ${shareData.url}`
-        );
-        
-        // Show feedback - you could add a toast notification here
-        alert('Journey details copied to clipboard! Share with friends and family.');
+      // Try native sharing first (mobile devices)
+      if (navigator.share) {
+        await navigator.share({
+          title: 'EarthSong Movement - Plant Connection Journey',
+          text: shareText,
+          url: window.location.origin
+        });
+        return;
       }
     } catch (error) {
-      console.error('Error sharing:', error);
-      // Fallback - copy to clipboard
-      try {
-        await navigator.clipboard.writeText(
-          `${shareData.text}\n\nExperience your own plant connection journey at: ${shareData.url}`
-        );
-        alert('Journey details copied to clipboard! Share with friends and family.');
-      } catch (clipboardError) {
-        console.error('Clipboard error:', clipboardError);
-        alert('Please share manually: I completed a 3-day plant connection journey with EarthSong Movement!');
-      }
+      console.log('Native sharing not available or cancelled');
     }
+
+    // Fallback: Create shareable text and show modal
+    const shareModal = document.createElement('div');
+    shareModal.style.cssText = `
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
+      background: rgba(0,0,0,0.5); z-index: 1000; display: flex; 
+      align-items: center; justify-content: center; padding: 20px;
+    `;
+    
+    shareModal.innerHTML = `
+      <div style="background: white; padding: 20px; border-radius: 12px; max-width: 400px; text-align: center;">
+        <h3 style="margin: 0 0 15px 0; color: #2d5016;">Share Your Journey</h3>
+        <textarea readonly style="width: 100%; height: 120px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; resize: none;">${shareText}</textarea>
+        <div style="margin-top: 15px;">
+          <button onclick="navigator.clipboard.writeText('${shareText.replace(/'/g, "\\'")}').then(() => alert('Copied to clipboard!')).catch(() => alert('Please copy the text manually'))" style="background: #2d5016; color: white; border: none; padding: 8px 16px; border-radius: 6px; margin-right: 10px; cursor: pointer;">Copy Text</button>
+          <button onclick="this.closest('div').parentElement.remove()" style="background: #6b7280; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Close</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(shareModal);
+    shareModal.onclick = (e) => {
+      if (e.target === shareModal) shareModal.remove();
+    };
   };
 
   // Check if current day has been completed
@@ -69,50 +77,65 @@ export default function Challenge() {
   // Show completion state if all 3 days are done OR marked as completed
   if ((progress.currentDay > 3 || totalDaysCompleted === 3) && progress.isCompleted) {
     return (
-      <div className="min-h-screen bg-natural">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50">
         <NavigationHeader />
         
-        {/* Completion Hero */}
+        {/* Bright Forest Celebration */}
         <section className="px-4 pt-8 pb-6">
           <div className="max-w-md mx-auto text-center">
-            <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
-              <img 
-                src={pathImagePath}
-                alt="Peaceful forest path through nature" 
-                className="w-full h-48 object-cover object-bottom"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
-              <div className="absolute bottom-2 left-4 right-4">
-                <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center">Journey Complete!</h2>
+            {/* Vibrant celebration header */}
+            <div className="relative mb-8 rounded-3xl overflow-hidden shadow-2xl">
+              <div className="h-56 bg-gradient-to-br from-emerald-400 via-green-500 to-teal-600 relative">
+                <div className="absolute inset-0 bg-gradient-to-t from-green-800/20 via-transparent to-emerald-300/30"></div>
+                
+                {/* Bright decorative elements */}
+                <div className="absolute top-4 left-4 w-6 h-6 bg-yellow-300 rounded-full opacity-80 animate-pulse"></div>
+                <div className="absolute top-8 right-8 w-4 h-4 bg-orange-300 rounded-full opacity-70 animate-pulse delay-300"></div>
+                <div className="absolute bottom-12 left-8 w-5 h-5 bg-lime-300 rounded-full opacity-75 animate-pulse delay-700"></div>
+                <div className="absolute bottom-8 right-6 w-3 h-3 bg-cyan-300 rounded-full opacity-80 animate-pulse delay-1000"></div>
+                
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="text-6xl mb-4 animate-bounce">🌿</div>
+                    <h2 className="text-white font-nature text-3xl font-bold mb-2 drop-shadow-lg">Journey Complete!</h2>
+                    <div className="text-emerald-100 text-lg font-medium">Sacred Connection Achieved</div>
+                  </div>
+                </div>
               </div>
             </div>
             
-            <div className="text-center mb-6">
-              <h3 className="text-xl font-semibold text-forest mb-2">Sacred Connection Achieved</h3>
-              <p className="text-leaf/70 text-sm leading-relaxed">
-                You have successfully created a meaningful connection with the plant world. 
-                Your photo and reflection are now part of your personal gallery.
+            {/* Celebration content */}
+            <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 mb-8 shadow-lg border border-emerald-200">
+              <div className="flex items-center justify-center space-x-2 mb-4">
+                <Heart className="w-6 h-6 text-rose-500" />
+                <span className="text-2xl font-bold text-emerald-800">{greetings.length}</span>
+                <span className="text-emerald-700 font-medium">Plant Connections</span>
+              </div>
+              <p className="text-emerald-800 text-sm leading-relaxed">
+                You have awakened a sacred relationship with the plant world through mindful photography and heartfelt reflection. 
+                Your journey creates ripples of connection that extend beyond yourself.
               </p>
             </div>
             
-            <div className="space-y-3">
+            {/* Bright action buttons */}
+            <div className="space-y-4">
               <Link href="/gallery">
-                <Button className="w-full bg-sage text-white hover:bg-sage/90">
-                  View Your Gallery
+                <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg font-semibold py-3 text-lg">
+                  🌸 View Your Garden Gallery
                 </Button>
               </Link>
               
               <Button 
                 onClick={handleShare}
-                className="w-full bg-earth text-white hover:bg-earth/90 flex items-center justify-center space-x-2"
+                className="w-full bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white shadow-lg font-semibold py-3 text-lg flex items-center justify-center space-x-2"
               >
-                <Share2 className="w-4 h-4" />
-                <span>Share Your Journey</span>
+                <Share2 className="w-5 h-5" />
+                <span>🌟 Share Your Journey</span>
               </Button>
               
               <Link href="/donate">
-                <Button className="w-full bg-forest text-white hover:bg-forest/90">
-                  Support Our Mission
+                <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white shadow-lg font-semibold py-3 text-lg">
+                  🌱 Support Our Mission
                 </Button>
               </Link>
               
@@ -121,11 +144,21 @@ export default function Challenge() {
                   LocalStorage.resetChallenge();
                   window.location.reload();
                 }}
-                variant="outline" 
-                className="w-full border-sage text-sage hover:bg-sage/10"
+                className="w-full bg-gradient-to-r from-slate-400 to-slate-500 hover:from-slate-500 hover:to-slate-600 text-white shadow-lg font-medium py-3"
               >
-                Start New Journey
+                🔄 Begin New Journey
               </Button>
+            </div>
+            
+            {/* Floating elements for forest atmosphere */}
+            <div className="fixed top-20 left-4 animate-float">
+              <div className="text-2xl opacity-60">🍃</div>
+            </div>
+            <div className="fixed top-32 right-8 animate-float-delayed">
+              <div className="text-xl opacity-50">🌿</div>
+            </div>
+            <div className="fixed bottom-32 left-8 animate-float-slow">
+              <div className="text-lg opacity-40">🌱</div>
             </div>
           </div>
         </section>
