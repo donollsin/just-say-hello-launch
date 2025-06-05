@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Calendar, Heart, MessageSquare, Trash2 } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
@@ -10,8 +10,13 @@ import { PlantGreeting } from "@/types";
 
 export default function Gallery() {
   const [, setLocation] = useLocation();
-  const { state } = useLocalStorage();
+  const { state, refreshState } = useLocalStorage();
   const [selectedGreeting, setSelectedGreeting] = useState<PlantGreeting | null>(null);
+
+  // Force refresh when gallery mounts
+  useEffect(() => {
+    refreshState();
+  }, []);
 
   const { greetings } = state;
 
