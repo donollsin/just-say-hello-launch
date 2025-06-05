@@ -98,7 +98,7 @@ export default function Challenge() {
               <div className="absolute bottom-12 left-8 w-5 h-5 bg-lime-300 rounded-full opacity-75 animate-pulse delay-700"></div>
               <div className="absolute bottom-8 right-6 w-3 h-3 bg-cyan-300 rounded-full opacity-80 animate-pulse delay-1000"></div>
               
-              <div className="absolute inset-0 flex items-center justify-center">
+              <div className="absolute bottom-4 left-4 right-4">
                 <div className="text-center">
                   <h2 className="text-white font-nature text-3xl font-bold mb-2 drop-shadow-lg">Journey Complete!</h2>
                 </div>
