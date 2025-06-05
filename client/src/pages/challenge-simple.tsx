@@ -86,21 +86,24 @@ export default function Challenge() {
         <section className="px-4 pt-8 pb-6">
           <div className="max-w-md mx-auto text-center">
             {/* Vibrant celebration header with forest path image */}
-            <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
+            <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg bg-gray-200">
               <img 
                 src={pathImagePath}
                 alt="Peaceful forest path through nature" 
-                className="w-full h-48 object-cover object-bottom"
-                onLoad={() => console.log('Image loaded successfully:', pathImagePath)}
+                className="w-full h-48 object-cover object-bottom block"
+                style={{ minHeight: '192px' }}
+                onLoad={(e) => {
+                  console.log('Image loaded and visible:', pathImagePath);
+                  e.currentTarget.style.opacity = '1';
+                }}
                 onError={(e) => {
                   console.log('Image failed to load:', pathImagePath);
-                  console.log('Current src:', e.currentTarget.src);
-                  console.log('Image element:', e.currentTarget);
+                  e.currentTarget.style.display = 'none';
                 }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
-              <div className="absolute bottom-2 left-4 right-4">
-                <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center">Journey Complete!</h2>
+              <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent pointer-events-none"></div>
+              <div className="absolute bottom-2 left-4 right-4 pointer-events-none">
+                <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center drop-shadow-lg">Journey Complete!</h2>
               </div>
             </div>
             
