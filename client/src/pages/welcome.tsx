@@ -170,16 +170,19 @@ export default function Welcome() {
                 </DialogHeader>
                 <div className="space-y-4 text-sm text-leaf leading-relaxed">
                   <p>
-                    One snowy night in 1969, I returned to my beloved oak tree in Beacon Hill Park—a tree I had attuned to for years. But when I crested the hill, she was lying on the ground, fallen.
+                    It was a snowy night in 1969. My friend Stan and I had just left a powerful healing class, still resonating with the energy of his deer antler dance and Devil's Club salve. Rather than go home, I felt called to visit my oak tree in Beacon Hill Park—a tree I had been attuning to for years. It was the first plant I ever truly listened to.
                   </p>
                   <p>
-                    At her broken base, a radiant blue light shimmered. From it, a graceful female presence emerged—the Oak Deva. She looked at me, smiled, and said:
+                    As we walked through the park, snow falling softly through the oaks, we crested a small hill—and there she was. Fallen. My heart leapt into my throat. The great tree lay on the ground, broken.
+                  </p>
+                  <p>
+                    Then I saw it: a soft blue glow at the base where the trunk had snapped. Hovering in the light was a luminous female presence—the Oak Deva. She looked at me, smiled, and spoke:
                   </p>
                   <p className="italic pl-4 border-l-2 border-sage/30">
-                    "I called you here to say goodbye. Thank you for your love and friendship. I am now finished here and ready to move on."
+                    "I called you here to say goodbye. I could not leave without saying goodbye. Thank you for your love and friendship. I am now finished here and ready to move on. Goodbye."
                   </p>
                   <p>
-                    And just like that, she was gone.
+                    I stood in silence, held in wonder and grief. And then she was gone.
                   </p>
                 </div>
               </DialogContent>
