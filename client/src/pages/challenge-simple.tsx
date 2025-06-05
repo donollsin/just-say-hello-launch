@@ -127,10 +127,10 @@ export default function Challenge() {
               
               <Button 
                 onClick={handleShare}
-                className="w-full bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white shadow-lg font-semibold py-3 text-lg flex items-center justify-center space-x-2"
+                className="w-full bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white shadow-lg font-semibold py-3 text-lg flex items-center justify-center space-x-2"
               >
                 <Share2 className="w-5 h-5" />
-                <span>🌟 Share Your Journey</span>
+                <span>🌿 Share Your Journey</span>
               </Button>
               
               <Link href="/donate">
