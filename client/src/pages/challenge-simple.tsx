@@ -115,7 +115,7 @@ export default function Challenge() {
             </div>
             
             {/* Action buttons */}
-            <div className="space-y-6">
+            <div className="space-y-8">
               <Link href="/gallery">
                 <Button className="w-full bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold py-3 text-lg">
                   View Your Garden Gallery
@@ -131,7 +131,7 @@ export default function Challenge() {
               </Button>
               
               <Link href="/donate">
-                <Button className="w-full bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold py-3 text-lg">
+                <Button className="w-full bg-gradient-to-r from-green-800 to-emerald-900 hover:from-green-900 hover:to-emerald-950 text-white shadow-lg font-semibold py-3 text-lg">
                   Support Our Mission
                 </Button>
               </Link>
@@ -141,7 +141,7 @@ export default function Challenge() {
                   LocalStorage.resetChallenge();
                   window.location.reload();
                 }}
-                className="w-full bg-gradient-to-r from-slate-400 to-slate-500 hover:from-slate-500 hover:to-slate-600 text-white shadow-lg font-medium py-3"
+                className="w-full bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-medium py-3"
               >
                 Begin New Journey
               </Button>
