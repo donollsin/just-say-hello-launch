@@ -101,7 +101,6 @@ export default function Challenge() {
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center">
                   <h2 className="text-white font-nature text-3xl font-bold mb-2 drop-shadow-lg">Journey Complete!</h2>
-                  <div className="text-emerald-100 text-lg font-medium drop-shadow">Sacred Connection Achieved</div>
                 </div>
               </div>
             </div>
