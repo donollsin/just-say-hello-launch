@@ -4,6 +4,7 @@ import { NavigationHeader } from "@/components/navigation-header";
 import { ProgressRing } from "@/components/progress-ring";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { LocalStorage } from "@/lib/storage";
 import pathImagePath from "@assets/Don_Path.jpeg";
@@ -307,9 +308,35 @@ export default function Challenge() {
                 </div>
               </div>
               
-              <p className="text-leaf leading-relaxed mb-4">
+              <p className="text-leaf leading-relaxed mb-3">
                 I once had a waking vision with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, she appeared to me and I talked to her and she talked to me.
               </p>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="link" className="text-forest hover:text-forest/80 p-0 h-auto text-sm underline">
+                    Read the full story →
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle className="text-forest font-nature">The Night the Oak Deva Said Goodbye</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 text-sm text-leaf leading-relaxed">
+                    <p>
+                      One snowy night in 1969, I returned to my beloved oak tree in Beacon Hill Park—a tree I had attuned to for years. But when I crested the hill, she was lying on the ground, fallen.
+                    </p>
+                    <p>
+                      At her broken base, a radiant blue light shimmered. From it, a graceful female presence emerged—the Oak Deva. She looked at me, smiled, and said:
+                    </p>
+                    <p className="italic pl-4 border-l-2 border-sage/30">
+                      "I called you here to say goodbye. Thank you for your love and friendship. I am now finished here and ready to move on."
+                    </p>
+                    <p>
+                      And just like that, she was gone.
+                    </p>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </CardContent>
           </Card>
         </div>
