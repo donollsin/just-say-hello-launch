@@ -76,6 +76,10 @@ export function useLocalStorage() {
     setState(LocalStorage.getAppState());
   };
 
+  const refreshState = () => {
+    setState(LocalStorage.getAppState());
+  };
+
   return {
     state,
     updateState,
@@ -84,5 +88,6 @@ export function useLocalStorage() {
     resetChallenge,
     advanceToNextDay,
     setCurrentDay,
+    refreshState,
   };
 }

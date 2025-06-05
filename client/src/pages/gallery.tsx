@@ -18,8 +18,11 @@ export default function Gallery() {
   // Debug logging for gallery
   console.log('Gallery debug:', {
     totalGreetings: greetings.length,
-    greetings: greetings.map(g => ({ day: g.day, plantNumber: g.plantNumber, hasPhoto: !!g.photoPath, hasReflection: !!g.reflection }))
+    greetings: greetings.map(g => ({ day: g.day, plantNumber: g.plantNumber, hasPhoto: !!g.photoPath, hasReflection: !!g.reflection })),
+    rawGreetings: greetings
   });
+  
+  console.log('Gallery conditional check:', greetings.length === 0 ? 'SHOWING EMPTY' : 'SHOWING GREETINGS');
 
   const groupedGreetings = greetings.reduce((acc, greeting) => {
     const day = greeting.day;
@@ -59,7 +62,7 @@ export default function Gallery() {
         </div>
 
         {greetings.length === 0 ? (
-          <Card className="shadow-sm border-sage/10">
+          <Card className="shadow-sm border-sage/10" data-testid="empty-gallery">
             <CardContent className="p-8 text-center">
               <div className="w-16 h-16 bg-sage/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Heart className="w-8 h-8 text-sage/50" />
@@ -79,7 +82,7 @@ export default function Gallery() {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-6" data-testid="gallery-content">
             {Object.entries(groupedGreetings)
               .sort(([a], [b]) => Number(b) - Number(a)) // Sort by day descending
               .map(([day, dayGreetings]) => (
