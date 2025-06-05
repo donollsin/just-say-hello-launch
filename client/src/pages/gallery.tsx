@@ -15,6 +15,12 @@ export default function Gallery() {
 
   const { greetings } = state;
 
+  // Debug logging for gallery
+  console.log('Gallery debug:', {
+    totalGreetings: greetings.length,
+    greetings: greetings.map(g => ({ day: g.day, plantNumber: g.plantNumber, hasPhoto: !!g.photoPath, hasReflection: !!g.reflection }))
+  });
+
   const groupedGreetings = greetings.reduce((acc, greeting) => {
     const day = greeting.day;
     if (!acc[day]) acc[day] = [];

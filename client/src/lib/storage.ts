@@ -87,10 +87,6 @@ export class LocalStorage {
     this.saveAppState(state);
   }
 
-  static resetChallenge(): void {
-    localStorage.removeItem(STORAGE_KEY);
-  }
-
   static getDayProgress(day: number): { completed: number; total: number } {
     const state = this.getAppState();
     const dayGreetings = state.greetings.filter(g => g.day === day);
@@ -103,5 +99,15 @@ export class LocalStorage {
   static getCurrentDayGreetings(): PlantGreeting[] {
     const state = this.getAppState();
     return state.greetings.filter(g => g.day === state.progress.currentDay);
+  }
+
+  static resetChallenge(): void {
+    console.log('Resetting challenge - clearing all data');
+    const freshState: AppState = {
+      progress: { ...defaultProgress },
+      greetings: [],
+      currentGreeting: undefined
+    };
+    this.saveAppState(freshState);
   }
 }
