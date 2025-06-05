@@ -14,7 +14,7 @@ export default function Challenge() {
   const progress = state.progress || { currentDay: 1, plantsGreeted: 0, totalPlants: 1 };
   const greetings = state.greetings || [];
 
-  console.log('Image path resolved to:', pathImagePath);
+
 
   const handleShare = async () => {
     const shareText = `I just completed a 3-day sacred plant connection journey with EarthSong Movement! 🌱 I connected with ${totalDaysCompleted} plants and created meaningful reflections. Join me in awakening a reciprocal relationship with the plant world.\n\nExperience your own plant connection journey at: ${window.location.origin}`;
@@ -86,24 +86,15 @@ export default function Challenge() {
         <section className="px-4 pt-8 pb-6">
           <div className="max-w-md mx-auto text-center">
             {/* Vibrant celebration header with forest path image */}
-            <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg bg-gray-200">
+            <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
               <img 
-                src={pathImagePath}
+                src="/attached_assets/Don_Path.jpeg"
                 alt="Peaceful forest path through nature" 
-                className="w-full h-48 object-cover object-bottom block"
-                style={{ minHeight: '192px' }}
-                onLoad={(e) => {
-                  console.log('Image loaded and visible:', pathImagePath);
-                  e.currentTarget.style.opacity = '1';
-                }}
-                onError={(e) => {
-                  console.log('Image failed to load:', pathImagePath);
-                  e.currentTarget.style.display = 'none';
-                }}
+                className="w-full h-48 object-cover object-bottom"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent pointer-events-none"></div>
-              <div className="absolute bottom-2 left-4 right-4 pointer-events-none">
-                <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center drop-shadow-lg">Journey Complete!</h2>
+              <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
+              <div className="absolute bottom-2 left-4 right-4">
+                <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center">Journey Complete!</h2>
               </div>
             </div>
             
