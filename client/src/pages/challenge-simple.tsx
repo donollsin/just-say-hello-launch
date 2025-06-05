@@ -14,6 +14,40 @@ export default function Challenge() {
   const progress = state.progress || { currentDay: 1, plantsGreeted: 0, totalPlants: 1 };
   const greetings = state.greetings || [];
 
+  const handleShare = async () => {
+    const shareData = {
+      title: 'EarthSong Movement - Plant Connection Journey',
+      text: `I just completed a 3-day sacred plant connection journey! 🌱 I connected with ${greetings.length} plants and created meaningful reflections. Join me in awakening a reciprocal relationship with the plant world.`,
+      url: window.location.origin
+    };
+
+    try {
+      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+        await navigator.share(shareData);
+      } else {
+        // Fallback to copying to clipboard
+        await navigator.clipboard.writeText(
+          `${shareData.text}\n\nExperience your own plant connection journey at: ${shareData.url}`
+        );
+        
+        // Show feedback - you could add a toast notification here
+        alert('Journey details copied to clipboard! Share with friends and family.');
+      }
+    } catch (error) {
+      console.error('Error sharing:', error);
+      // Fallback - copy to clipboard
+      try {
+        await navigator.clipboard.writeText(
+          `${shareData.text}\n\nExperience your own plant connection journey at: ${shareData.url}`
+        );
+        alert('Journey details copied to clipboard! Share with friends and family.');
+      } catch (clipboardError) {
+        console.error('Clipboard error:', clipboardError);
+        alert('Please share manually: I completed a 3-day plant connection journey with EarthSong Movement!');
+      }
+    }
+  };
+
   // Check if current day has been completed
   const currentDayGreetings = greetings.filter(g => g.day === progress.currentDay);
   const hasCompletedCurrentDay = currentDayGreetings.some(g => g.photoPath && g.reflection);
@@ -67,6 +101,14 @@ export default function Challenge() {
                   View Your Gallery
                 </Button>
               </Link>
+              
+              <Button 
+                onClick={handleShare}
+                className="w-full bg-earth text-white hover:bg-earth/90 flex items-center justify-center space-x-2"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>Share Your Journey</span>
+              </Button>
               
               <Link href="/donate">
                 <Button className="w-full bg-forest text-white hover:bg-forest/90">
