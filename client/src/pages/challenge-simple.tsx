@@ -148,9 +148,6 @@ export default function Challenge() {
             </div>
             
             {/* Floating elements for forest atmosphere */}
-            <div className="fixed top-20 left-4 animate-float">
-              <div className="text-2xl opacity-60">🍃</div>
-            </div>
             <div className="fixed top-32 right-8 animate-float-delayed">
               <div className="text-xl opacity-50">🌿</div>
             </div>
