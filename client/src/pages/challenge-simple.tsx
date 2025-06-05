@@ -15,7 +15,7 @@ export default function Challenge() {
   const greetings = state.greetings || [];
 
   const handleShare = async () => {
-    const shareText = `I just completed a 3-day sacred plant connection journey with EarthSong Movement! 🌱 I connected with ${greetings.length} plants and created meaningful reflections. Join me in awakening a reciprocal relationship with the plant world.\n\nExperience your own plant connection journey at: ${window.location.origin}`;
+    const shareText = `I just completed a 3-day sacred plant connection journey with EarthSong Movement! 🌱 I connected with ${totalDaysCompleted} plants and created meaningful reflections. Join me in awakening a reciprocal relationship with the plant world.\n\nExperience your own plant connection journey at: ${window.location.origin}`;
     
     try {
       // Try native sharing first (mobile devices)
@@ -108,7 +108,7 @@ export default function Challenge() {
             <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 mb-8 shadow-lg border border-emerald-200">
               <div className="flex items-center justify-center space-x-2 mb-4">
                 <Heart className="w-6 h-6 text-rose-500" />
-                <span className="text-2xl font-bold text-emerald-800">{greetings.length}</span>
+                <span className="text-2xl font-bold text-emerald-800">{totalDaysCompleted}</span>
                 <span className="text-emerald-700 font-medium">Plant Connections</span>
               </div>
               <p className="text-emerald-800 text-sm leading-relaxed">
