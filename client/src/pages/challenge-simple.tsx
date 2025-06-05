@@ -114,25 +114,25 @@ export default function Challenge() {
               </p>
             </div>
             
-            {/* Bright action buttons */}
-            <div className="space-y-4">
+            {/* Action buttons */}
+            <div className="space-y-6">
               <Link href="/gallery">
-                <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg font-semibold py-3 text-lg">
-                  🌸 View Your Garden Gallery
+                <Button className="w-full bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold py-3 text-lg">
+                  View Your Garden Gallery
                 </Button>
               </Link>
               
               <Button 
                 onClick={handleShare}
-                className="w-full bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white shadow-lg font-semibold py-3 text-lg flex items-center justify-center space-x-2"
+                className="w-full bg-gradient-to-r from-lime-500 to-green-600 hover:from-lime-600 hover:to-green-700 text-white shadow-lg font-semibold py-3 text-lg flex items-center justify-center space-x-2"
               >
                 <Share2 className="w-5 h-5" />
-                <span>🌟 Share Your Journey</span>
+                <span>Share Your Journey</span>
               </Button>
               
               <Link href="/donate">
-                <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white shadow-lg font-semibold py-3 text-lg">
-                  🌱 Support Our Mission
+                <Button className="w-full bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold py-3 text-lg">
+                  Support Our Mission
                 </Button>
               </Link>
               
@@ -143,7 +143,7 @@ export default function Challenge() {
                 }}
                 className="w-full bg-gradient-to-r from-slate-400 to-slate-500 hover:from-slate-500 hover:to-slate-600 text-white shadow-lg font-medium py-3"
               >
-                🔄 Begin New Journey
+                Begin New Journey
               </Button>
             </div>
             
