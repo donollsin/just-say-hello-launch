@@ -174,17 +174,24 @@ export default function Gallery() {
                 </div>
               )}
 
-              {selectedGreeting.reflection && (
-                <div className="bg-sage/10 rounded-lg p-4">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <MessageSquare className="w-4 h-4 text-forest" />
-                    <span className="text-sm font-medium text-forest">Your Reflection</span>
-                  </div>
+              <div className="bg-sage/10 rounded-lg p-4">
+                <div className="flex items-center space-x-2 mb-2">
+                  <MessageSquare className="w-4 h-4 text-forest" />
+                  <span className="text-sm font-medium text-forest">Your Reflection</span>
+                </div>
+                {selectedGreeting.reflection ? (
                   <p className="text-leaf/80 text-sm leading-relaxed">
                     {selectedGreeting.reflection}
                   </p>
+                ) : (
+                  <p className="text-leaf/50 text-sm italic">
+                    No reflection saved for this plant connection.
+                  </p>
+                )}
+                <div className="text-xs text-leaf/40 mt-2">
+                  Debug: reflection = "{selectedGreeting.reflection}"
                 </div>
-              )}
+              </div>
 
               <div className="flex justify-between pt-2">
                 <Button
