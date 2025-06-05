@@ -45,7 +45,7 @@ export default function Welcome() {
               <p className="text-white font-nature text-lg font-bold text-center mt-[-3px] mb-[-3px]">"Regeneration begins with Relationship."</p>
             </div>
             <div className="absolute bottom-4 left-4 right-4">
-              <h2 className="text-white font-nature text-3xl font-bold mb-2">"just say hello"</h2>
+              <h2 className="text-white font-nature font-bold pt-[0px] pb-[0px] ml-[0px] mr-[0px] mt-[2px] mb-[2px] text-[31px]">"just say hello"</h2>
             </div>
           </div>
           
