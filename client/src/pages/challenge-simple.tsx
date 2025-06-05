@@ -14,6 +14,8 @@ export default function Challenge() {
   const progress = state.progress || { currentDay: 1, plantsGreeted: 0, totalPlants: 1 };
   const greetings = state.greetings || [];
 
+  console.log('Image path resolved to:', pathImagePath);
+
   const handleShare = async () => {
     const shareText = `I just completed a 3-day sacred plant connection journey with EarthSong Movement! 🌱 I connected with ${totalDaysCompleted} plants and created meaningful reflections. Join me in awakening a reciprocal relationship with the plant world.\n\nExperience your own plant connection journey at: ${window.location.origin}`;
     
@@ -89,10 +91,11 @@ export default function Challenge() {
                 src={pathImagePath}
                 alt="Peaceful forest path through nature" 
                 className="w-full h-48 object-cover object-bottom"
+                onLoad={() => console.log('Image loaded successfully:', pathImagePath)}
                 onError={(e) => {
                   console.log('Image failed to load:', pathImagePath);
-                  e.currentTarget.style.display = 'none';
-                  e.currentTarget.nextElementSibling.style.background = 'linear-gradient(45deg, #22c55e, #15803d)';
+                  console.log('Current src:', e.currentTarget.src);
+                  console.log('Image element:', e.currentTarget);
                 }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
