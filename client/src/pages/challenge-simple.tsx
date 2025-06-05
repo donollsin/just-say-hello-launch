@@ -90,33 +90,17 @@ export default function Challenge() {
                 alt="Peaceful forest path through nature" 
                 className="w-full h-56 object-cover object-bottom"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-emerald-800/60 via-green-600/30 to-emerald-400/20"></div>
-              
-              {/* Bright decorative elements */}
-              <div className="absolute top-4 left-4 w-6 h-6 bg-yellow-300 rounded-full opacity-80 animate-pulse"></div>
-              <div className="absolute top-8 right-8 w-4 h-4 bg-orange-300 rounded-full opacity-70 animate-pulse delay-300"></div>
-              <div className="absolute bottom-12 left-8 w-5 h-5 bg-lime-300 rounded-full opacity-75 animate-pulse delay-700"></div>
-              <div className="absolute bottom-8 right-6 w-3 h-3 bg-cyan-300 rounded-full opacity-80 animate-pulse delay-1000"></div>
-              
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="text-6xl mb-4 animate-bounce">🌿</div>
-                  <h2 className="text-white font-nature text-3xl font-bold mb-2 drop-shadow-lg">Journey Complete!</h2>
-                  <div className="text-emerald-100 text-lg font-medium drop-shadow-md">Sacred Connection Achieved</div>
-                </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-forest/30 to-transparent"></div>
+              <div className="absolute bottom-2 left-4 right-4">
+                <h2 className="text-white font-nature text-2xl font-bold mb-2 text-center">Journey Complete!</h2>
               </div>
             </div>
             
-            {/* Celebration content */}
-            <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 mb-8 shadow-lg border border-emerald-200">
-              <div className="flex items-center justify-center space-x-2 mb-4">
-                <Heart className="w-6 h-6 text-rose-500" />
-                <span className="text-2xl font-bold text-emerald-800">{totalDaysCompleted}</span>
-                <span className="text-emerald-700 font-medium">Plant Connections</span>
-              </div>
-              <p className="text-emerald-800 text-sm leading-relaxed">
-                You have awakened a sacred relationship with the plant world through mindful photography and heartfelt reflection. 
-                Your journey creates ripples of connection that extend beyond yourself.
+            <div className="text-center mb-6">
+              <h3 className="text-xl font-semibold text-forest mb-2">Sacred Connection Achieved</h3>
+              <p className="text-leaf/70 text-sm leading-relaxed">
+                You have successfully created a meaningful connection with the plant world. 
+                Your photos and reflections are now part of your personal gallery.
               </p>
             </div>
             
@@ -151,17 +135,6 @@ export default function Challenge() {
               >
                 🔄 Begin New Journey
               </Button>
-            </div>
-            
-            {/* Floating elements for forest atmosphere */}
-            <div className="fixed top-20 left-4 animate-float">
-              <div className="text-2xl opacity-60">🍃</div>
-            </div>
-            <div className="fixed top-32 right-8 animate-float-delayed">
-              <div className="text-xl opacity-50">🌿</div>
-            </div>
-            <div className="fixed bottom-32 left-8 animate-float-slow">
-              <div className="text-lg opacity-40">🌱</div>
             </div>
           </div>
         </section>
