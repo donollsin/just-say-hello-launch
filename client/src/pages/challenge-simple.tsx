@@ -308,7 +308,7 @@ export default function Challenge() {
               </div>
               
               <p className="text-leaf leading-relaxed mb-4">
-                I once had a waking vision with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, I came and appeared to her and I talked to her, and systems oriented herbalism to me.
+                I once had a waking vision with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, she appeared to me and I talked to her and she talked to me.
               </p>
             </CardContent>
           </Card>
