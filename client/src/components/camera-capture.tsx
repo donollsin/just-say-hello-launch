@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Camera, X, Check, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -99,19 +99,19 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
   }, [stopCamera, capturedImage, onCancel]);
 
   // Start camera on mount
-  useState(() => {
+  useEffect(() => {
     startCamera();
-  });
+  }, [startCamera]);
 
   // Cleanup on unmount
-  useState(() => {
+  useEffect(() => {
     return () => {
       stopCamera();
       if (capturedImage) {
         URL.revokeObjectURL(capturedImage);
       }
     };
-  });
+  }, [stopCamera, capturedImage]);
 
   return (
     <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center">
