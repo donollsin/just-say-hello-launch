@@ -105,16 +105,14 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
   }, [capturedBlob, onCapture, stopCamera]);
 
   const retakePhoto = useCallback(() => {
+    console.log("Retake button clicked");
     if (capturedImage) {
       URL.revokeObjectURL(capturedImage);
     }
     setCapturedImage(null);
     setCapturedBlob(null);
-    // Restart camera if it was stopped
-    if (!stream) {
-      startCamera();
-    }
-  }, [capturedImage, stream, startCamera]);
+    console.log("State cleared, should show camera view");
+  }, [capturedImage]);
 
   const handleCancel = useCallback(() => {
     stopCamera();
