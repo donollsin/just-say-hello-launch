@@ -17,29 +17,51 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const startCamera = useCallback(async () => {
+    console.log("Starting camera...");
     setIsLoading(true);
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
+        video: { 
+          facingMode: "environment",
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
         audio: false,
       });
+      console.log("Camera stream obtained:", mediaStream);
       setStream(mediaStream);
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
+        videoRef.current.play();
       }
     } catch (error) {
       console.error("Error accessing camera:", error);
-      // Fallback to file input
-      const input = document.createElement("input");
-      input.type = "file";
-      input.accept = "image/*";
-      input.onchange = (e) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          onCapture(file);
+      // Try with less restrictive constraints
+      try {
+        const fallbackStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+        console.log("Fallback camera stream obtained:", fallbackStream);
+        setStream(fallbackStream);
+        if (videoRef.current) {
+          videoRef.current.srcObject = fallbackStream;
+          videoRef.current.play();
         }
-      };
-      input.click();
+      } catch (fallbackError) {
+        console.error("Fallback camera failed:", fallbackError);
+        // Final fallback to file input
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/*";
+        input.onchange = (e) => {
+          const file = (e.target as HTMLInputElement).files?.[0];
+          if (file) {
+            onCapture(file);
+          }
+        };
+        input.click();
+      }
     } finally {
       setIsLoading(false);
     }
@@ -105,17 +127,19 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
   // Start camera on mount
   useEffect(() => {
     startCamera();
-  }, [startCamera]);
+  }, []); // Empty dependency array to run only once
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      stopCamera();
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
       if (capturedImage) {
         URL.revokeObjectURL(capturedImage);
       }
     };
-  }, [stopCamera, capturedImage]);
+  }, [stream, capturedImage]);
 
   return (
     <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center">
