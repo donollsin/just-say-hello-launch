@@ -296,7 +296,7 @@ export default function Challenge() {
             <CardContent className="p-6">
               <div className="flex items-center space-x-3 mb-4">
                 <div>
-                  <h3 className="font-nature text-lg font-semibold text-forest">The Deva of the Oak</h3>
+                  <h3 className="font-nature text-lg font-semibold text-forest">Attuning with a dear friend (almost 40 years later)</h3>
                 </div>
               </div>
               
