@@ -44,9 +44,7 @@ export default function Welcome() {
                 <button 
                   onClick={() => setShowModal(true)} 
                   className="underline text-[#12733f] hover:text-[#12733f]/80"
-                >
-                  Tap here for a moment of stillness.
-                </button>
+                >Tap here for why I am doing this app.</button>
               </p>
             </div>
           </div>
