@@ -56,7 +56,7 @@ export default function Gallery() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setLocation('/challenge-simple')}
+            onClick={() => setLocation('/challenge')}
             className="text-forest"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
