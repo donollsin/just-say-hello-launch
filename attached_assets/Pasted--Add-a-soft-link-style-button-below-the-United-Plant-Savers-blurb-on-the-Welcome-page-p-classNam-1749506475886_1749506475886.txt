@@ -1,0 +1,36 @@
+// Add a soft link-style button below the United Plant Savers blurb on the Welcome page:
+<p className="text-sm italic mt-4">
+  Feeling overwhelmed because the world feels heavy today?{' '}
+  <button onClick={() => setShowModal(true)} className="underline text-forestGreen">
+    Tap here for a moment of stillness.
+  </button>
+</p>
+
+// Create the modal component and set its content in paragraph form:
+{showModal && (
+  <Modal title="A Message for These Times" onClose={() => setShowModal(false)}>
+    <div className="space-y-4 text-base text-neutral-800">
+      <p>The world feels pretty raw right now. There’s a lot of pain surfacing—protests, confusion, fear, people just trying to be heard.</p>
+
+      <p>I’ve been sitting with that too.</p>
+
+      <p>And what keeps coming to me are the small things. A child saying hello to a dandelion. A tree just standing there, doing what it’s always done.</p>
+
+      <p>I remember that six ginkgo trees survived the atomic bomb in Hiroshima. They were right at the center of the blast—and they’re still here. Ginkgo has been on this Earth for over 200 million years. It knows how to endure. It knows how to be present.</p>
+
+      <p>That’s what EarthSong is about. We’re not here to add to the noise. We’re here to root into what matters.</p>
+
+      <p>It starts with something really simple: just say hello. Hello to a plant. Hello to your own grief—or your joy. Hello to what’s still sacred underneath all this chaos.</p>
+
+      <p>We’re not separate from the Earth—we’re part of it. And we’re remembering how to be in kinship again.</p>
+
+      <p>When the world feels broken, sometimes all we can offer is a thread. A small, steady thread of presence. Of reverence. Of care.</p>
+
+      <p>So if you’re feeling tired, or uncertain, or just needing something to hold onto—come sit with us for a moment.</p>
+
+      <p>The Earth is still here. The trees are still listening. The movement has already begun.</p>
+
+      <p><strong>Just say hello.</strong> And begin again.</p>
+    </div>
+  </Modal>
+)}
