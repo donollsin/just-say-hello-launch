@@ -35,7 +35,7 @@ export default function Welcome() {
               <div className="text-[14px] italic text-leaf/80 leading-relaxed">
                 "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led."
               </div>
-              <div className="text-[14px] text-sage font-bold mt-2">
+              <div className="text-[14px] text-[#12733f] font-bold mt-2">
                 — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
               </div>
             </div>
