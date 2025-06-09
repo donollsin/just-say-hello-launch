@@ -69,6 +69,30 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+
+  /* Ensure text selection works properly */
+  * {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+
+  /* Allow text selection for all text elements */
+  p, span, div, h1, h2, h3, h4, h5, h6, li, td, th {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+
+  /* Disable text selection only for buttons and interactive elements */
+  button, input[type="button"], input[type="submit"], input[type="reset"] {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
 }
 
 @layer utilities {
