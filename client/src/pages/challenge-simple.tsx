@@ -142,7 +142,7 @@ export default function Challenge() {
                   LocalStorage.resetChallenge();
                   window.location.reload();
                 }}
-                className="w-full bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-medium py-3 pt-[12px] pb-[12px] mt-[17px] mb-[17px] mt-[20px] mb-[20px]"
+                className="w-full bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-medium py-3 pt-[12px] pb-[12px] mt-[2px] mb-[2px]"
               >
                 Begin New Journey
               </Button>
