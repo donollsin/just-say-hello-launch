@@ -1,6 +1,12 @@
-import { Sprout, Settings } from "lucide-react";
+import { Sprout, Settings, Menu, Camera, Heart, Home, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface NavigationHeaderProps {
   onMenuClick?: () => void;
