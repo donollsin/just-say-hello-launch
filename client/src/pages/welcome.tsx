@@ -28,18 +28,18 @@ export default function Welcome() {
           "A movement rooted in attunement, reverence, and the sacred presence of the living world."
           <br />
           <div className="mt-3">
-            <span className="block text-[14px] font-bold text-[#12733f]">
+            <span className="block text-base font-bold text-[#12733f]">
               Offered in service by Don Ollsin<br />
               Herbal Elder · M.A. Environmental Education & Communication
             </span>
             <div className="mt-4 p-3 bg-sage/10 rounded-lg">
-              <div className="text-[14px] italic text-leaf/80 leading-relaxed">
+              <div className="text-base italic text-leaf/80 leading-relaxed">
                 "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led."
               </div>
-              <div className="text-[14px] text-[#12733f] font-bold mt-2">
+              <div className="text-base text-[#12733f] font-bold mt-2">
                 — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
               </div>
-              <p className="text-sm italic mt-4">
+              <p className="text-base italic mt-4">
                 Feeling overwhelmed because the world feels heavy today?{' '}
                 <button 
                   onClick={() => setShowModal(true)} 
@@ -70,28 +70,28 @@ export default function Welcome() {
           <div className="prose prose-sm max-w-none text-left space-y-4">
             <h3 className="text-forest text-lg mb-3 text-center font-bold">A Sacred Reminder</h3>
             
-            <p className="text-leaf/80 leading-relaxed">
+            <p className="text-base text-leaf/80 leading-relaxed">
               Plants are beings, not background.<br/>
               Start with one plant. One moment of presence. One simple greeting.
             </p>
             
-            <p className="text-leaf/80 leading-relaxed">
+            <p className="text-base text-leaf/80 leading-relaxed">
               We've forgotten that plants are not a backdrop to our lives—they are living beings, listening and feeling, part of a deeper communion we've drifted from.
             </p>
             
-            <p className="text-leaf/80 leading-relaxed">
+            <p className="text-base text-leaf/80 leading-relaxed">
               Even those of us who love them can forget to speak. To see. To greet.
             </p>
             
-            <p className="text-leaf/80 leading-relaxed">
+            <p className="text-base text-leaf/80 leading-relaxed">
               As Dorothy MacLean once shared, the trees feel sadness—not only when people harm them, but because we have stopped talking to them.
             </p>
             
-            <p className="text-leaf/80 leading-relaxed font-medium">
+            <p className="text-base text-leaf/80 leading-relaxed font-medium">
               Let's begin again.
             </p>
             
-            <p className="text-leaf/80 leading-relaxed">
+            <p className="text-base text-leaf/80 leading-relaxed">
               Today, find one plant. Pause. Become present. Let your heart reach out. Say hello—aloud or silently.
             </p>
 
@@ -109,7 +109,7 @@ export default function Welcome() {
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
                 <h3 className="font-medium text-forest mb-1">Find Your Plant</h3>
-                <p className="text-sm text-leaf/70">
+                <p className="text-base text-leaf/70">
                   Find one or more plants - indoors, outdoors, let the plants call to you and open your heart to them
                 </p>
               </div>
@@ -118,7 +118,7 @@ export default function Welcome() {
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
                 <h3 className="font-medium text-forest mb-1">Heartful Greeting</h3>
-                <p className="text-sm text-leaf/70">
+                <p className="text-base text-leaf/70">
                   Feel the connection. Take a moment to truly see, appreciate, and connect with each plant
                 </p>
               </div>
@@ -127,10 +127,10 @@ export default function Welcome() {
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
                 <h3 className="font-medium text-forest mb-1">Capture & Reflect</h3>
-                <p className="text-sm text-leaf/70">
+                <p className="text-base text-leaf/70">
                   Take a photo and write about your experience. Dorothy Maclean taught us to capture the plant's message as part of the exchange.
                 </p>
-                <p className="text-sm text-leaf/70 italic font-bold mt-2">
+                <p className="text-base text-leaf/70 italic font-bold mt-2">
                   "A photo captures a moment, but a reflection deepens a relationship."
                 </p>
               </div>
@@ -139,7 +139,7 @@ export default function Welcome() {
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
                 <h3 className="font-medium text-forest mb-1">Gratitude</h3>
-                <p className="text-sm text-leaf/70">
+                <p className="text-base text-leaf/70">
                   Thank the plant. Maybe make an offering. Ask it if it needs anything
                 </p>
               </div>
@@ -163,7 +163,7 @@ export default function Welcome() {
           
           <div className="space-y-4">
 
-            <p className="text-leaf/70 leading-relaxed">
+            <p className="text-base text-leaf/70 leading-relaxed">
               Each greeting is a moment of mindfulness, each photo a memory of connection. 
               Start whenever you're ready, and let nature guide your journey.
             </p>
