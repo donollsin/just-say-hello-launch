@@ -26,18 +26,19 @@ export default function Welcome() {
           <br />
           "A movement rooted in attunement, reverence, and the sacred presence of the living world."
           <br />
-          <span className="mt-3 block text-[14px] font-bold text-[#12733f]">
-            Offered in service by Don Ollsin<br />
-            Herbal Elder · M.A. Environmental Education & Communication
-          </span>
-          <br />
-          <div className="mt-4 p-3 bg-sage/10 rounded-lg border-l-4 border-sage">
-            <p className="text-sm italic text-leaf/80 leading-relaxed">
-              "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led."
-            </p>
-            <p className="text-xs text-sage font-medium mt-2">
-              — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
-            </p>
+          <div className="mt-3">
+            <span className="block text-[14px] font-bold text-[#12733f]">
+              Offered in service by Don Ollsin<br />
+              Herbal Elder · M.A. Environmental Education & Communication
+            </span>
+            <div className="mt-4 p-3 bg-sage/10 rounded-lg border-l-4 border-sage">
+              <div className="text-[14px] italic text-leaf/80 leading-relaxed">
+                "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led."
+              </div>
+              <div className="text-[14px] text-sage font-bold mt-2">
+                — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
+              </div>
+            </div>
           </div>
         </>
       ),
@@ -230,9 +231,9 @@ export default function Welcome() {
               <h1 className="font-nature text-2xl font-bold text-forest mb-2 text-center">
                 {currentStepData.title}
               </h1>
-              <p className="text-leaf/60 text-center mb-6">
+              <div className="text-leaf/60 text-center mb-6">
                 {currentStepData.description}
-              </p>
+              </div>
               {currentStepData.content}
             </div>
 
