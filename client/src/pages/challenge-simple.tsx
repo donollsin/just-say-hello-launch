@@ -165,7 +165,6 @@ export default function Challenge() {
   return (
     <div className="min-h-screen bg-natural">
       <NavigationHeader />
-
       {/* Welcome Hero */}
       <section className="px-4 pt-8 pb-6">
         <div className="max-w-md mx-auto text-center">
@@ -182,7 +181,6 @@ export default function Challenge() {
           </div>
         </div>
       </section>
-
       {/* Day Navigation */}
       <section className="px-4 pb-4">
         <div className="max-w-md mx-auto">
@@ -220,7 +218,6 @@ export default function Challenge() {
           </p>
         </div>
       </section>
-
       {/* Progress Overview */}
       <section className="px-4 pb-6">
         <div className="max-w-md mx-auto">
@@ -255,22 +252,21 @@ export default function Challenge() {
                     
                     {hasCompletedCurrentDay && progress.currentDay < 3 ? (
                       // Show next day button if current day is complete
-                      <Button 
+                      (<Button 
                         onClick={() => {
                           advanceToNextDay();
                           setLocation("/daily-greeting");
                         }}
                         className="w-full bg-forest text-white hover:bg-forest/90"
-                      >
-                        Start Day {progress.currentDay + 1} →
-                      </Button>
+                      >Start Day {progress.currentDay + 1}→
+                                              </Button>)
                     ) : (
                       // Show current day button if not complete
-                      <Link href="/daily-greeting">
+                      (<Link href="/daily-greeting">
                         <Button className="w-full bg-sage text-white hover:bg-sage/90">
                           {hasCompletedCurrentDay ? 'Add More Connections' : `Begin Day ${progress.currentDay}`}
                         </Button>
-                      </Link>
+                      </Link>)
                     )}
                   </div>
                 ) : (
@@ -293,16 +289,12 @@ export default function Challenge() {
           </Card>
         </div>
       </section>
-
       {/* The Deva of the Oak */}
       <section className="px-4 pb-6">
         <div className="max-w-md mx-auto">
           <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
-                  <div className="text-forest text-lg">🌳</div>
-                </div>
                 <div>
                   <h3 className="font-nature text-lg font-semibold text-forest">The Deva of the Oak</h3>
                 </div>
@@ -313,9 +305,7 @@ export default function Challenge() {
               </p>
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button variant="link" className="text-forest hover:text-forest/80 p-0 h-auto text-sm underline">
-                    Read the full story →
-                  </Button>
+                  <Button variant="link" className="text-forest hover:text-forest/80 p-0 h-auto text-sm underline">Meeting a Deva story →</Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-md">
                   <DialogHeader>
@@ -344,7 +334,6 @@ export default function Challenge() {
           </Card>
         </div>
       </section>
-
       {/* Quick Actions */}
       <section className="px-4 pb-6">
         <div className="max-w-md mx-auto">
@@ -371,7 +360,6 @@ export default function Challenge() {
           </div>
         </div>
       </section>
-
       {/* Floating Action Button */}
       <div className="fixed bottom-6 right-6 z-40">
         <Link href="/daily-greeting">
