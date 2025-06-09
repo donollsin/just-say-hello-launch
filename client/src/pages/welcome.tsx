@@ -10,6 +10,7 @@ import logoImagePath from "@assets/E047A76D-2722-48A6-AE18-CA741ECA5209_1_105_c.
 export default function Welcome() {
   const [currentStep, setCurrentStep] = useState(0);
   const [showModal, setShowModal] = useState(false);
+  const [showUPSModal, setShowUPSModal] = useState(false);
 
   const steps = [
     {
@@ -37,7 +38,13 @@ export default function Welcome() {
                 "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led."
               </div>
               <div className="text-base text-[#12733f] font-bold mt-2">
-                — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
+                — Rosemary Gladstar, International Herbalist, Founder of{' '}
+                <button 
+                  onClick={() => setShowUPSModal(true)}
+                  className="underline hover:text-[#12733f]/80"
+                >
+                  United Plant Savers
+                </button>
               </div>
               <p className="text-base italic mt-4">
                 Feeling overwhelmed because the world feels heavy today?{' '}
@@ -304,6 +311,36 @@ export default function Welcome() {
               <p>The Earth is still here. The trees are still listening. The movement has already begun.</p>
 
               <p><strong>Just say hello.</strong> And begin again.</p>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* United Plant Savers Modal */}
+      {showUPSModal && (
+        <Dialog open={showUPSModal} onOpenChange={setShowUPSModal}>
+          <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-forest font-nature">United Plant Savers</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 text-base text-leaf">
+              <p>EarthSong is proud to support United Plant Savers, a nonprofit protecting native medicinal plants and their habitats.</p>
+
+              <p>Our values are deeply aligned—we both believe that healing begins by restoring sacred relationship with the Earth. A portion of proceeds from this app and related offerings go directly to support United Plant Savers.</p>
+
+              <blockquote className="border-l-4 border-sage pl-4 italic">
+                <p>"The plants are calling us. They always have been. We just forgot how to listen."</p>
+                <footer className="text-sm mt-2 font-bold">— Rosemary Gladstar, Founder</footer>
+              </blockquote>
+
+              <blockquote className="border-l-4 border-sage pl-4 italic">
+                <p>"I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led.</p>
+                <p>EarthSong is an invitation to remember the sacredness and healing power of the green world. In a time when so much has been forgotten, Don reminds us—gently and powerfully—to 'Just Say Hello' to the trees, the rocks, the flowers, the devas, and one another.</p>
+                <p>I support this movement because it helps bring people back into right relationship with the living Earth through reverence, presence, and listening. That kind of remembering is soul medicine."</p>
+                <footer className="text-sm mt-2 font-bold">— Rosemary Gladstar</footer>
+              </blockquote>
+
+              <p><strong>Together, we are reawakening the ancient bond between people and plants—ensuring that nature's wisdom continues to heal future generations.</strong></p>
             </div>
           </DialogContent>
         </Dialog>
