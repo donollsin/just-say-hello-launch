@@ -32,7 +32,7 @@ export default function Welcome() {
               Offered in service by Don Ollsin<br />
               Herbal Elder · M.A. Environmental Education & Communication
             </span>
-            <div className="mt-4 p-3 bg-sage/10 rounded-lg border-l-4 border-sage">
+            <div className="mt-4 p-3 bg-sage/10 rounded-lg">
               <div className="text-[14px] italic text-leaf/80 leading-relaxed">
                 "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led."
               </div>
