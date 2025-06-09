@@ -132,7 +132,7 @@ export default function Challenge() {
               </Button>
               
               <Link href="/donate">
-                <Button className="w-full bg-gradient-to-r from-green-800 to-emerald-900 hover:from-green-900 hover:to-emerald-950 text-white shadow-lg font-semibold py-3 text-lg">
+                <Button className="w-full bg-gradient-to-r from-green-800 to-emerald-900 hover:from-green-900 hover:to-emerald-950 text-white shadow-lg font-semibold py-3 text-lg mt-[20px] mb-[20px]">
                   Support Our Mission
                 </Button>
               </Link>
@@ -142,7 +142,7 @@ export default function Challenge() {
                   LocalStorage.resetChallenge();
                   window.location.reload();
                 }}
-                className="w-full bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-medium py-3 pt-[12px] pb-[12px] mt-[17px] mb-[17px]"
+                className="w-full bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-medium py-3 pt-[12px] pb-[12px] mt-[17px] mb-[17px] mt-[20px] mb-[20px]"
               >
                 Begin New Journey
               </Button>
@@ -300,9 +300,13 @@ export default function Challenge() {
                 </div>
               </div>
               
-              <p className="text-leaf leading-relaxed mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing through the concrete (they left space for it). It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. If you have not read our Deva story yet, click on the link below.
-
-              Remember too that coffee is a plant, so say hello to the coffee tree that provided its beans and say thank you. I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
+              <p className="text-leaf leading-relaxed mb-3">
+                Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.
+                <br /><br />
+                If you have not read the Deva story yet, click on the link below.
+                <br /><br />
+                Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided it's beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.
+              </p>
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="link" className="text-forest hover:text-forest/80 p-0 h-auto text-sm underline">Meeting a Deva story →</Button>
