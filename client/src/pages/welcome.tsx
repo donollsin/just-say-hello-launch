@@ -39,9 +39,15 @@ export default function Welcome() {
               <div className="text-[14px] text-[#12733f] font-bold mt-2">
                 — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
               </div>
-              <div className="text-[14px] text-[#12733f] font-bold mt-1">
-                3603 Focsle Road
-              </div>
+              <p className="text-sm italic mt-4">
+                Feeling overwhelmed because the world feels heavy today?{' '}
+                <button 
+                  onClick={() => setShowModal(true)} 
+                  className="underline text-[#12733f] hover:text-[#12733f]/80"
+                >
+                  Tap here for a moment of stillness.
+                </button>
+              </p>
             </div>
           </div>
         </>
@@ -171,15 +177,6 @@ export default function Welcome() {
             </p>
             <p className="text-leaf/70 mb-3 leading-relaxed">
               I once had a waking vision with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, she appeared to me and I talked to her and she talked to me.
-            </p>
-            <p className="text-sm italic mt-4">
-              Feeling overwhelmed because the world feels heavy today?{' '}
-              <button 
-                onClick={() => setShowModal(true)} 
-                className="underline text-[#12733f] hover:text-[#12733f]/80"
-              >
-                Tap here for a moment of stillness.
-              </button>
             </p>
             <Dialog>
               <DialogTrigger asChild>
