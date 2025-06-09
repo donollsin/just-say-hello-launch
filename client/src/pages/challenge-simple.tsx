@@ -300,9 +300,9 @@ export default function Challenge() {
                 </div>
               </div>
               
-              <p className="text-leaf leading-relaxed mb-3">
-                I once had a waking vision with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, she appeared to me and I talked to her and she talked to me.
-              </p>
+              <p className="text-leaf leading-relaxed mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing through the concrete (they left space for it). It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. If you have not read our Deva story yet, click on the link below.
+
+              Remember too that coffee is a plant, so say hello to the coffee tree that provided its beans and say thank you. I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="link" className="text-forest hover:text-forest/80 p-0 h-auto text-sm underline">Meeting a Deva story →</Button>
