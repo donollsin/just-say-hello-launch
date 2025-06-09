@@ -40,6 +40,21 @@ export default function Welcome() {
               <div className="text-base text-[#12733f] font-bold mt-2">
                 — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
               </div>
+              
+              <div className="mt-4">
+                <h4 className="text-forest font-bold mb-2">Guardians of the Green World</h4>
+                <p className="text-base text-leaf/80 leading-relaxed">
+                  In harmony with{' '}
+                  <button 
+                    onClick={() => setShowUPSModal(true)}
+                    className="underline text-[#12733f] hover:text-[#12733f]/80"
+                  >
+                    United Plant Savers
+                  </button>
+                  , EarthSong honors the plants not just as remedies—but as elders, teachers, and kin.
+                </p>
+              </div>
+              
               <p className="text-base italic mt-4">
                 Feeling overwhelmed because the world feels heavy today?{' '}
                 <button 
@@ -94,19 +109,6 @@ export default function Welcome() {
             
             <p className="text-base text-leaf/80 leading-relaxed">
               Today, find one plant. Pause. Become present. Let your heart reach out. Say hello—aloud or silently.
-            </p>
-
-            <h3 className="text-forest text-lg mb-3 text-center font-bold mt-6">Guardians of the Green World</h3>
-            
-            <p className="text-base text-leaf/80 leading-relaxed">
-              In harmony with{' '}
-              <button 
-                onClick={() => setShowUPSModal(true)}
-                className="underline text-[#12733f] hover:text-[#12733f]/80"
-              >
-                United Plant Savers
-              </button>
-              , EarthSong honors the plants not just as remedies—but as elders, teachers, and kin.
             </p>
 
           </div>
