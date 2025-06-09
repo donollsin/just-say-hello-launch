@@ -39,6 +39,9 @@ export default function Welcome() {
               <div className="text-[14px] text-[#12733f] font-bold mt-2">
                 — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
               </div>
+              <div className="text-[14px] text-[#12733f] font-bold mt-1">
+                3603 Focsle Road
+              </div>
             </div>
           </div>
         </>
