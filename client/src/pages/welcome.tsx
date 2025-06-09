@@ -30,6 +30,15 @@ export default function Welcome() {
             Offered in service by Don Ollsin<br />
             Herbal Elder · M.A. Environmental Education & Communication
           </span>
+          <br />
+          <div className="mt-4 p-3 bg-sage/10 rounded-lg border-l-4 border-sage">
+            <p className="text-sm italic text-leaf/80 leading-relaxed">
+              "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led."
+            </p>
+            <p className="text-xs text-sage font-medium mt-2">
+              — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
+            </p>
+          </div>
         </>
       ),
       content: (
