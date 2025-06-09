@@ -19,15 +19,57 @@ export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
         <div className="flex items-center space-x-2">
           <h1 className="font-nature font-bold text-lg text-forest">Earthsong Movement</h1>
         </div>
-        <Link href="/settings">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="p-2 rounded-full hover:bg-sage/10"
-          >
-            <Settings className="text-forest" />
-          </Button>
-        </Link>
+        <div className="flex items-center space-x-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="p-2 rounded-full hover:bg-sage/10"
+              >
+                <Menu className="text-forest" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem asChild>
+                <Link href="/" className="flex items-center space-x-2 w-full">
+                  <Home className="w-4 h-4" />
+                  <span>Welcome</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/challenge" className="flex items-center space-x-2 w-full">
+                  <Sprout className="w-4 h-4" />
+                  <span>Challenge Overview</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/daily-greeting" className="flex items-center space-x-2 w-full">
+                  <Camera className="w-4 h-4" />
+                  <span>Daily Greeting</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/gallery" className="flex items-center space-x-2 w-full">
+                  <Heart className="w-4 h-4" />
+                  <span>Gallery</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/donate" className="flex items-center space-x-2 w-full">
+                  <Gift className="w-4 h-4" />
+                  <span>Support Mission</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/settings" className="flex items-center space-x-2 w-full">
+                  <Settings className="w-4 h-4" />
+                  <span>Settings</span>
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </header>
   );
