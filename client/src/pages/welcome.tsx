@@ -33,6 +33,15 @@ export default function Welcome() {
               Offered in service by Don Ollsin<br />
               Herbal Elder · M.A. Environmental Education & Communication
             </span>
+            <p className="text-base italic mt-4">
+              Feeling overwhelmed because the world feels heavy today?{' '}
+              <button 
+                onClick={() => setShowModal(true)} 
+                className="underline text-[#12733f] hover:text-[#12733f]/80"
+              >
+                Tap here for a moment of stillness.
+              </button>
+            </p>
             <div className="mt-4 p-3 bg-sage/10 rounded-lg">
               <div className="text-base italic text-leaf/80 leading-relaxed">
                 "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led."
@@ -69,14 +78,6 @@ export default function Welcome() {
                   , EarthSong honors the plants not just as remedies—but as elders, teachers, and kin.
                 </p>
               </div>
-              
-              <p className="text-base italic mt-4">
-                Feeling overwhelmed because the world feels heavy today?{' '}
-                <button 
-                  onClick={() => setShowModal(true)} 
-                  className="underline text-[#12733f] hover:text-[#12733f]/80"
-                >Tap here for why I am doing this app.</button>
-              </p>
             </div>
           </div>
         </>
