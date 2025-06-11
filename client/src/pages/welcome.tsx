@@ -57,7 +57,7 @@ export default function Welcome() {
               
               <div className="mt-4">
                 <h4 className="text-forest font-bold mb-2">Guardians of the Green World</h4>
-                <p className="text-base text-leaf/80 leading-relaxed">
+                <p className="text-base text-leaf/80 leading-relaxed text-left">
                   In harmony with{' '}
                   <button 
                     onClick={() => setShowUPSModal(true)}
