@@ -289,6 +289,73 @@ export default function Challenge() {
           </Card>
         </div>
       </section>
+      {/* Daily Story */}
+      <section className="px-4 pb-6">
+        <div className="max-w-md mx-auto">
+          <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3 mb-4">
+                <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
+                  <div className="text-forest text-lg">🌿</div>
+                </div>
+                <div>
+                  <h3 className="font-nature text-lg font-semibold text-forest">Today's Story</h3>
+                </div>
+              </div>
+              
+              {progress.currentDay === 1 && (
+                <div className="text-leaf leading-relaxed mb-4">
+                  <p className="mb-3">
+                    <strong>The First Hello</strong>
+                  </p>
+                  <p className="mb-3">
+                    <strong>Pause. Become present.</strong><br/>
+                    Reach out with your heart.<br/>
+                    Notice where the plant lives, and the beings it shares its space with.<br/>
+                    Feel into the connection.<br/>
+                    Then, inwardly or aloud, just say hello.
+                  </p>
+                </div>
+              )}
+
+              {progress.currentDay === 2 && (
+                <div className="text-leaf leading-relaxed mb-4">
+                  <p className="mb-3">
+                    <strong>The Language of Leaves</strong>
+                  </p>
+                  <p className="mb-3">
+                    Yesterday, you opened the door. Today, you deepen the conversation. Plants speak in ways we've forgotten—through the rustle of leaves, the way light dances on their surface, the subtle energy that shifts when you truly pay attention.
+                  </p>
+                  <p className="mb-3">
+                    As you approach your plant friend today, notice: How does it feel different from yesterday? What is it trying to tell you? Sometimes the message comes as a feeling, sometimes as a knowing, sometimes as pure presence.
+                  </p>
+                  <p>
+                    Trust what you receive. The plants have been waiting patiently for us to remember this ancient dialogue.
+                  </p>
+                </div>
+              )}
+
+              {progress.currentDay === 3 && (
+                <div className="text-leaf leading-relaxed mb-4">
+                  <p className="mb-3">
+                    <strong>The Circle Completes</strong>
+                  </p>
+                  <p className="mb-3">
+                    On this final day, you carry the wisdom of connection. You've learned to pause, to listen, to speak with the green world. This isn't an ending—it's a beginning.
+                  </p>
+                  <p className="mb-3">
+                    As you greet your plant companions today, do so as family returning to family. Notice how natural it feels now, how right. This is remembering.
+                  </p>
+                  <p>
+                    Take this practice with you. Every plant you pass, every tree that shares your path—they're all waiting for a simple hello.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
       {/* The Deva of the Oak */}
       <section className="px-4 pb-6">
         <div className="max-w-md mx-auto">
