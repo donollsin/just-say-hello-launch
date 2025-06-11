@@ -73,9 +73,9 @@ export default function Welcome() {
         </>
       ),
       content: (
-        <div className="text-center space-y-6">
-          <div className="prose prose-sm max-w-none text-left space-y-4">
-            <h3 className="text-forest text-lg mb-3 text-center font-bold">A Sacred Reminder</h3>
+        <div className="text-center space-y-4">
+          <div className="prose prose-sm max-w-none text-left space-y-3">
+            <h3 className="text-forest text-lg mb-2 text-center font-bold">A Sacred Reminder</h3>
             
             <p className="text-base text-leaf/80 leading-relaxed">
               Plants are beings, not background.<br/>
