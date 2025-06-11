@@ -56,8 +56,8 @@ export default function Welcome() {
               </div>
               
               <div className="mt-4">
-                <h4 className="text-forest font-bold mb-2 text-[18px]">Guardians of the Green World</h4>
-                <p className="text-base text-leaf/80 leading-relaxed text-left">
+                <h4 className="text-forest font-bold mb-2">Guardians of the Green World</h4>
+                <p className="text-base text-leaf/80 leading-relaxed">
                   In harmony with{' '}
                   <button 
                     onClick={() => setShowUPSModal(true)}
@@ -73,9 +73,9 @@ export default function Welcome() {
         </>
       ),
       content: (
-        <div className="text-center space-y-4">
-          <div className="prose prose-sm max-w-none text-left space-y-3">
-            <h3 className="text-forest text-lg text-center font-bold mt-[-2px] mb-[-2px] pl-[-6px] pr-[-6px]">A Sacred Reminder</h3>
+        <div className="text-center space-y-6">
+          <div className="prose prose-sm max-w-none text-left space-y-4">
+            <h3 className="text-forest text-lg mb-3 text-center font-bold">A Sacred Reminder</h3>
             
             <p className="text-base text-leaf/80 leading-relaxed">
               Plants are beings, not background.<br/>
@@ -237,7 +237,9 @@ export default function Welcome() {
               <h1 className="font-nature text-2xl font-bold text-forest mb-2 text-center">
                 {currentStepData.title}
               </h1>
-              
+              <div className="text-leaf/60 text-center mb-6">
+                {currentStepData.description}
+              </div>
               {currentStepData.content}
             </div>
 
