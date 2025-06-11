@@ -106,7 +106,7 @@ export default function Welcome() {
           <div className="grid gap-4">
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
-                <h3 className="font-medium text-forest mb-1">Find Your Plant</h3>
+                <h3 className="text-forest mb-1 text-[18px] font-bold">Find Your Plant</h3>
                 <p className="text-base text-leaf/70">
                   Find one or more plants - indoors, outdoors, let the plants call to you and open your heart to them
                 </p>
@@ -237,9 +237,7 @@ export default function Welcome() {
               <h1 className="font-nature text-2xl font-bold text-forest mb-2 text-center">
                 {currentStepData.title}
               </h1>
-              <div className="text-leaf/60 text-center mb-6">
-                {currentStepData.description}
-              </div>
+              
               {currentStepData.content}
             </div>
 
