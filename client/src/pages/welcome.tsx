@@ -102,11 +102,11 @@ export default function Welcome() {
       title: "How It Works",
       description: "Simple steps to mindful plant connection",
       content: (
-        <div className="space-y-6">
-          <div className="grid gap-4">
+        <div className="space-y-4">
+          <div className="grid gap-2">
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
-                <h3 className="text-forest mb-1 text-[18px] font-bold">Find Your Plant</h3>
+                <h3 className="text-forest mb-0.5 text-[18px] font-bold">Find Your Plant</h3>
                 <p className="text-base text-leaf/70">
                   Find one or more plants - indoors, outdoors, let the plants call to you and open your heart to them
                 </p>
@@ -115,7 +115,7 @@ export default function Welcome() {
 
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
-                <h3 className="text-forest mb-1 font-bold text-[18px]">Heartful Greeting</h3>
+                <h3 className="text-forest mb-0.5 font-bold text-[18px]">Heartful Greeting</h3>
                 <p className="text-base text-leaf/70">
                   Feel the connection. Take a moment to truly see, appreciate, and connect with each plant
                 </p>
@@ -124,11 +124,11 @@ export default function Welcome() {
 
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
-                <h3 className="text-forest mb-1 font-bold text-[18px]">Capture & Reflect</h3>
+                <h3 className="text-forest mb-0.5 font-bold text-[18px]">Capture & Reflect</h3>
                 <p className="text-base text-leaf/70">
                   Take a photo and write about your experience. Dorothy Maclean taught us to capture the plant's message as part of the exchange.
                 </p>
-                <p className="text-base text-leaf/70 italic font-bold mt-[18px] mb-[18px]">
+                <p className="text-base text-leaf/70 italic font-bold mt-2 mb-2">
                   "A photo captures a moment, but a reflection deepens a relationship."
                 </p>
               </div>
@@ -136,7 +136,7 @@ export default function Welcome() {
 
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
-                <h3 className="text-forest mb-1 font-bold text-[18px]">Gratitude</h3>
+                <h3 className="text-forest mb-0.5 font-bold text-[18px]">Gratitude</h3>
                 <p className="text-base text-leaf/70">
                   Thank the plant. Maybe make an offering. Ask it if it needs anything
                 </p>
