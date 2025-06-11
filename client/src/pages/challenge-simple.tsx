@@ -356,55 +356,7 @@ export default function Challenge() {
         </div>
       </section>
 
-      {/* The Deva of the Oak */}
-      <section className="px-4 pb-6">
-        <div className="max-w-md mx-auto">
-          <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-3 mb-4">
-                <div>
-                  <h3 className="font-nature text-lg font-semibold text-forest">Attuning with a dear friend (almost 40 years later)</h3>
-                </div>
-              </div>
-              
-              <p className="text-leaf leading-relaxed mb-3">
-                Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.
-                <br /><br />
-                If you have not read the Deva story yet, click on the link below.
-                <br /><br />
-                Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided it's beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.
-              </p>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="link" className="text-forest hover:text-forest/80 p-0 h-auto text-sm underline">Meeting a Deva story →</Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-md">
-                  <DialogHeader>
-                    <DialogTitle className="text-forest font-nature">The Night the Oak Deva Said Goodbye</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4 text-sm text-leaf leading-relaxed">
-                    <p>
-                      It was a snowy night in 1969. My friend Stan and I had just left a powerful healing class, still resonating with the energy of his deer antler dance and Devil's Club salve. Rather than go home, I felt called to visit my oak tree in Beacon Hill Park—a tree I had been attuning to for years. It was the first plant I ever truly listened to.
-                    </p>
-                    <p>
-                      As we walked through the park, snow falling softly through the oaks, we crested a small hill—and there she was. Fallen. My heart leapt into my throat. The great tree lay on the ground, broken.
-                    </p>
-                    <p>
-                      Then I saw it: a soft blue glow at the base where the trunk had snapped. Hovering in the light was a luminous female presence—the Oak Deva. She looked at me, smiled, and spoke:
-                    </p>
-                    <p className="italic pl-4 border-l-2 border-sage/30">
-                      "I called you here to say goodbye. I could not leave without saying goodbye. Thank you for your love and friendship. I am now finished here and ready to move on. Goodbye."
-                    </p>
-                    <p>
-                      I stood in silence, held in wonder and grief. And then she was gone.
-                    </p>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+
       {/* Quick Actions */}
       <section className="px-4 pb-6">
         <div className="max-w-md mx-auto">
