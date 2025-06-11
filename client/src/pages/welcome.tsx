@@ -41,6 +41,12 @@ export default function Welcome() {
               >Tap here for why I created this app now!</button>
             </p>
             <div className="mt-4 p-3 bg-sage/10 rounded-lg">
+              <div className="text-base italic text-leaf/80 leading-relaxed">
+                "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led."
+              </div>
+              <div className="text-base text-[#12733f] font-bold mt-2">
+                — Rosemary Gladstar, International Herbalist, Founder of United Plant Savers
+              </div>
               
               <div className="relative mt-4 mb-4 rounded-3xl overflow-hidden shadow-lg">
                 <img 
@@ -334,7 +340,12 @@ export default function Welcome() {
                 <footer className="text-sm mt-2 font-bold">— Rosemary Gladstar, Founder</footer>
               </blockquote>
 
-              
+              <blockquote className="border-l-4 border-sage pl-4 italic">
+                <p>"I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led.</p>
+                <p>EarthSong is an invitation to remember the sacredness and healing power of the green world. In a time when so much has been forgotten, Don reminds us—gently and powerfully—to 'Just Say Hello' to the trees, the rocks, the flowers, the devas, and one another.</p>
+                <p>I support this movement because it helps bring people back into right relationship with the living Earth through reverence, presence, and listening. That kind of remembering is soul medicine."</p>
+                <footer className="text-sm mt-2 font-bold">— Rosemary Gladstar</footer>
+              </blockquote>
 
               <p><strong>Together, we are reawakening the ancient bond between people and plants—ensuring that nature's wisdom continues to heal future generations.</strong></p>
             </div>
