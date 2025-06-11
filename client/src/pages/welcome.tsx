@@ -115,7 +115,7 @@ export default function Welcome() {
 
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
-                <h3 className="font-medium text-forest mb-1">Heartful Greeting</h3>
+                <h3 className="text-forest mb-1 font-bold text-[18px]">Heartful Greeting</h3>
                 <p className="text-base text-leaf/70">
                   Feel the connection. Take a moment to truly see, appreciate, and connect with each plant
                 </p>
