@@ -237,9 +237,7 @@ export default function Welcome() {
               <h1 className="font-nature text-2xl font-bold text-forest mb-2 text-center">
                 {currentStepData.title}
               </h1>
-              <div className="text-leaf/60 text-center mb-6">
-                {currentStepData.description}
-              </div>
+              
               {currentStepData.content}
             </div>
 
