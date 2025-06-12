@@ -306,7 +306,7 @@ export default function Challenge() {
               {progress.currentDay === 1 && (
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
-                    <strong>Begin your day by saying hello.</strong>
+                    <strong>Attuning with a dear friend (almost 40 years later)</strong>
                   </p>
                   <p className="mb-3">
                     Each morning, I start by making my coffee. Then I walk slowly through the house, saying hello to the plants that live with us. I look out the window and say hello to the trees nearby. I don't always speak out loud—but I pause, feel, and make sure my heart is in it.
@@ -364,8 +364,6 @@ export default function Challenge() {
           </Card>
         </div>
       </section>
-
-
       {/* Quick Actions */}
       <section className="px-4 pb-6">
         <div className="max-w-md mx-auto">
