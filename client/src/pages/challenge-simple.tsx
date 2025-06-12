@@ -308,9 +308,9 @@ export default function Challenge() {
                   <p className="mb-3">
                     <strong>Attuning with a dear friend (almost 40 years later)</strong>
                   </p>
-                  <p className="mb-3">
-                    Each morning, I start by making my coffee. Then I walk slowly through the house, saying hello to the plants that live with us. I look out the window and say hello to the trees nearby. I don't always speak out loud—but I pause, feel, and make sure my heart is in it.
-                  </p>
+                  <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.
+
+</p>
                   <p className="mb-3">
                     Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia.
                   </p>
