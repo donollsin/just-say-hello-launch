@@ -311,9 +311,7 @@ export default function Challenge() {
                   <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.
 
 </p>
-                  <p className="mb-3">
-                    Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia.
-                  </p>
+                  <p className="mb-3">Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided it's beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
                   <p className="mb-3">
                     I've never been there, but I know the connection is real. Spirit moves across distance. A sincere thank you, even from far away, carries meaning.
                   </p>
