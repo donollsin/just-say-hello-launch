@@ -90,7 +90,9 @@ export default function Welcome() {
               Even those of us who love them can forget to speak. To see. To greet.
             </p>
             
-            <p className="text-base text-leaf/80 leading-relaxed">As Dorothy MacLean once shared, the trees feel sadness—not only when people harm them, but because we have stopped talking to them. The do not understand why.</p>
+            <p className="text-base text-leaf/80 leading-relaxed">
+              As Dorothy MacLean once shared, the trees feel sadness—not only when people harm them, but because we have stopped talking to them.
+            </p>
             
             
 
