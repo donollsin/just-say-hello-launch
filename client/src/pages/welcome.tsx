@@ -100,7 +100,31 @@ export default function Welcome() {
     },
     {
       title: "How It Works",
-      description: "Simple steps to mindful plant connection",
+      description: (
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="link" className="text-leaf/60 hover:text-leaf p-0 h-auto text-sm underline">
+              Lived Cognition by Varela
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="text-forest font-nature">Lived Cognition by Varela</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 text-sm text-leaf leading-relaxed">
+              <p>At its heart, lived cognition means that:</p>
+              <p><strong>Knowing is not abstract, detached, or representational. It is felt, lived, and enacted.</strong></p>
+              <p><strong>Cognition is not just "in the head." It emerges in the lived body, through ongoing interaction with the environment.</strong></p>
+              <ul className="list-disc pl-4 space-y-2">
+                <li>We don't just perceive a tree—we bring it forth in relationship with our sensory-motor patterns, memory, and attention.</li>
+                <li>We don't just process thoughts—we enact them as part of our embodied and intersubjective being.</li>
+              </ul>
+              <p>This is sometimes expressed through the mantra:</p>
+              <p className="italic font-semibold text-center">"Living is knowing, and knowing is doing."</p>
+            </div>
+          </DialogContent>
+        </Dialog>
+      ),
       content: (
         <div className="space-y-6">
           <div className="grid gap-4">
