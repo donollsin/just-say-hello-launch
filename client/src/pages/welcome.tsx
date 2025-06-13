@@ -347,16 +347,18 @@ export default function Welcome() {
 
               <p>Our values are deeply aligned—we both believe that healing begins by restoring sacred relationship with the Earth. A portion of proceeds from this app and related offerings go directly to support United Plant Savers.</p>
 
-              
-
               <blockquote className="border-l-4 border-sage pl-4 italic">
                 <p>"I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led.</p>
                 <p>EarthSong is an invitation to remember the sacredness and healing power of the green world. In a time when so much has been forgotten, Don reminds us—gently and powerfully—to 'Just Say Hello' to the trees, the rocks, the flowers, the devas, and one another.</p>
                 <p className="mt-[10px] mb-[10px]">I support this movement because it helps bring people back into right relationship with the living Earth through reverence, presence, and listening. That kind of remembering is soul medicine."</p>
-                <footer className="mt-2 font-bold text-[16px]">Rosemary Gladstar Founder  UpS</footer>
+                <footer className="mt-2 font-bold text-[16px]">Rosemary Gladstar Founder UpS</footer>
               </blockquote>
 
-              
+              <p>United Plant Savers is more than an organization—it's a sacred covenant between people and plants. For decades, they have stood as guardians of native medicinal plants and their habitats, championing the protection of wild plant allies like goldenseal, ginseng, and black cohosh. Their work is rooted in reciprocity: tending the green world not as resources to extract, but as living beings to revere.</p>
+
+              <p>In a time when ecosystems are unraveling and plant knowledge is at risk of being forgotten, United Plant Savers reminds us that conservation is a form of prayer—and replanting is a revolutionary act of hope. They are cultivating a future where medicine grows in the wild and in our hearts. We are honored to align this movement with their mission and legacy.</p>
+
+              <p><strong>Learn more and support their vital work—because when we protect the plants, we protect the wisdom.</strong></p>
             </div>
           </DialogContent>
         </Dialog>
