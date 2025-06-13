@@ -56,9 +56,8 @@ export default function Welcome() {
               </div>
               
               <blockquote className="border-l-4 border-sage pl-4 italic text-left mt-4 mb-6">
-                <p className="text-base text-leaf/70 leading-relaxed mb-3">
-                  "I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led. EarthSong is an invitation to remember the sacredness and healing power of the green world. In a time when so much has been forgotten, Don reminds us—gently and powerfully—to 'Just Say Hello' to the trees, the rocks, the flowers, the devas, and one another. I support this movement because it helps bring people back into right relationship with the living Earth through reverence, presence, and listening. That kind of remembering is soul medicine."
-                </p>
+                <p className="text-base text-leaf/70 leading-relaxed mb-3">"I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led. 
+                EarthSong is an invitation to remember the sacredness and healing power of the green world. In a time when so much has been forgotten, Don reminds us—gently and powerfully—to 'Just Say Hello' to the trees, the rocks, the flowers, the devas, and one another. I support this movement because it helps bring people back into right relationship with the living Earth through reverence, presence, and listening. That kind of remembering is soul medicine."</p>
                 <footer className="text-forest font-semibold">Rosemary Gladstar</footer>
               </blockquote>
               
