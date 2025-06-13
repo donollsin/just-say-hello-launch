@@ -57,7 +57,7 @@ export default function Welcome() {
               
               <blockquote className="border-l-4 border-sage pl-4 italic text-left mt-4 mb-6">
                 <p className="text-base text-leaf/70 leading-relaxed mb-3">"I've known Don for over 40 years, and his dedication to this path has always been steady, sincere, and spirit-led. EarthSong is an invitation to remember the sacredness and healing power of the green world."</p>
-                <footer className="text-forest font-semibold">Rosemary Gladstar, International Herbalist, Founde of United Plants Savers</footer>
+                <footer className="text-forest font-semibold">Rosemary Gladstar, International Herbalist, Founder of United Plants Savers</footer>
               </blockquote>
               
               <div className="mt-4">
