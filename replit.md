@@ -1,0 +1,127 @@
+# Earthsong Movement - Plant Connection Experience
+
+## Overview
+
+This is a web application for the Earthsong Movement's "Just Say Hello" plant connection experience. It's a 3-day mindfulness challenge where users connect with plants through daily greetings, photo capture, and reflective journaling. The application provides a guided, mobile-first experience designed to help users develop a conscious relationship with nature.
+
+## System Architecture
+
+The application follows a full-stack architecture with:
+
+**Frontend**: React-based single-page application (SPA)
+- Built with Vite for fast development and optimized builds
+- Uses TypeScript for type safety
+- Styled with Tailwind CSS and shadcn/ui components
+- Mobile-first responsive design
+
+**Backend**: Express.js REST API server
+- Node.js with TypeScript
+- RESTful API endpoints for data operations
+- Serves static assets in production
+
+**Database**: PostgreSQL with Drizzle ORM
+- Uses Neon serverless PostgreSQL for cloud hosting
+- Type-safe database operations with Drizzle
+- Schema-first approach with migrations
+
+**Deployment**: Replit-optimized configuration
+- Auto-scaling deployment target
+- Development and production environment support
+
+## Key Components
+
+### Frontend Architecture
+- **Routing**: Client-side routing with Wouter (lightweight React router)
+- **State Management**: React hooks with localStorage persistence via custom `useLocalStorage` hook
+- **UI Framework**: shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom nature-themed color palette
+- **Data Fetching**: TanStack Query for server state management
+- **Camera Integration**: Native browser MediaDevices API for photo capture
+
+### Backend Architecture
+- **API Layer**: Express.js with TypeScript
+- **Database Layer**: Drizzle ORM with connection pooling via Neon serverless
+- **Storage Interface**: Abstract storage pattern allowing for different implementations
+- **Payment Integration**: Stripe integration for donations
+- **Middleware**: Request logging, JSON parsing, error handling
+
+### Database Schema
+Two main entities:
+1. **Plant Greetings**: Records of user interactions with plants (day, plant number, photo, reflection)
+2. **Challenge Progress**: User's overall progress through the 3-day experience
+
+### External Integrations
+- **Stripe**: Payment processing for donations
+- **Camera API**: Browser-native photo capture
+- **Neon Database**: Serverless PostgreSQL hosting
+
+## Data Flow
+
+1. **User Journey**: Welcome → Challenge Overview → Daily Greeting → Gallery → Settings
+2. **Greeting Flow**: Select plant → Capture photo → Write reflection → Save to database
+3. **Progress Tracking**: Local state synchronized with database for persistent progress
+4. **Photo Handling**: Blob storage in browser with optional server-side photo paths
+
+## External Dependencies
+
+### Core Framework Dependencies
+- **React 18**: Frontend framework
+- **Express**: Backend server framework
+- **Drizzle ORM**: Database toolkit and ORM
+- **TypeScript**: Type safety across the stack
+
+### Database & Storage
+- **@neondatabase/serverless**: Serverless PostgreSQL driver
+- **Neon Database**: Cloud PostgreSQL hosting
+
+### UI & Styling
+- **Tailwind CSS**: Utility-first CSS framework
+- **shadcn/ui**: React component library
+- **Radix UI**: Accessible UI primitives
+- **Lucide React**: Icon library
+
+### State Management
+- **TanStack Query**: Server state management
+- **React Hook Form**: Form state management
+- **Zustand**: Not used (relies on React hooks + localStorage)
+
+### Development Tools
+- **Vite**: Build tool and dev server
+- **tsx**: TypeScript execution for development
+- **esbuild**: Production bundling
+
+## Deployment Strategy
+
+**Development Environment**:
+- Vite dev server with HMR
+- Express API server with hot reload via tsx
+- Replit development integration with banner and error overlays
+
+**Production Build**:
+- Vite builds the frontend to `dist/public`
+- esbuild bundles the backend to `dist/index.js`
+- Single server serves both API and static assets
+- Auto-scaling deployment on Replit
+
+**Environment Configuration**:
+- `NODE_ENV` determines development vs production mode
+- Database connection via `DATABASE_URL` environment variable
+- Stripe integration via `STRIPE_SECRET_KEY` and `VITE_STRIPE_PUBLIC_KEY`
+
+**Port Configuration**:
+- Local development on port 5000
+- Production external port 80
+- Replit workflow automation for startup
+
+## Changelog
+
+```
+Changelog:
+- June 13, 2025. Initial setup
+```
+
+## User Preferences
+
+```
+Preferred communication style: Simple, everyday language.
+```
