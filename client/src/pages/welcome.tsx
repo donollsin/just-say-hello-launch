@@ -71,7 +71,7 @@ export default function Welcome() {
                     United Plant Savers
                   </button>
                   :<br />
-                  "When we protect the plants, we protect the wisdom."
+                  "Since its founding in 1994 by visionary herbalist Rosemary Gladstar and a dedicated circle of plant lovers, United Plant Savers has spent over 30 years safeguarding North America's native medicinal plants."
                 </p>
               </div>
             </div>
