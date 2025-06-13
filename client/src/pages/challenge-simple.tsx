@@ -306,7 +306,7 @@ export default function Challenge() {
               {progress.currentDay === 1 && (
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
-                    <strong>Attuning with a dear friend (almost 40 years later)</strong>
+                    <strong>Begin your day by saying hello.</strong>
                   </p>
                   <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.
 
