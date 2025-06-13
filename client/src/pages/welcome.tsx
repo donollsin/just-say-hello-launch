@@ -70,7 +70,8 @@ export default function Welcome() {
                   >
                     United Plant Savers
                   </button>
-                  , “When we protect the plants, we protect the wisdom.”
+                  :<br />
+                  "When we protect the plants, we protect the wisdom."
                 </p>
               </div>
             </div>
