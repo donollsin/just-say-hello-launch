@@ -31,7 +31,7 @@ export default function Welcome() {
           <div className="mt-3">
             <span className="block text-base font-bold text-[#12733f]">
               Offered in service by Don Ollsin<br />
-              Herbal Elder · M.A. Environmental Education & Communication
+              Herbal Elder · Tree Whisperer · M.A. Environmental Education & Communication
             </span>
             <p className="text-base italic mt-4">
               Feeling overwhelmed because the world feels heavy today?{' '}
