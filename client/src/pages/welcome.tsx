@@ -70,7 +70,7 @@ export default function Welcome() {
                   >
                     United Plant Savers
                   </button>
-                  , EarthSong honors the plants not just as remedies—but as elders, teachers, and kin.
+                  , “When we protect the plants, we protect the wisdom.”
                 </p>
               </div>
             </div>
