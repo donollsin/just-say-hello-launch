@@ -254,21 +254,32 @@ export default function Challenge() {
                     
                     {hasCompletedCurrentDay && progress.currentDay < 3 ? (
                       // Show next day button if current day is complete
-                      (<Button 
+                      <Button 
                         onClick={() => {
                           advanceToNextDay();
                           setLocation("/daily-greeting");
                         }}
                         className="w-full bg-forest text-white hover:bg-forest/90"
-                      >Start Day {progress.currentDay + 1}→
-                                              </Button>)
+                      >
+                        Start Day {progress.currentDay + 1} →
+                      </Button>
+                    ) : hasCompletedCurrentDay && progress.currentDay === 3 ? (
+                      // Show completion button for Day 3
+                      <Button 
+                        onClick={() => {
+                          advanceToNextDay();
+                        }}
+                        className="w-full bg-forest text-white hover:bg-forest/90"
+                      >
+                        Complete Challenge 🎉
+                      </Button>
                     ) : (
                       // Show current day button if not complete
-                      (<Link href="/daily-greeting">
+                      <Link href="/daily-greeting">
                         <Button className="w-full bg-sage text-white hover:bg-sage/90">
                           {hasCompletedCurrentDay ? 'Add More Connections' : `Begin Day ${progress.currentDay}`}
                         </Button>
-                      </Link>)
+                      </Link>
                     )}
                   </div>
                 ) : (
