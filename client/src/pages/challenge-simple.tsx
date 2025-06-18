@@ -119,35 +119,43 @@ export default function Challenge() {
             
             {/* Action buttons */}
             <div className="space-y-4">
-              <Link href="/gallery">
-                <Button className="w-full h-12 bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold text-lg">
-                  View Your Garden Gallery
+              <div>
+                <Link href="/gallery">
+                  <Button className="w-full h-12 bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold text-lg">
+                    View Your Garden Gallery
+                  </Button>
+                </Link>
+              </div>
+              
+              <div>
+                <Button 
+                  onClick={handleShare}
+                  className="w-full h-12 bg-gradient-to-r from-lime-500 to-green-600 hover:from-lime-600 hover:to-green-700 text-white shadow-lg font-semibold text-lg flex items-center justify-center gap-2"
+                >
+                  <Share2 className="w-5 h-5" />
+                  Share Your Journey
                 </Button>
-              </Link>
+              </div>
               
-              <Button 
-                onClick={handleShare}
-                className="w-full h-12 bg-gradient-to-r from-lime-500 to-green-600 hover:from-lime-600 hover:to-green-700 text-white shadow-lg font-semibold text-lg flex items-center justify-center gap-2"
-              >
-                <Share2 className="w-5 h-5" />
-                Share Your Journey
-              </Button>
+              <div>
+                <Link href="/donate">
+                  <Button className="w-full h-12 bg-gradient-to-r from-green-800 to-emerald-900 hover:from-green-900 hover:to-emerald-950 text-white shadow-lg font-semibold text-lg">
+                    Support Our Mission
+                  </Button>
+                </Link>
+              </div>
               
-              <Link href="/donate">
-                <Button className="w-full h-12 bg-gradient-to-r from-green-800 to-emerald-900 hover:from-green-900 hover:to-emerald-950 text-white shadow-lg font-semibold text-lg">
-                  Support Our Mission
+              <div>
+                <Button 
+                  onClick={() => {
+                    LocalStorage.resetChallenge();
+                    window.location.reload();
+                  }}
+                  className="w-full h-12 bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-semibold text-lg"
+                >
+                  Begin New Journey
                 </Button>
-              </Link>
-              
-              <Button 
-                onClick={() => {
-                  LocalStorage.resetChallenge();
-                  window.location.reload();
-                }}
-                className="w-full h-12 bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-semibold text-lg"
-              >
-                Begin New Journey
-              </Button>
+              </div>
             </div>
             
             {/* Floating elements for forest atmosphere */}
