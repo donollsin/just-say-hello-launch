@@ -154,7 +154,7 @@ export default function Welcome() {
 
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
-                <h3 className="font-medium text-forest mb-1">Capture & Reflect</h3>
+                <h3 className="text-forest mb-1 font-bold">Capture & Reflect</h3>
                 <p className="text-base text-leaf/70">
                   Take a photo and write about your experience. Dorothy Maclean taught us to capture the plant's message as part of the exchange.
                 </p>
