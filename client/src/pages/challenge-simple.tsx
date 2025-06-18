@@ -319,6 +319,15 @@ export default function Challenge() {
                       Read the Oak Tree Deva story →
                     </button>
                   </p>
+                  
+                  <div className="mt-4">
+                    <Link href="/daily-greeting">
+                      <Button className="w-full bg-forest hover:bg-forest/90 text-white">
+                        <Camera className="w-4 h-4 mr-2" />
+                        Take Photo & Add Reflection
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               )}
 
