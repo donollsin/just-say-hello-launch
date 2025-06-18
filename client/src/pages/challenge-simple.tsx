@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Plus, Camera, Settings, Share2, Heart } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
@@ -310,6 +311,15 @@ export default function Challenge() {
                     <strong>Attuning with a dear friend (almost 40 years later)</strong>
                   </p>
                   <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop. Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided its beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
+                  
+                  <p className="mb-3">
+                    <button 
+                      onClick={() => setShowOakStoryModal(true)}
+                      className="underline text-[#12733f] hover:text-[#12733f]/80 text-left"
+                    >
+                      Read the Oak Tree Deva story →
+                    </button>
+                  </p>
 
                   
                 </div>
@@ -389,6 +399,34 @@ export default function Challenge() {
           </Button>
         </Link>
       </div>
+      
+      {/* Oak Tree Deva Story Modal */}
+      {showOakStoryModal && (
+        <Dialog open={showOakStoryModal} onOpenChange={setShowOakStoryModal}>
+          <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-forest font-nature">The Night the Oak Deva Said Goodbye</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 text-sm text-leaf leading-relaxed">
+              <p>
+                It was a snowy night in 1969. My friend Stan and I had just left a powerful healing class, still resonating with the energy of his deer antler dance and Devil's Club salve. Rather than go home, I felt called to visit my oak tree in Beacon Hill Park—a tree I had been attuning to for years. It was the first plant I ever truly listened to.
+              </p>
+              <p>
+                As we walked through the park, snow falling softly through the oaks, we crested a small hill—and there she was. Fallen. My heart leapt into my throat. The great tree lay on the ground, broken.
+              </p>
+              <p>
+                Then I saw it: a soft blue glow at the base where the trunk had snapped. Hovering in the light was a luminous female presence—the Oak Deva. She looked at me, smiled, and spoke:
+              </p>
+              <p className="italic pl-4 border-l-2 border-sage/30">
+                "I called you here to say goodbye. I could not leave without saying goodbye. Thank you for your love and friendship. I am now finished here and ready to move on. Goodbye."
+              </p>
+              <p>
+                I stood in silence, held in wonder and grief. And then she was gone.
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
