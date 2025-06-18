@@ -325,16 +325,17 @@ export default function Challenge() {
               {progress.currentDay === 2 && (
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
-                    <strong>The Language of Leaves</strong>
+                    <strong>Attuning with a dear friend (almost 40 years later)</strong>
                   </p>
+                  <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop. Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided its beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
+                  
                   <p className="mb-3">
-                    Yesterday, you opened the door. Today, you deepen the conversation. Plants speak in ways we've forgotten—through the rustle of leaves, the way light dances on their surface, the subtle energy that shifts when you truly pay attention.
-                  </p>
-                  <p className="mb-3">
-                    As you approach your plant friend today, notice: How does it feel different from yesterday? What is it trying to tell you? Sometimes the message comes as a feeling, sometimes as a knowing, sometimes as pure presence.
-                  </p>
-                  <p>
-                    Trust what you receive. The plants have been waiting patiently for us to remember this ancient dialogue.
+                    <button 
+                      onClick={() => setShowOakStoryModal(true)}
+                      className="underline text-[#12733f] hover:text-[#12733f]/80 text-left"
+                    >
+                      Read the Oak Tree Deva story →
+                    </button>
                   </p>
                 </div>
               )}
