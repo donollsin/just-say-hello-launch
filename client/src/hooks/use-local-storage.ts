@@ -28,8 +28,25 @@ export function useLocalStorage() {
       const newState = { ...prev };
       newState.greetings = [...prev.greetings, newGreeting];
       
-      // Update progress - track total greetings but don't auto-complete
+      // Update progress - track total greetings
       newState.progress.plantsGreeted = newState.greetings.length;
+      
+      // Check if current day is now complete and auto-advance
+      const currentDayGreetings = newState.greetings.filter(g => g.day === newState.progress.currentDay);
+      const hasCompletedCurrentDay = currentDayGreetings.some(g => g.photoPath && g.reflection);
+      
+      if (hasCompletedCurrentDay && newState.progress.currentDay < 3) {
+        newState.progress.currentDay = newState.progress.currentDay + 1;
+      }
+      
+      // Mark as completed if all 3 days have greetings
+      const totalDaysCompleted = [1, 2, 3].filter(day => 
+        newState.greetings.some(g => g.day === day && g.photoPath && g.reflection)
+      ).length;
+      
+      if (totalDaysCompleted === 3) {
+        newState.progress.isCompleted = true;
+      }
       
       return newState;
     });
