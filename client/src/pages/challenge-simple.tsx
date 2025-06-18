@@ -314,15 +314,7 @@ export default function Challenge() {
 
                   Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia.  I've never been there, but I know the connection is real. Spirit moves across distance. A sincere thank you, even from far away, carries meaning. This quiet ritual helps me begin the day in relationship—with the plants, with the trees, and with something greater.  
                   This is how the EarthSong "Just Say Hello" Movement begins: One heartfelt hello at a time.</p>
-                  
-                  <p className="mb-3">
-                    <button 
-                      onClick={() => setShowOakStoryModal(true)}
-                      className="underline text-[#12733f] hover:text-[#12733f]/80 text-left"
-                    >
-                      Read the Oak Tree Deva story →
-                    </button>
-                  </p>
+
 
                   
                 </div>
