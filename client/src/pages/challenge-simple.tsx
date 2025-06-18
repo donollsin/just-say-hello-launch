@@ -297,22 +297,19 @@ export default function Challenge() {
           <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
-                  <div className="text-forest text-lg">🌿</div>
-                </div>
                 <div>
-                  <h3 className="font-nature text-lg font-semibold text-forest">Today's Story</h3>
                 </div>
               </div>
               
               {progress.currentDay === 1 && (
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
-                    <strong>Attuning with a dear friend (almost 40 years later)</strong>
+                    <strong>Begin your day by saying hello.</strong>
                   </p>
-                  <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. If you have not read the Oak Deva Story with me and Stan click on link below).
+                  <p className="mb-3">Each morning, I start by making my coffee. Then I walk slowly through the house, saying hello to the plants that live with us. I look out the window and say hello to the trees nearby. I don't always speak out loud—but I pause, feel, and make sure my heart is in it.  
 
-                  Also tune into plants that grow in your favourite hangouts like a coffee shop. Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided its beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
+                  Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia.  I've never been there, but I know the connection is real. Spirit moves across distance. A sincere thank you, even from far away, carries meaning. This quiet ritual helps me begin the day in relationship—with the plants, with the trees, and with something greater.  
+                  This is how the EarthSong "Just Say Hello" Movement begins: One heartfelt hello at a time.</p>
                   
                   <p className="mb-3">
                     <button 
@@ -322,8 +319,6 @@ export default function Challenge() {
                       Read the Oak Tree Deva story →
                     </button>
                   </p>
-
-                  
                 </div>
               )}
 
