@@ -118,44 +118,36 @@ export default function Challenge() {
             </div>
             
             {/* Action buttons */}
-            <div className="space-y-4">
-              <div>
-                <Link href="/gallery">
-                  <Button className="w-full h-12 bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold text-lg">
-                    View Your Garden Gallery
-                  </Button>
-                </Link>
-              </div>
-              
-              <div>
-                <Button 
-                  onClick={handleShare}
-                  className="w-full h-12 bg-gradient-to-r from-lime-500 to-green-600 hover:from-lime-600 hover:to-green-700 text-white shadow-lg font-semibold text-lg flex items-center justify-center gap-2"
-                >
-                  <Share2 className="w-5 h-5" />
-                  Share Your Journey
+            <div className="space-y-8">
+              <Link href="/gallery">
+                <Button className="w-full bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold py-3 text-lg">
+                  View Your Garden Gallery
                 </Button>
-              </div>
+              </Link>
               
-              <div>
-                <Link href="/donate">
-                  <Button className="w-full h-12 bg-gradient-to-r from-green-800 to-emerald-900 hover:from-green-900 hover:to-emerald-950 text-white shadow-lg font-semibold text-lg">
-                    Support Our Mission
-                  </Button>
-                </Link>
-              </div>
+              <Button 
+                onClick={handleShare}
+                className="gap-2 whitespace-nowrap rounded-md ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-primary/90 h-10 px-4 w-full bg-gradient-to-r from-lime-500 to-green-600 hover:from-lime-600 hover:to-green-700 text-white shadow-lg font-semibold py-3 text-lg flex items-center justify-center space-x-2 pt-[12px] pb-[12px] mt-[17px] mb-[17px]"
+              >
+                <Share2 className="w-5 h-5" />
+                <span>Share Your Journey</span>
+              </Button>
               
-              <div>
-                <Button 
-                  onClick={() => {
-                    LocalStorage.resetChallenge();
-                    window.location.reload();
-                  }}
-                  className="w-full h-12 bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-semibold text-lg"
-                >
-                  Begin New Journey
+              <Link href="/donate">
+                <Button className="w-full bg-gradient-to-r from-green-800 to-emerald-900 hover:from-green-900 hover:to-emerald-950 text-white shadow-lg font-semibold py-3 text-lg mt-[20px] mb-[20px]">
+                  Support Our Mission
                 </Button>
-              </div>
+              </Link>
+              
+              <Button 
+                onClick={() => {
+                  LocalStorage.resetChallenge();
+                  window.location.reload();
+                }}
+                className="w-full bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-medium py-3 pt-[12px] pb-[12px] mt-[5px] mb-[5px]"
+              >
+                Begin New Journey
+              </Button>
             </div>
             
             {/* Floating elements for forest atmosphere */}
@@ -262,32 +254,21 @@ export default function Challenge() {
                     
                     {hasCompletedCurrentDay && progress.currentDay < 3 ? (
                       // Show next day button if current day is complete
-                      <Button 
+                      (<Button 
                         onClick={() => {
                           advanceToNextDay();
                           setLocation("/daily-greeting");
                         }}
                         className="w-full bg-forest text-white hover:bg-forest/90"
-                      >
-                        Start Day {progress.currentDay + 1} →
-                      </Button>
-                    ) : hasCompletedCurrentDay && progress.currentDay === 3 ? (
-                      // Show completion button for Day 3
-                      <Button 
-                        onClick={() => {
-                          advanceToNextDay();
-                        }}
-                        className="w-full bg-forest text-white hover:bg-forest/90"
-                      >
-                        Complete Challenge 🎉
-                      </Button>
+                      >Start Day {progress.currentDay + 1}→
+                                              </Button>)
                     ) : (
                       // Show current day button if not complete
-                      <Link href="/daily-greeting">
+                      (<Link href="/daily-greeting">
                         <Button className="w-full bg-sage text-white hover:bg-sage/90">
                           {hasCompletedCurrentDay ? 'Add More Connections' : `Begin Day ${progress.currentDay}`}
                         </Button>
-                      </Link>
+                      </Link>)
                     )}
                   </div>
                 ) : (
@@ -316,19 +297,22 @@ export default function Challenge() {
           <Card className="bg-gradient-to-br from-sage/10 to-earth/10 border-sage/20">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3 mb-4">
+                <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
+                  <div className="text-forest text-lg">🌿</div>
+                </div>
                 <div>
+                  <h3 className="font-nature text-lg font-semibold text-forest">Today's Story</h3>
                 </div>
               </div>
               
               {progress.currentDay === 1 && (
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
-                    <strong>Begin your day by saying hello.</strong>
+                    <strong>Attuning with a dear friend (almost 40 years later)</strong>
                   </p>
-                  <p className="mb-3">Each morning, I start by making my coffee. Then I walk slowly through the house, saying hello to the plants that live with us. I look out the window and say hello to the trees nearby. I don't always speak out loud—but I pause, feel, and make sure my heart is in it.  
+                  <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. If you have not read the Oak Deva Story with me and Stan click on link below).
 
-                  Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia.  I've never been there, but I know the connection is real. Spirit moves across distance. A sincere thank you, even from far away, carries meaning. This quiet ritual helps me begin the day in relationship—with the plants, with the trees, and with something greater.  
-                  This is how the EarthSong "Just Say Hello" Movement begins: One heartfelt hello at a time.</p>
+                  Also tune into plants that grow in your favourite hangouts like a coffee shop. Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided its beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
                   
                   <p className="mb-3">
                     <button 
@@ -338,23 +322,24 @@ export default function Challenge() {
                       Read the Oak Tree Deva story →
                     </button>
                   </p>
+
+                  
                 </div>
               )}
 
               {progress.currentDay === 2 && (
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
-                    <strong>Attuning with a dear friend (almost 40 years later)</strong>
+                    <strong>The Language of Leaves</strong>
                   </p>
-                  <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop. Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided its beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
-                  
                   <p className="mb-3">
-                    <button 
-                      onClick={() => setShowOakStoryModal(true)}
-                      className="underline text-[#12733f] hover:text-[#12733f]/80 text-left"
-                    >
-                      Read the Oak Tree Deva story →
-                    </button>
+                    Yesterday, you opened the door. Today, you deepen the conversation. Plants speak in ways we've forgotten—through the rustle of leaves, the way light dances on their surface, the subtle energy that shifts when you truly pay attention.
+                  </p>
+                  <p className="mb-3">
+                    As you approach your plant friend today, notice: How does it feel different from yesterday? What is it trying to tell you? Sometimes the message comes as a feeling, sometimes as a knowing, sometimes as pure presence.
+                  </p>
+                  <p>
+                    Trust what you receive. The plants have been waiting patiently for us to remember this ancient dialogue.
                   </p>
                 </div>
               )}
@@ -384,8 +369,8 @@ export default function Challenge() {
         <div className="max-w-md mx-auto">
           <div className="grid grid-cols-2 gap-4">
             <Link href="/gallery">
-              <Card className="cursor-pointer hover:shadow-md transition-shadow h-20">
-                <CardContent className="p-4 text-center h-full flex flex-col justify-center">
+              <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                <CardContent className="p-4 text-center">
                   <Heart className="w-6 h-6 text-sage mx-auto mb-2" />
                   <p className="text-sm font-medium text-forest">View Gallery</p>
                   <p className="text-xs text-leaf/60">{greetings.length} memories</p>
@@ -394,8 +379,8 @@ export default function Challenge() {
             </Link>
             
             <Link href="/settings">
-              <Card className="cursor-pointer hover:shadow-md transition-shadow h-20">
-                <CardContent className="p-4 text-center h-full flex flex-col justify-center">
+              <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                <CardContent className="p-4 text-center">
                   <Settings className="w-6 h-6 text-sage mx-auto mb-2" />
                   <p className="text-sm font-medium text-forest">Settings</p>
                   <p className="text-xs text-leaf/60">Customize</p>
