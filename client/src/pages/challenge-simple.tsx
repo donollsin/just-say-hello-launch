@@ -376,8 +376,8 @@ export default function Challenge() {
         <div className="max-w-md mx-auto">
           <div className="grid grid-cols-2 gap-4">
             <Link href="/gallery">
-              <Card className="cursor-pointer hover:shadow-md transition-shadow">
-                <CardContent className="p-4 text-center">
+              <Card className="cursor-pointer hover:shadow-md transition-shadow h-20">
+                <CardContent className="p-4 text-center h-full flex flex-col justify-center">
                   <Heart className="w-6 h-6 text-sage mx-auto mb-2" />
                   <p className="text-sm font-medium text-forest">View Gallery</p>
                   <p className="text-xs text-leaf/60">{greetings.length} memories</p>
@@ -386,8 +386,8 @@ export default function Challenge() {
             </Link>
             
             <Link href="/settings">
-              <Card className="cursor-pointer hover:shadow-md transition-shadow">
-                <CardContent className="p-4 text-center">
+              <Card className="cursor-pointer hover:shadow-md transition-shadow h-20">
+                <CardContent className="p-4 text-center h-full flex flex-col justify-center">
                   <Settings className="w-6 h-6 text-sage mx-auto mb-2" />
                   <p className="text-sm font-medium text-forest">Settings</p>
                   <p className="text-xs text-leaf/60">Customize</p>
