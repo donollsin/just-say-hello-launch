@@ -310,7 +310,9 @@ export default function Challenge() {
                   <p className="mb-3">
                     <strong>Attuning with a dear friend (almost 40 years later)</strong>
                   </p>
-                  <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop. Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided its beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
+                  <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. If you have not read the Oak Deva Story with me and Stan click on link below).
+
+                  Also tune into plants that grow in your favourite hangouts like a coffee shop. Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided its beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
                   
                   <p className="mb-3">
                     <button 
@@ -399,7 +401,6 @@ export default function Challenge() {
           </Button>
         </Link>
       </div>
-      
       {/* Oak Tree Deva Story Modal */}
       {showOakStoryModal && (
         <Dialog open={showOakStoryModal} onOpenChange={setShowOakStoryModal}>
