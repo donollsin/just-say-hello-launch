@@ -324,9 +324,7 @@ export default function Challenge() {
                   </p>
                   <p className="mb-3">Knowing is not abstract, detached, or representational.</p>
                   <p className="mb-3">Cognition is not just in the head. It emerges in the lived body, in the way we move, sense, and respond.  We don’t just “perceive” a tree. We stand before it. We breathe with it. We meet it with our whole body.</p>
-                  <p>
-                    Trust what you receive. The plants have been waiting patiently for us to remember this ancient dialogue.
-                  </p>
+                  <p>Living is knowing. And knowing is doing.  This is lived cognition.</p>
                 </div>
               )}
 
