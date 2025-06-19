@@ -320,7 +320,7 @@ export default function Challenge() {
               {progress.currentDay === 2 && (
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
-                    <strong>The Language of Leaves</strong>
+                    <strong>Lived Cognition (Varela)</strong>
                   </p>
                   <p className="mb-3">
                     Yesterday, you opened the door. Today, you deepen the conversation. Plants speak in ways we've forgotten—through the rustle of leaves, the way light dances on their surface, the subtle energy that shifts when you truly pay attention.
