@@ -323,9 +323,7 @@ export default function Challenge() {
                     <strong>Lived Cognition (Varela)</strong>
                   </p>
                   <p className="mb-3">Knowing is not abstract, detached, or representational.</p>
-                  <p className="mb-3">
-                    As you approach your plant friend today, notice: How does it feel different from yesterday? What is it trying to tell you? Sometimes the message comes as a feeling, sometimes as a knowing, sometimes as pure presence.
-                  </p>
+                  <p className="mb-3">Cognition is not just in the head. It emerges in the lived body, in the way we move, sense, and respond.  We don’t just “perceive” a tree. We stand before it. We breathe with it. We meet it with our whole body.</p>
                   <p>
                     Trust what you receive. The plants have been waiting patiently for us to remember this ancient dialogue.
                   </p>
