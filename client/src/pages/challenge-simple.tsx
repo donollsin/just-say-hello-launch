@@ -233,18 +233,6 @@ export default function Challenge() {
                 <ProgressRing percentage={progressPercentage} size={128} />
               </div>
               
-              <div className="mb-6 text-left">
-                <h3 className="font-medium text-forest mb-4 text-center">Begin your day by saying hello.</h3>
-                <div className="text-sm text-leaf/80 leading-relaxed space-y-3">
-                  <p>
-                    Each morning, I start by making my coffee. Then I walk slowly through the house, saying hello to the plants that live with us. I look out the window and say hello to the trees nearby. I don't always speak out loud—but I pause, feel, and make sure my heart is in it. Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia. I've never been there, but I know the connection is real. Spirit moves across distance. A sincere thank you, even from far away, carries meaning.
-                  </p>
-                  <p>
-                    This quiet ritual helps me begin the day in relationship—with the plants, with the trees, and with something greater. This is how the EarthSong "Just Say Hello" Movement begins: One heartfelt hello at a time.
-                  </p>
-                </div>
-              </div>
-              
               <div className="text-center">
                 {totalDaysCompleted === 0 ? (
                   <Link href="/daily-greeting">
