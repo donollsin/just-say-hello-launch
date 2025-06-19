@@ -322,9 +322,7 @@ export default function Challenge() {
                   <p className="mb-3">
                     <strong>Lived Cognition (Varela)</strong>
                   </p>
-                  <p className="mb-3">
-                    Yesterday, you opened the door. Today, you deepen the conversation. Plants speak in ways we've forgotten—through the rustle of leaves, the way light dances on their surface, the subtle energy that shifts when you truly pay attention.
-                  </p>
+                  <p className="mb-3">Knowing is not abstract, detached, or representational.</p>
                   <p className="mb-3">
                     As you approach your plant friend today, notice: How does it feel different from yesterday? What is it trying to tell you? Sometimes the message comes as a feeling, sometimes as a knowing, sometimes as pure presence.
                   </p>
