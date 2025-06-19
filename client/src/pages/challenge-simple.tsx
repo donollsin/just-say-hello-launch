@@ -310,7 +310,7 @@ export default function Challenge() {
                   <p className="mb-3">
                     <strong>Attuning with a dear friend (almost 40 years later)</strong>
                   </p>
-                  <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.  Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided it's beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.</p>
+                  <p className="mb-3">Each morning, I start by making my coffee. Then I walk slowly through the house, saying hello to the plants that live with us. I look out the window and say hello to the trees nearby. I don't always speak out loud—but I pause, feel, and make sure my heart is in it. Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia. I've never been there, but I know the connection is real. Spirit moves across distance. A sincere thank you, even from far away, carries meaning. This quiet ritual helps me begin the day in relationship—with the plants, with the trees, and with something greater. This is how the EarthSong "Just Say Hello" Movement begins: One heartfelt hello at a time.</p>
 
 
                   
