@@ -320,9 +320,9 @@ export default function Challenge() {
               {progress.currentDay === 2 && (
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
-                    <strong>Lived Cognition (Varela)</strong>
+                    <strong>Attuning with a dear friend (almost 40 years later)</strong>
                   </p>
-                  <p className="mb-3">Knowing is not abstract, detached, or representational.</p>
+                  <p className="mb-3">Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.</p>
                   <p className="mb-3">Cognition is not just in the head. It emerges in the lived body, in the way we move, sense, and respond.  We don’t just “perceive” a tree. We stand before it. We breathe with it. We meet it with our whole body.</p>
                   <p>Living is knowing. And knowing is doing.  This is lived cognition.</p>
                 </div>
