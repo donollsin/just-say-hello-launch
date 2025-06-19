@@ -1,72 +1,68 @@
-# Day 2 Content Restoration Implementation Plan
+# Day 1 Title Update Implementation Plan
 
 ## Issue Identified
-User reports that Day 2 content was accidentally changed when only Day 1 should have been modified. Need to restore Day 2 to its original "Attuning with a dear friend (almost 40 years later)" content.
+User wants to update the title for Day 1 content from "Attuning with a dear friend (almost 40 years later)" to "Begin your day by saying hello" while keeping all other elements unchanged.
 
 ## Objective
-Restore Day 2 to its original content while preserving:
-- Day 1 with "Begin your day by saying hello" title and morning ritual content
+Update only the Day 1 title to match the content theme, while preserving:
 - "Plant Connection Experience" main page title
 - Progress circle showing completion percentage
 - "Begin Plant Connection" button
-- All existing functionality
-- Day 3 section unchanged
+- All existing content and functionality
+- Day 2 and Day 3 sections unchanged
 
 ## Current State Analysis
 - File: `client/src/pages/challenge-simple.tsx`
-- Day 1: "Begin your day by saying hello" title with morning ritual content (correct - should remain unchanged)
-- Day 2: Currently has wrong content - needs restoration to original
+- Day 1 current title: "Attuning with a dear friend (almost 40 years later)"
+- Day 1 content: Morning ritual text (correct - should remain unchanged)
+- Day 2: "Lived Cognition (Varela)" (should remain unchanged)
 - Day 3: "The Circle Completes" (should remain unchanged)
 
 ## Change Required
 
-### Day 2 Content Restoration
-**Current Day 2 (incorrect):**
+### Day 1 Title Update
+**Current title:**
 ```
-Title: "Lived Cognition (Varela)"
-Content: About cognition and lived body experience
+<strong>Attuning with a dear friend (almost 40 years later)</strong>
 ```
 
-**Required Day 2 (original):**
+**New title:**
 ```
-Title: "Attuning with a dear friend (almost 40 years later)"
-Content: Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.
-
-Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided it's beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.
+<strong>Begin your day by saying hello</strong>
 ```
 
 ### Content to Preserve (No Changes)
-- Day 1: "Begin your day by saying hello" title with morning ritual content
-- Day 3: "The Circle Completes" content
+- The morning ritual paragraph content should remain exactly as is
 - All other page elements (progress circle, buttons, navigation)
+- Day 2 and Day 3 sections completely unchanged
 
 ## Implementation Steps
 
-1. **Locate Day 2 section** in the conditional block (progress.currentDay === 2)
-2. **Replace Day 2 title** from "Lived Cognition (Varela)" to "Attuning with a dear friend (almost 40 years later)"
-3. **Replace Day 2 content** with original coffee shop story about Stan and the plum tree
-4. **Preserve all styling** and HTML structure
-5. **Verify Day 1 and Day 3** remain unchanged
+1. **Locate Day 1 title** in the conditional block (progress.currentDay === 1)
+2. **Replace title text** from "Attuning with a dear friend..." to "Begin your day by saying hello"
+3. **Preserve all styling** and HTML structure
+4. **Verify content paragraph** remains unchanged
+5. **Confirm other days** are not affected
 
 ## Technical Considerations
 
-- Change is within the Day 2 conditional rendering block only
+- Change is within the Day 1 conditional rendering block only
 - Title is wrapped in `<strong>` tags within a paragraph with `className="mb-3"`
-- Content should be split into appropriate paragraphs with `className="mb-3"`
 - No structural changes to the component
 - No changes to styling or CSS classes
+- Content paragraph immediately following the title remains unchanged
 
 ## Expected Result
 
-After implementation:
-- Day 1: "Begin your day by saying hello" with morning ritual content (preserved)
-- Day 2: "Attuning with a dear friend (almost 40 years later)" with coffee shop story (restored)
-- Day 3: "The Circle Completes" with completion content (preserved)
+After implementation, Day 1 will display:
+- Title: "Begin your day by saying hello"
+- Content: Existing morning ritual text about making coffee, greeting plants, thanking coffee trees in Ethiopia
+- All other page functionality preserved
 
 ## Files to Modify
-- `client/src/pages/challenge-simple.tsx` (Day 2 section only, lines ~320-328)
+- `client/src/pages/challenge-simple.tsx` (Day 1 title only, lines ~311)
 
 ## Files to Preserve
-- Day 1 and Day 3 sections remain unchanged
-- All other components and functionality untouched
+- All other sections and components remain unchanged
+- Day 2 and Day 3 content completely untouched
 - No changes to styling files or other components
