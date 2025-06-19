@@ -1,61 +1,58 @@
-# Text Content Update Implementation Plan
+# Fix Day 2 Content Restoration Implementation Plan
+
+## Issue Identified
+User reports that Day 2 content was accidentally changed when only Day 1 should have been modified. Need to restore Day 2 to its original "Lived Cognition (Varela)" content.
 
 ## Objective
-Update the text content in the Day 1 section of the challenge-simple.tsx file to replace the coffee shop story with a new morning ritual narrative.
+Restore the original Day 2 content while ensuring Day 1 keeps the new morning ritual text that was correctly implemented.
 
 ## Current State Analysis
 - File: `client/src/pages/challenge-simple.tsx`
-- Target location: Lines 313-316 (within the Day 1 conditional block)
-- Current content: Story about coffee with Stan and attuning to a plum tree
-- Elements to preserve: 
-  - "Plant Connection Experience" title
-  - Progress circle showing completion percentage
-  - "Begin Plant Connection" button
-  - Overall page structure and styling
+- Day 1: Should have new morning ritual text (appears to be correct)
+- Day 2: May have been accidentally modified - needs verification and restoration
+- Day 3: Should remain unchanged
 
-## Changes Required
+## Expected Content for Each Day
 
-### Text Content Replacement
-**Current text to replace:**
-```
-Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.
+### Day 1 (CORRECT - should remain as is)
+Title: "Attuning with a dear friend (almost 40 years later)"
+Content: Morning ritual text about making coffee, greeting plants, etc.
 
-Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided it's beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.
+### Day 2 (NEEDS RESTORATION)
+Title: "Lived Cognition (Varela)"
+Expected content:
+```
+Knowing is not abstract, detached, or representational.
+
+Cognition is not just in the head. It emerges in the lived body, in the way we move, sense, and respond. We don't just "perceive" a tree. We stand before it. We breathe with it. We meet it with our whole body.
+
+Living is knowing. And knowing is doing. This is lived cognition.
 ```
 
-**New text to implement:**
-```
-Each morning, I start by making my coffee. Then I walk slowly through the house, saying hello to the plants that live with us. I look out the window and say hello to the trees nearby. I don't always speak out loud—but I pause, feel, and make sure my heart is in it. Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia. I've never been there, but I know the connection is real. Spirit moves across distance. A sincere thank you, even from far away, carries meaning. This quiet ritual helps me begin the day in relationship—with the plants, with the trees, and with something greater. This is how the EarthSong "Just Say Hello" Movement begins: One heartfelt hello at a time.
-```
+### Day 3 (SHOULD BE UNCHANGED)
+Title: "The Circle Completes"
+Content: About final day, carrying wisdom of connection, etc.
 
 ## Implementation Steps
 
-1. **Locate target paragraph** in the Day 1 section (progress.currentDay === 1)
-2. **Preserve the section title** "Attuning with a dear friend (almost 40 years later)"
-3. **Replace paragraph content** with the new morning ritual text
-4. **Maintain existing styling** and CSS classes
-5. **Verify proper formatting** and line breaks
+1. **Examine current state** of all three day sections
+2. **Identify what went wrong** with Day 2 content
+3. **Restore Day 2** to original "Lived Cognition" content
+4. **Verify Day 1** still has correct morning ritual text
+5. **Verify Day 3** remains unchanged
+6. **Test all three days** display correctly
 
 ## Technical Considerations
 
-- The change is within a conditional rendering block for Day 1
-- Text should maintain existing className="mb-3" styling
+- Changes are within conditional rendering blocks (progress.currentDay === 1, 2, 3)
+- Each day has its own section with title and content paragraphs
+- Must preserve all styling and CSS classes
 - No structural changes to the component
-- No changes to other days (Day 2 and Day 3 sections remain unchanged)
-- Preserve all other page functionality and components
-
-## Testing Validation
-
-After implementation:
-- Verify Day 1 displays the new text content
-- Confirm styling remains consistent
-- Check that other days are unaffected
-- Ensure page functionality remains intact
-- Test hot module reloading works correctly
+- Only content restoration needed
 
 ## Files to Modify
-- `client/src/pages/challenge-simple.tsx` (lines 313-316)
+- `client/src/pages/challenge-simple.tsx` (Day 2 section only)
 
 ## Files to Preserve
-- All other components and pages remain unchanged
-- No changes to styling files or configuration
+- Day 1 and Day 3 sections should remain exactly as they are
+- All other components and pages unchanged
