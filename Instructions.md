@@ -1,58 +1,68 @@
-# Fix Day 2 Content Restoration Implementation Plan
+# Day 1 Title Update Implementation Plan
 
 ## Issue Identified
-User reports that Day 2 content was accidentally changed when only Day 1 should have been modified. Need to restore Day 2 to its original "Lived Cognition (Varela)" content.
+User wants to update the title for Day 1 content from "Attuning with a dear friend (almost 40 years later)" to "Begin your day by saying hello" while keeping all other elements unchanged.
 
 ## Objective
-Restore the original Day 2 content while ensuring Day 1 keeps the new morning ritual text that was correctly implemented.
+Update only the Day 1 title to match the content theme, while preserving:
+- "Plant Connection Experience" main page title
+- Progress circle showing completion percentage
+- "Begin Plant Connection" button
+- All existing content and functionality
+- Day 2 and Day 3 sections unchanged
 
 ## Current State Analysis
 - File: `client/src/pages/challenge-simple.tsx`
-- Day 1: Should have new morning ritual text (appears to be correct)
-- Day 2: May have been accidentally modified - needs verification and restoration
-- Day 3: Should remain unchanged
+- Day 1 current title: "Attuning with a dear friend (almost 40 years later)"
+- Day 1 content: Morning ritual text (correct - should remain unchanged)
+- Day 2: "Lived Cognition (Varela)" (should remain unchanged)
+- Day 3: "The Circle Completes" (should remain unchanged)
 
-## Expected Content for Each Day
+## Change Required
 
-### Day 1 (CORRECT - should remain as is)
-Title: "Attuning with a dear friend (almost 40 years later)"
-Content: Morning ritual text about making coffee, greeting plants, etc.
-
-### Day 2 (NEEDS RESTORATION)
-Title: "Lived Cognition (Varela)"
-Expected content:
+### Day 1 Title Update
+**Current title:**
 ```
-Knowing is not abstract, detached, or representational.
-
-Cognition is not just in the head. It emerges in the lived body, in the way we move, sense, and respond. We don't just "perceive" a tree. We stand before it. We breathe with it. We meet it with our whole body.
-
-Living is knowing. And knowing is doing. This is lived cognition.
+<strong>Attuning with a dear friend (almost 40 years later)</strong>
 ```
 
-### Day 3 (SHOULD BE UNCHANGED)
-Title: "The Circle Completes"
-Content: About final day, carrying wisdom of connection, etc.
+**New title:**
+```
+<strong>Begin your day by saying hello</strong>
+```
+
+### Content to Preserve (No Changes)
+- The morning ritual paragraph content should remain exactly as is
+- All other page elements (progress circle, buttons, navigation)
+- Day 2 and Day 3 sections completely unchanged
 
 ## Implementation Steps
 
-1. **Examine current state** of all three day sections
-2. **Identify what went wrong** with Day 2 content
-3. **Restore Day 2** to original "Lived Cognition" content
-4. **Verify Day 1** still has correct morning ritual text
-5. **Verify Day 3** remains unchanged
-6. **Test all three days** display correctly
+1. **Locate Day 1 title** in the conditional block (progress.currentDay === 1)
+2. **Replace title text** from "Attuning with a dear friend..." to "Begin your day by saying hello"
+3. **Preserve all styling** and HTML structure
+4. **Verify content paragraph** remains unchanged
+5. **Confirm other days** are not affected
 
 ## Technical Considerations
 
-- Changes are within conditional rendering blocks (progress.currentDay === 1, 2, 3)
-- Each day has its own section with title and content paragraphs
-- Must preserve all styling and CSS classes
+- Change is within the Day 1 conditional rendering block only
+- Title is wrapped in `<strong>` tags within a paragraph with `className="mb-3"`
 - No structural changes to the component
-- Only content restoration needed
+- No changes to styling or CSS classes
+- Content paragraph immediately following the title remains unchanged
+
+## Expected Result
+
+After implementation, Day 1 will display:
+- Title: "Begin your day by saying hello"
+- Content: Existing morning ritual text about making coffee, greeting plants, thanking coffee trees in Ethiopia
+- All other page functionality preserved
 
 ## Files to Modify
-- `client/src/pages/challenge-simple.tsx` (Day 2 section only)
+- `client/src/pages/challenge-simple.tsx` (Day 1 title only, lines ~311)
 
 ## Files to Preserve
-- Day 1 and Day 3 sections should remain exactly as they are
-- All other components and pages unchanged
+- All other sections and components remain unchanged
+- Day 2 and Day 3 content completely untouched
+- No changes to styling files or other components
