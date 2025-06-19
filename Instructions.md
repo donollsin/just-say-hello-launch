@@ -1,90 +1,61 @@
-# Implementation Plan: Update Plant Connection Experience Page Content
+# Text Content Update Implementation Plan
 
-## Current Analysis
+## Objective
+Update the text content in the Day 1 section of the challenge-simple.tsx file to replace the coffee shop story with a new morning ritual narrative.
 
-Based on the search results, this is a React-based SPA using Wouter for routing. The "Plant Connection Experience" page appears to be the challenge page located at `client/src/pages/challenge-simple.tsx`.
-
-### Current Structure Found:
+## Current State Analysis
 - File: `client/src/pages/challenge-simple.tsx`
-- Contains "Today's Story" section with Day 1 content
-- Has progress tracking with percentage complete
-- Contains "Begin Plant Connection" button functionality
-- Uses shadcn/ui components and Tailwind CSS
+- Target location: Lines 313-316 (within the Day 1 conditional block)
+- Current content: Story about coffee with Stan and attuning to a plum tree
+- Elements to preserve: 
+  - "Plant Connection Experience" title
+  - Progress circle showing completion percentage
+  - "Begin Plant Connection" button
+  - Overall page structure and styling
 
-### Current Day 1 Content (lines 308-323):
-- Title: "Attuning with a dear friend (almost 40 years later)"
-- Content about coffee with Stan and plum tree
-- Link to "Meeting a Deva story"
+## Changes Required
 
-## Implementation Plan
-
-### Objective:
-Replace the current Day 1 story content while preserving:
-1. "Plant Connection Experience" title (main page header)
-2. Progress circle showing "0% Complete" 
-3. "Begin Plant Connection" button functionality
-4. Overall page structure and styling
-
-### Specific Changes Required:
-
-#### 1. Update Day 1 Story Content
-**Location**: `client/src/pages/challenge-simple.tsx` lines 310-322
-**Action**: Replace the existing content in the Day 1 conditional block
-
-**Current Content to Replace:**
+### Text Content Replacement
+**Current text to replace:**
 ```
-<strong>Attuning with a dear friend (almost 40 years later)</strong>
-Recently I was having coffee with Stan outside of our local coffee shop...
-Meeting a Deva story → [button]
+Recently I was having coffee with Stan outside of our local coffee shop. We were attuning to the plum tree growing in the concrete patio. It was a deeply nourishing and satisfying experience to share our reflections with each other. Try it with a friend sometime. Also tune into plants that grow in your favourite hangouts like a coffee shop.
+
+Remember too, that coffee is a plant, so say "hello" to the coffee tree that provided it's beans and say "thank you". I do this every morning with my 1st cup of coffee. Yes, you can attune and communicate from a distance.
 ```
 
-**New Content to Insert:**
+**New text to implement:**
 ```
-<strong>Begin your day by saying hello.</strong>
 Each morning, I start by making my coffee. Then I walk slowly through the house, saying hello to the plants that live with us. I look out the window and say hello to the trees nearby. I don't always speak out loud—but I pause, feel, and make sure my heart is in it. Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia. I've never been there, but I know the connection is real. Spirit moves across distance. A sincere thank you, even from far away, carries meaning. This quiet ritual helps me begin the day in relationship—with the plants, with the trees, and with something greater. This is how the EarthSong "Just Say Hello" Movement begins: One heartfelt hello at a time.
 ```
 
-#### 2. Remove Deva Story Link
-**Action**: Remove the button that opens the Oak Tree Deva story modal
-**Lines to Remove**: 315-322 (the paragraph containing the button)
+## Implementation Steps
 
-#### 3. Preserve Existing Elements
-**Keep Unchanged:**
-- Main page title structure
-- Progress ring component showing completion percentage
-- "Begin Plant Connection" button and its functionality
-- Navigation and other UI elements
-- Day 2 and Day 3 content blocks
-- Oak Tree Deva story modal code (in case it's used elsewhere)
+1. **Locate target paragraph** in the Day 1 section (progress.currentDay === 1)
+2. **Preserve the section title** "Attuning with a dear friend (almost 40 years later)"
+3. **Replace paragraph content** with the new morning ritual text
+4. **Maintain existing styling** and CSS classes
+5. **Verify proper formatting** and line breaks
 
-### Technical Implementation Steps:
+## Technical Considerations
 
-1. **Locate Target Content**: Find the Day 1 conditional block in the "Today's Story" section
-2. **Update Title**: Change from "Attuning with a dear friend..." to "Begin your day by saying hello."
-3. **Replace Body Text**: Replace Stan/coffee shop story with morning ritual story
-4. **Remove Link**: Remove the "Meeting a Deva story" button and paragraph
-5. **Verify Formatting**: Ensure proper paragraph structure and CSS classes are maintained
-6. **Test Functionality**: Confirm page still loads correctly and other features work
+- The change is within a conditional rendering block for Day 1
+- Text should maintain existing className="mb-3" styling
+- No structural changes to the component
+- No changes to other days (Day 2 and Day 3 sections remain unchanged)
+- Preserve all other page functionality and components
 
-### Expected Result:
-- Day 1 story section will show the new morning ritual content
-- Page title, progress indicator, and main button remain unchanged
-- No Deva story link in Day 1 content
-- All other functionality preserved
+## Testing Validation
 
-### Files to Modify:
-- `client/src/pages/challenge-simple.tsx` (primary change)
+After implementation:
+- Verify Day 1 displays the new text content
+- Confirm styling remains consistent
+- Check that other days are unaffected
+- Ensure page functionality remains intact
+- Test hot module reloading works correctly
 
-### Files to Keep Unchanged:
-- All other page components
-- Main navigation structure
-- Progress tracking logic
-- Button functionality and routing
+## Files to Modify
+- `client/src/pages/challenge-simple.tsx` (lines 313-316)
 
-## Validation Checklist:
-- [ ] New content displays correctly on Day 1
-- [ ] Page title "Plant Connection Experience" unchanged
-- [ ] Progress circle shows correct percentage
-- [ ] "Begin Plant Connection" button functions properly
-- [ ] No broken functionality or styling issues
-- [ ] Day 2 and Day 3 content unchanged
+## Files to Preserve
+- All other components and pages remain unchanged
+- No changes to styling files or configuration
