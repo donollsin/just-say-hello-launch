@@ -308,7 +308,7 @@ export default function Challenge() {
               {progress.currentDay === 1 && (
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
-                    <strong>Attuning with a dear friend (almost 40 years later)</strong>
+                    <strong>"Just Say Hello" Morning Ritual</strong>
                   </p>
                   <p className="mb-3">Each morning, I start by making my coffee. Then I walk slowly through the house, saying hello to the plants that live with us. I look out the window and say hello to the trees nearby. I don't always speak out loud—but I pause, feel, and make sure my heart is in it. Then I sit down with my coffee. And that's when I thank the mother coffee trees in Ethiopia. I've never been there, but I know the connection is real. Spirit moves across distance. A sincere thank you, even from far away, carries meaning. This quiet ritual helps me begin the day in relationship—with the plants, with the trees, and with something greater. This is how the EarthSong "Just Say Hello" Movement begins: One heartfelt hello at a time.</p>
 
@@ -317,7 +317,10 @@ export default function Challenge() {
                 </div>
               )}
 
-              {progress.currentDay === 2 && (
+      {progress.currentDay === 2 && (
+
+
+
                 <div className="text-leaf leading-relaxed mb-4">
                   <p className="mb-3">
                     <strong>Attuning with a dear friend (almost 40 years later)</strong>
