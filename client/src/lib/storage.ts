@@ -1,93 +1,113 @@
-import { useState, useEffect } from "react";
-import { AppState } from "@/types";
-import { LocalStorage } from "@/lib/storage";
+import { PlantGreeting, ChallengeProgress, AppState } from "@/types";
 
-export function useLocalStorage() {
-  const [state, setState] = useState<AppState>(() => LocalStorage.getAppState());
+const STORAGE_KEY = "plantGreetingApp";
 
-  const updateState = (newState: AppState | ((prev: AppState) => AppState)) => {
-    setState(prevState => {
-      const updatedState = typeof newState === "function" ? newState(prevState) : newState;
-      LocalStorage.saveAppState(updatedState);
-      return updatedState;
-    });
-  };
+const defaultProgress: ChallengeProgress = {
+  currentDay: 1,
+  plantsGreeted: 0,
+  totalPlants: 1, // One plant experience
+  isCompleted: false,
+  remindersEnabled: true,
+  soundsEnabled: false,
+  startDate: new Date(),
+};
 
-  const addGreeting = (greeting: Omit<import("@/types").PlantGreeting, "id" | "createdAt">) => {
-    const newGreeting: import("@/types").PlantGreeting = {
-      id: crypto.randomUUID(),
-      createdAt: new Date(),
-      day: greeting.day,
-      plantNumber: greeting.plantNumber,
-      photoPath: greeting.photoPath,
-      photoBlob: greeting.photoBlob,
-      reflection: greeting.reflection,
-    };
-
-    updateState(prev => {
-      const newState = { ...prev };
-      newState.greetings = [...prev.greetings, newGreeting];
-
-      // Update progress - track total greetings but don't auto-complete
-      newState.progress.plantsGreeted = newState.greetings.length;
-
-      return newState;
-    });
-  };
-
-  const advanceToNextDay = () => {
-    updateState(prev => {
-      if (prev.progress.currentDay < 3) {
+export class LocalStorage {
+  static getAppState(): AppState {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        // Convert date strings back to Date objects
+        if (parsed.progress?.startDate) {
+          parsed.progress.startDate = new Date(parsed.progress.startDate);
+        }
+        if (parsed.greetings) {
+          parsed.greetings = parsed.greetings.map((greeting: any) => ({
+            ...greeting,
+            createdAt: new Date(greeting.createdAt),
+          }));
+        }
         return {
-          ...prev,
-          progress: {
-            ...prev.progress,
-            currentDay: prev.progress.currentDay + 1,
-            isCompleted: prev.progress.currentDay + 1 >= 3,
-          }
+          progress: { ...defaultProgress, ...parsed.progress },
+          greetings: parsed.greetings || [],
+          currentGreeting: parsed.currentGreeting,
         };
       }
-      return prev;
-    });
-  };
-
-  const setCurrentDay = (day: number) => {
-    if (day >= 1 && day <= 3) {
-      updateState(prev => ({
-        ...prev,
-        progress: {
-          ...prev.progress,
-          currentDay: day,
-          isCompleted: day >= 3,
-        }
-      }));
+    } catch (error) {
+      console.error("Error loading from localStorage:", error);
     }
-  };
+    
+    return {
+      progress: defaultProgress,
+      greetings: [],
+    };
+  }
 
-  const updateProgress = (updates: Partial<import("@/types").ChallengeProgress>) => {
-    updateState(prev => ({
-      ...prev,
-      progress: { ...prev.progress, ...updates },
-    }));
-  };
+  static saveAppState(state: AppState): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      console.error("Error saving to localStorage:", error);
+    }
+  }
 
-  const resetChallenge = () => {
-    LocalStorage.resetChallenge();
-    setState(LocalStorage.getAppState());
-  };
+  static addGreeting(greeting: PlantGreeting): void {
+    const state = this.getAppState();
+    state.greetings.push(greeting);
+    
+    // Update progress - keep current day as is, just track total greetings
+    state.progress.plantsGreeted = state.greetings.length;
+    state.progress.isCompleted = state.progress.currentDay >= 3;
+    
+    this.saveAppState(state);
+  }
 
-  const refreshState = () => {
-    setState(LocalStorage.getAppState());
-  };
+  static advanceToNextDay(): void {
+    const state = this.getAppState();
+    if (state.progress.currentDay < 3) {
+      state.progress.currentDay += 1;
+      state.progress.isCompleted = state.progress.currentDay >= 3;
+      this.saveAppState(state);
+    }
+  }
 
-  return {
-    state,
-    updateState,
-    addGreeting,
-    updateProgress,
-    resetChallenge,
-    advanceToNextDay,
-    setCurrentDay,
-    refreshState,
-  };
+  static setCurrentDay(day: number): void {
+    const state = this.getAppState();
+    if (day >= 1 && day <= 3) {
+      state.progress.currentDay = day;
+      state.progress.isCompleted = day >= 3;
+      this.saveAppState(state);
+    }
+  }
+
+  static updateProgress(updates: Partial<ChallengeProgress>): void {
+    const state = this.getAppState();
+    state.progress = { ...state.progress, ...updates };
+    this.saveAppState(state);
+  }
+
+  static getDayProgress(day: number): { completed: number; total: number } {
+    const state = this.getAppState();
+    const dayGreetings = state.greetings.filter(g => g.day === day);
+    return {
+      completed: dayGreetings.length,
+      total: 1, // At least one plant per day for 3-day format
+    };
+  }
+
+  static getCurrentDayGreetings(): PlantGreeting[] {
+    const state = this.getAppState();
+    return state.greetings.filter(g => g.day === state.progress.currentDay);
+  }
+
+  static resetChallenge(): void {
+    console.log('Resetting challenge - clearing all data');
+    const freshState: AppState = {
+      progress: { ...defaultProgress },
+      greetings: [],
+      currentGreeting: undefined
+    };
+    this.saveAppState(freshState);
+  }
 }
