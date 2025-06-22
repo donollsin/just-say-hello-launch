@@ -7,9 +7,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { LocalStorage } from "@/lib/storage";
 import pathImagePath from "@assets/Don_Path.jpeg";
+import { useEffect } from "react";
 
 export default function Challenge() {
   const { state, advanceToNextDay, setCurrentDay, syncState } = useLocalStorage();
+  
+  // Sync state when component mounts to ensure fresh data
+  useEffect(() => {
+    syncState();
+  }, []);
   
   if (!state?.progress || !state?.greetings) {
     return <div className="min-h-screen bg-natural flex items-center justify-center">

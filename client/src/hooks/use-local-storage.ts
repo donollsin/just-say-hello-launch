@@ -15,8 +15,14 @@ export function useLocalStorage() {
 
   // Sync state with localStorage on mount and when localStorage changes
   const syncState = () => {
-    setState(LocalStorage.getAppState());
+    const freshState = LocalStorage.getAppState();
+    setState(freshState);
   };
+
+  // Auto-sync state on component mount
+  useEffect(() => {
+    syncState();
+  }, []);
 
   const addGreeting = (greeting: Omit<import("@/types").PlantGreeting, "id" | "createdAt">) => {
     const newGreeting: import("@/types").PlantGreeting = {

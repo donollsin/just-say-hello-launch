@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Camera, ArrowLeft, Heart, Leaf } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
@@ -44,6 +44,11 @@ export default function DailyGreeting() {
   const [showCamera, setShowCamera] = useState(false);
   const [reflection, setReflection] = useState("");
   const [capturedPhoto, setCapturedPhoto] = useState<Blob | null>(null);
+
+  // Sync state on mount to get latest data
+  useEffect(() => {
+    syncState();
+  }, []);
 
   const { progress } = state;
   const currentDayGreetings = state.greetings.filter(g => g.day === progress.currentDay);
