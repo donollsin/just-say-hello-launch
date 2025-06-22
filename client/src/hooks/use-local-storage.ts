@@ -27,10 +27,10 @@ export function useLocalStorage() {
     updateState(prev => {
       const newState = { ...prev };
       newState.greetings = [...prev.greetings, newGreeting];
-      
+
       // Update progress - track total greetings but don't auto-complete
       newState.progress.plantsGreeted = newState.greetings.length;
-      
+
       return newState;
     });
   };
@@ -91,3 +91,5 @@ export function useLocalStorage() {
     refreshState,
   };
 }
+
+
