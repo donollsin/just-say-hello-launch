@@ -13,6 +13,11 @@ export function useLocalStorage() {
     });
   };
 
+  // Sync state with localStorage on mount and when localStorage changes
+  const syncState = () => {
+    setState(LocalStorage.getAppState());
+  };
+
   const addGreeting = (greeting: Omit<import("@/types").PlantGreeting, "id" | "createdAt">) => {
     const newGreeting: import("@/types").PlantGreeting = {
       id: crypto.randomUUID(),
@@ -28,8 +33,17 @@ export function useLocalStorage() {
       const newState = { ...prev };
       newState.greetings = [...prev.greetings, newGreeting];
       
-      // Update progress - track total greetings but don't auto-complete
+      // Update progress - track total greetings
       newState.progress.plantsGreeted = newState.greetings.length;
+      
+      // Check if this completes the current day and auto-advance if needed
+      const currentDayGreetings = newState.greetings.filter(g => g.day === prev.progress.currentDay);
+      const dayIsComplete = currentDayGreetings.some(g => g.photoPath && g.reflection);
+      
+      if (dayIsComplete && prev.progress.currentDay < 3) {
+        // Don't auto-advance yet - let user manually trigger it
+        // This maintains the current flow but ensures state is ready
+      }
       
       return newState;
     });
@@ -89,5 +103,6 @@ export function useLocalStorage() {
     advanceToNextDay,
     setCurrentDay,
     refreshState,
+    syncState,
   };
 }

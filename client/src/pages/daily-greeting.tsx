@@ -40,7 +40,7 @@ const plantSuggestions = [
 
 export default function DailyGreeting() {
   const [, setLocation] = useLocation();
-  const { state, addGreeting, advanceToNextDay, updateProgress } = useLocalStorage();
+  const { state, addGreeting, advanceToNextDay, updateProgress, syncState } = useLocalStorage();
   const [showCamera, setShowCamera] = useState(false);
   const [reflection, setReflection] = useState("");
   const [capturedPhoto, setCapturedPhoto] = useState<Blob | null>(null);
@@ -83,6 +83,11 @@ export default function DailyGreeting() {
       
       console.log('Saving greeting data:', greetingData);
       addGreeting(greetingData);
+
+      // Sync state to ensure immediate updates
+      setTimeout(() => {
+        syncState();
+      }, 100);
 
       // Keep the form data so user can see what they submitted
       // The completion status will show below
@@ -275,14 +280,21 @@ export default function DailyGreeting() {
                     // Advance to next day or complete if on day 3
                     if (progress.currentDay < 3) {
                       advanceToNextDay();
-                      setLocation("/challenge");
+                      // Ensure state is synced before navigation
+                      setTimeout(() => {
+                        syncState();
+                        setLocation("/challenge");
+                      }, 50);
                     } else {
                       // Mark as completed on day 3 and advance to day 4 (completion state)
                       const currentState = LocalStorage.getAppState();
                       currentState.progress.currentDay = 4; // Move beyond day 3
                       currentState.progress.isCompleted = true;
                       LocalStorage.saveAppState(currentState);
-                      setLocation("/challenge");
+                      setTimeout(() => {
+                        syncState();
+                        setLocation("/challenge");
+                      }, 50);
                     }
                   }}
                   className="bg-forest text-white hover:bg-forest/90 px-8 py-2 font-semibold shadow-lg transition-all duration-200 hover:shadow-xl"

@@ -9,7 +9,7 @@ import { LocalStorage } from "@/lib/storage";
 import pathImagePath from "@assets/Don_Path.jpeg";
 
 export default function Challenge() {
-  const { state, advanceToNextDay, setCurrentDay } = useLocalStorage();
+  const { state, advanceToNextDay, setCurrentDay, syncState } = useLocalStorage();
   
   if (!state?.progress || !state?.greetings) {
     return <div className="min-h-screen bg-natural flex items-center justify-center">
@@ -157,7 +157,13 @@ export default function Challenge() {
                     </p>
                     <Button 
                       className="w-full bg-sage text-white hover:bg-sage/90"
-                      onClick={advanceToNextDay}
+                      onClick={() => {
+                        advanceToNextDay();
+                        // Force state sync to update the daily tips immediately
+                        setTimeout(() => {
+                          syncState();
+                        }, 50);
+                      }}
                     >
                       Begin Day {progress.currentDay + 1}
                     </Button>
