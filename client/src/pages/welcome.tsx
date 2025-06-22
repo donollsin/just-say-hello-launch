@@ -202,9 +202,7 @@ export default function Welcome() {
             <p className="text-base text-leaf/70 mb-2">
               <strong>The Deva of the Oak</strong>
             </p>
-            <p className="text-base text-leaf/70 mb-3 leading-relaxed">
-              I once had a waking vision with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, she appeared to me and I talked to her and she talked to me.
-            </p>
+            <p className="text-base text-leaf/70 mb-3 leading-relaxed">I once had a waking vision with a 600-year-old Oak, called a Mother\Witness Tree. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, she appeared to me and I talked to her and she talked to me.</p>
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="link" className="text-forest hover:text-forest/80 p-0 h-auto text-base underline">
