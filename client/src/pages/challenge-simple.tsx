@@ -118,23 +118,23 @@ export default function Challenge() {
             </div>
             
             {/* Action buttons */}
-            <div className="space-y-8">
+            <div className="space-y-4">
               <Link href="/gallery">
-                <Button className="w-full bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold py-3 text-lg">
+                <Button className="w-full h-12 bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold text-lg">
                   View Your Garden Gallery
                 </Button>
               </Link>
               
               <Button 
                 onClick={handleShare}
-                className="gap-2 whitespace-nowrap rounded-md ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-primary/90 h-10 px-4 w-full bg-gradient-to-r from-lime-500 to-green-600 hover:from-lime-600 hover:to-green-700 text-white shadow-lg font-semibold py-3 text-lg flex items-center justify-center space-x-2 pt-[12px] pb-[12px] mt-[17px] mb-[17px]"
+                className="w-full h-12 bg-gradient-to-r from-lime-500 to-green-600 hover:from-lime-600 hover:to-green-700 text-white shadow-lg font-semibold text-lg flex items-center justify-center space-x-2"
               >
                 <Share2 className="w-5 h-5" />
                 <span>Share Your Journey</span>
               </Button>
               
               <Link href="/donate">
-                <Button className="w-full bg-gradient-to-r from-green-800 to-emerald-900 hover:from-green-900 hover:to-emerald-950 text-white shadow-lg font-semibold py-3 text-lg mt-[20px] mb-[20px]">
+                <Button className="w-full h-12 bg-gradient-to-r from-green-800 to-emerald-900 hover:from-green-900 hover:to-emerald-950 text-white shadow-lg font-semibold text-lg">
                   Support Our Mission
                 </Button>
               </Link>
@@ -144,7 +144,7 @@ export default function Challenge() {
                   LocalStorage.resetChallenge();
                   window.location.reload();
                 }}
-                className="w-full bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-medium py-3 pt-[12px] pb-[12px] mt-[5px] mb-[5px]"
+                className="w-full h-12 bg-gradient-to-r from-amber-900 to-yellow-900 hover:from-amber-950 hover:to-yellow-950 text-white shadow-lg font-semibold text-lg"
               >
                 Begin New Journey
               </Button>
