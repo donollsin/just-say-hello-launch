@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import gardenImagePath from "@assets/UBC_Botanical_Gardens.jpeg";
-import logoImagePath from "@assets/42D565A2-4E2E-43C4-B821-18E58C034B39_1751057558780.png";
+import logoImagePath from "@assets/3D2E50FB-F698-4997-BBD7-63B18D1C8CAE_1751072689329.png";
 
 export default function Welcome() {
   const [currentStep, setCurrentStep] = useState(0);
