@@ -181,7 +181,7 @@ export default function Welcome() {
       description: "",
       content: (
         <div className="text-center space-y-6">
-          <div className="w-40 h-40 rounded-full flex items-center justify-center mx-auto overflow-hidden">
+          <div className="w-48 h-48 rounded-full flex items-center justify-center mx-auto overflow-hidden">
             <img 
               src={logoImagePath} 
               alt="Earthsong Movement Logo" 
