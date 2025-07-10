@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { NavigationHeader } from '@/components/navigation-header';
-import { Heart, ArrowLeft, MapPin, Loader2 } from 'lucide-react';
+import { Heart, ArrowLeft, MapPin, Loader2, Calendar, MessageSquare } from 'lucide-react';
 import type { PlantGreeting } from '@/types';
 
 interface UserLocation {
@@ -30,10 +30,12 @@ export default function Gallery() {
   }, []);
 
   const getCurrentLocation = async () => {
+    console.log('Getting current location...');
     setLocationLoading(true);
     setLocationError(null);
 
     if (!navigator.geolocation) {
+      console.log('Geolocation not supported');
       setLocationError('Geolocation is not supported by this browser');
       setLocationLoading(false);
       return;
@@ -41,15 +43,24 @@ export default function Gallery() {
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
+        console.log('Location received:', position.coords);
         const { latitude, longitude } = position.coords;
         setUserLocation({ latitude, longitude });
         
         // Try to get location name from reverse geocoding
         try {
+          console.log('Attempting reverse geocoding...');
           const response = await fetch(
             `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
           );
+          
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          
           const data = await response.json();
+          console.log('Reverse geocoding data:', data);
+          
           setUserLocation({
             latitude,
             longitude,
@@ -58,18 +69,33 @@ export default function Gallery() {
           });
         } catch (error) {
           console.log('Could not get location name:', error);
+          // Keep the coordinates even if reverse geocoding fails
         }
         
         setLocationLoading(false);
       },
       (error) => {
         console.error('Geolocation error:', error);
-        setLocationError('Unable to access your location. Please enable location services.');
+        let errorMessage = 'Unable to access your location.';
+        
+        switch(error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = 'Location access was denied. Please enable location permissions in your browser.';
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = 'Location information is unavailable.';
+            break;
+          case error.TIMEOUT:
+            errorMessage = 'Location request timed out. Please try again.';
+            break;
+        }
+        
+        setLocationError(errorMessage);
         setLocationLoading(false);
       },
       {
         enableHighAccuracy: true,
-        timeout: 10000,
+        timeout: 15000, // Increased timeout to 15 seconds
         maximumAge: 300000 // 5 minutes
       }
     );
