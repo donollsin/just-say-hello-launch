@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { NavigationHeader } from '@/components/navigation-header';
-import { Heart, ArrowLeft, MapPin, Loader2, Calendar, MessageSquare, Users, Globe } from 'lucide-react';
+import { Heart, ArrowLeft, MapPin, Loader2, Calendar, MessageSquare, Users, Globe, Leaf } from 'lucide-react';
 import type { PlantGreeting } from '@/types';
 import { useQuery } from '@tanstack/react-query';
 
@@ -180,13 +180,13 @@ export default function Gallery() {
                   Plant Connection Map
                 </h2>
               </div>
-              <div className="flex items-center space-x-2 text-xs text-leaf/60">
-                <div className="flex items-center space-x-1">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <div className="flex items-center space-x-3 text-sm text-leaf/70">
+                <div className="flex items-center space-x-2">
+                  <MapPin className="w-4 h-4 text-blue-600" />
                   <span>You</span>
                 </div>
-                <div className="flex items-center space-x-1">
-                  <div className="w-2 h-2 bg-rose-500 rounded-full"></div>
+                <div className="flex items-center space-x-2">
+                  <Leaf className="w-4 h-4 text-green-600" />
                   <span>Community</span>
                 </div>
               </div>
