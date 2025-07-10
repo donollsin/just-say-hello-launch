@@ -1,19 +1,79 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { NavigationHeader } from '@/components/navigation-header';
-import { Heart, ArrowLeft, Calendar, MessageSquare } from 'lucide-react';
+import { Heart, ArrowLeft, MapPin, Loader2 } from 'lucide-react';
 import type { PlantGreeting } from '@/types';
+
+interface UserLocation {
+  latitude: number;
+  longitude: number;
+  city?: string;
+  country?: string;
+}
 
 export default function Gallery() {
   const [, setLocation] = useLocation();
   const { state } = useLocalStorage();
   const [selectedGreeting, setSelectedGreeting] = useState<PlantGreeting | null>(null);
+  const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
 
   const greetings = state.greetings || [];
+
+  useEffect(() => {
+    getCurrentLocation();
+  }, []);
+
+  const getCurrentLocation = async () => {
+    setLocationLoading(true);
+    setLocationError(null);
+
+    if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported by this browser');
+      setLocationLoading(false);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserLocation({ latitude, longitude });
+        
+        // Try to get location name from reverse geocoding
+        try {
+          const response = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+          );
+          const data = await response.json();
+          setUserLocation({
+            latitude,
+            longitude,
+            city: data.city || data.locality,
+            country: data.countryName
+          });
+        } catch (error) {
+          console.log('Could not get location name:', error);
+        }
+        
+        setLocationLoading(false);
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        setLocationError('Unable to access your location. Please enable location services.');
+        setLocationLoading(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000 // 5 minutes
+      }
+    );
+  };
 
   console.log("Gallery debug:", {
     totalGreetings: greetings.length,
@@ -69,6 +129,78 @@ export default function Gallery() {
           </div>
           <div className="w-16"></div> {/* Spacer for centering */}
         </div>
+
+        {/* Location Map Section */}
+        <Card className="shadow-sm border-sage/10 mb-6">
+          <CardContent className="p-6">
+            <div className="flex items-center space-x-3 mb-4">
+              <MapPin className="w-5 h-5 text-forest" />
+              <h2 className="font-nature text-lg font-semibold text-forest">Your Garden Location</h2>
+            </div>
+            
+            {locationLoading ? (
+              <div className="flex items-center justify-center py-8 text-leaf/60">
+                <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                <span>Finding your location...</span>
+              </div>
+            ) : locationError ? (
+              <div className="text-center py-8">
+                <p className="text-leaf/60 text-sm mb-4">{locationError}</p>
+                <Button 
+                  onClick={getCurrentLocation}
+                  variant="outline"
+                  className="border-sage/30"
+                >
+                  Try Again
+                </Button>
+              </div>
+            ) : userLocation ? (
+              <div className="space-y-4">
+                <div className="bg-sage/10 rounded-lg p-4">
+                  <div className="text-center">
+                    <p className="text-forest font-medium">
+                      {userLocation.city && userLocation.country 
+                        ? `${userLocation.city}, ${userLocation.country}`
+                        : 'Your Current Location'
+                      }
+                    </p>
+                    <p className="text-sm text-leaf/60 mt-1">
+                      {userLocation.latitude.toFixed(4)}°, {userLocation.longitude.toFixed(4)}°
+                    </p>
+                  </div>
+                </div>
+                
+                {/* Embedded Map */}
+                <div className="w-full h-64 rounded-lg overflow-hidden border border-sage/20">
+                  <iframe
+                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${userLocation.longitude-0.01},${userLocation.latitude-0.01},${userLocation.longitude+0.01},${userLocation.latitude+0.01}&layer=mapnik&marker=${userLocation.latitude},${userLocation.longitude}`}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    title="Your Garden Location"
+                    allowFullScreen
+                  />
+                </div>
+                
+                <div className="text-center">
+                  <p className="text-xs text-leaf/60">
+                    This is where your plant connections are taking place
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-leaf/60 text-sm mb-4">Enable location access to see your garden on the map</p>
+                <Button 
+                  onClick={getCurrentLocation}
+                  className="bg-forest hover:bg-forest/90"
+                >
+                  Enable Location
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {greetings.length === 0 ? (
           <Card className="shadow-sm border-sage/10" data-testid="empty-gallery">
