@@ -24,6 +24,7 @@ export default function Gallery() {
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [showCommunityMap, setShowCommunityMap] = useState(false);
+  const [mapCenter, setMapCenter] = useState<{lat: number, lng: number} | null>(null);
 
   const greetings = state.greetings || [];
 
@@ -234,8 +235,8 @@ export default function Gallery() {
                       </div>
                     </div>
                     
-                    {/* Combined Map with both user location and community greetings */}
-                    <div className="w-full h-80 rounded-lg overflow-hidden border border-sage/20">
+                    {/* Interactive Map with Custom Markers */}
+                    <div className="w-full h-80 rounded-lg overflow-hidden border border-sage/20 relative">
                       {(() => {
                         // Create bounding box that includes user location and nearby community greetings
                         const nearbyGreetings = communityGreetings.filter(g => 
@@ -246,23 +247,74 @@ export default function Gallery() {
                         const allLatitudes = [userLocation.latitude, ...nearbyGreetings.map(g => parseFloat(g.latitude))];
                         const allLongitudes = [userLocation.longitude, ...nearbyGreetings.map(g => parseFloat(g.longitude))];
                         
-                        const minLat = Math.min(...allLatitudes) - 0.02;
-                        const maxLat = Math.max(...allLatitudes) + 0.02;
-                        const minLon = Math.min(...allLongitudes) - 0.02;
-                        const maxLon = Math.max(...allLongitudes) + 0.02;
+                        // Use mapCenter if set, otherwise use bounding box
+                        let minLat, maxLat, minLon, maxLon;
                         
-                        const userMarker = `&marker=${userLocation.latitude},${userLocation.longitude}`;
-                        const communityMarkers = nearbyGreetings.map(g => `&marker=${g.latitude},${g.longitude}`).join('');
+                        if (mapCenter) {
+                          // Center on specific location with smaller zoom
+                          const zoom = 0.005;
+                          minLat = mapCenter.lat - zoom;
+                          maxLat = mapCenter.lat + zoom;
+                          minLon = mapCenter.lng - zoom;
+                          maxLon = mapCenter.lng + zoom;
+                        } else {
+                          // Use bounding box for all locations
+                          minLat = Math.min(...allLatitudes) - 0.02;
+                          maxLat = Math.max(...allLatitudes) + 0.02;
+                          minLon = Math.min(...allLongitudes) - 0.02;
+                          maxLon = Math.max(...allLongitudes) + 0.02;
+                        }
+                        
+                        // Create custom markers with onclick handlers
+                        const mapId = "community-map-" + Date.now();
                         
                         return (
-                          <iframe
-                            src={`https://www.openstreetmap.org/export/embed.html?bbox=${minLon},${minLat},${maxLon},${maxLat}&layer=mapnik${userMarker}${communityMarkers}`}
-                            width="100%"
-                            height="100%"
-                            style={{ border: 0 }}
-                            title="Your Location and Community Plant Greetings"
-                            allowFullScreen
-                          />
+                          <div className="relative w-full h-full">
+                            <iframe
+                              id={mapId}
+                              src={`https://www.openstreetmap.org/export/embed.html?bbox=${minLon},${minLat},${maxLon},${maxLat}&layer=mapnik`}
+                              width="100%"
+                              height="100%"
+                              style={{ border: 0 }}
+                              title="Your Location and Community Plant Greetings"
+                              allowFullScreen
+                            />
+                            
+                            {/* Custom overlay markers */}
+                            <div className="absolute inset-0 pointer-events-none">
+                              {/* User location marker */}
+                              <div 
+                                className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-auto cursor-pointer z-10"
+                                style={{
+                                  left: `${((userLocation.longitude - minLon) / (maxLon - minLon)) * 100}%`,
+                                  top: `${((maxLat - userLocation.latitude) / (maxLat - minLat)) * 100}%`
+                                }}
+                                title="Your Location"
+                              >
+                                <div className="bg-blue-600 rounded-full p-1 shadow-lg border-2 border-white">
+                                  <MapPin className="w-4 h-4 text-white" />
+                                </div>
+                              </div>
+                              
+                              {/* Community greeting markers */}
+                              {nearbyGreetings.map((greeting) => (
+                                <div
+                                  key={greeting.id}
+                                  className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-auto cursor-pointer z-10 hover:scale-110 transition-transform"
+                                  style={{
+                                    left: `${((parseFloat(greeting.longitude) - minLon) / (maxLon - minLon)) * 100}%`,
+                                    top: `${((maxLat - parseFloat(greeting.latitude)) / (maxLat - minLat)) * 100}%`
+                                  }}
+                                  onClick={() => setSelectedGreeting(greeting)}
+                                  title={`${greeting.locationName} - Day ${greeting.day}, Plant ${greeting.plantNumber}`}
+                                >
+                                  <div className="bg-green-600 rounded-full p-1 shadow-lg border-2 border-white">
+                                    <Leaf className="w-4 h-4 text-white" />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         );
                       })()}
                     </div>
@@ -293,7 +345,14 @@ export default function Gallery() {
                               <div
                                 key={greeting.id}
                                 className="bg-sage/5 rounded-lg p-3 cursor-pointer hover:bg-sage/10 transition-colors"
-                                onClick={() => setSelectedGreeting(greeting)}
+                                onClick={() => {
+                                  setSelectedGreeting(greeting);
+                                  // Center map on the selected greeting
+                                  setMapCenter({
+                                    lat: parseFloat(greeting.latitude),
+                                    lng: parseFloat(greeting.longitude)
+                                  });
+                                }}
                               >
                                 <div className="flex items-center justify-between">
                                   <div>
