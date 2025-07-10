@@ -281,7 +281,7 @@ export default function Welcome() {
                   onClick={() => setCurrentStep(currentStep + 1)}
                   className="bg-forest hover:bg-forest/90"
                 >
-                  Next
+                  Start the Experience
                 </Button>
               ) : (
                 <Link href="/challenge">
