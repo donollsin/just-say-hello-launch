@@ -3,7 +3,7 @@ import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sprout, Heart, Settings, Gift, Camera, Users } from "lucide-react";
-import logoImagePath from "@assets/3D2E50FB-F698-4997-BBD7-63B18D1C8CAE_1751072689329.png";
+import logoImagePath from "@assets/A6FDE0F0-7E76-4AE5-B215-88F13F6113AC_1752185938825.png";
 
 export default function Home() {
   return (
@@ -13,11 +13,11 @@ export default function Home() {
       {/* Hero Section */}
       <section className="px-4 pt-8 pb-6">
         <div className="max-w-md mx-auto text-center">
-          <div className="w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-6 overflow-hidden">
+          <div className="w-48 h-48 flex items-center justify-center mx-auto mb-6">
             <img 
               src={logoImagePath} 
-              alt="Just Say Hello Logo" 
-              className="w-full h-full object-cover"
+              alt="Just Say Hello to a Plant Today" 
+              className="w-full h-full object-contain"
             />
           </div>
           
