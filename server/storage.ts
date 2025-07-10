@@ -10,6 +10,7 @@ export interface IStorage {
   getPlantGreetingsByDay(day: number): Promise<PlantGreeting[]>;
   getAllPlantGreetings(): Promise<PlantGreeting[]>;
   deletePlantGreeting(id: number): Promise<void>;
+  getCommunityGreetings(): Promise<PlantGreeting[]>;
   
   // Challenge Progress
   getChallengeProgress(): Promise<ChallengeProgress | undefined>;
@@ -73,6 +74,14 @@ export class DatabaseStorage implements IStorage {
   async resetChallengeProgress(): Promise<void> {
     await db.delete(challengeProgress);
     await db.delete(plantGreetings);
+  }
+
+  async getCommunityGreetings(): Promise<PlantGreeting[]> {
+    return await db
+      .select()
+      .from(plantGreetings)
+      .where(eq(plantGreetings.isLocationShared, true))
+      .orderBy(plantGreetings.createdAt);
   }
 }
 

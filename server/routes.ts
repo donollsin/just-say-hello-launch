@@ -62,6 +62,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Community greetings with location data
+  app.get("/api/community-greetings", async (req, res) => {
+    try {
+      const greetings = await storage.getCommunityGreetings();
+      res.json(greetings);
+    } catch (error) {
+      console.error("Error fetching community greetings:", error);
+      res.status(500).json({ error: "Failed to fetch community greetings" });
+    }
+  });
+
   // Challenge Progress API
   app.get("/api/progress", async (req, res) => {
     try {

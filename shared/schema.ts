@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -8,6 +8,10 @@ export const plantGreetings = pgTable("plant_greetings", {
   plantNumber: integer("plant_number").notNull(),
   photoPath: text("photo_path"),
   reflection: text("reflection"),
+  latitude: decimal("latitude", { precision: 10, scale: 8 }),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }),
+  locationName: text("location_name"),
+  isLocationShared: boolean("is_location_shared").default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

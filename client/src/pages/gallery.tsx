@@ -5,8 +5,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { NavigationHeader } from '@/components/navigation-header';
-import { Heart, ArrowLeft, MapPin, Loader2, Calendar, MessageSquare } from 'lucide-react';
+import { Heart, ArrowLeft, MapPin, Loader2, Calendar, MessageSquare, Users, Globe } from 'lucide-react';
 import type { PlantGreeting } from '@/types';
+import { useQuery } from '@tanstack/react-query';
 
 interface UserLocation {
   latitude: number;
@@ -22,8 +23,21 @@ export default function Gallery() {
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [showCommunityMap, setShowCommunityMap] = useState(false);
 
   const greetings = state.greetings || [];
+
+  // Fetch community greetings from the database
+  const { data: communityGreetings = [], isLoading: communityLoading } = useQuery({
+    queryKey: ['/api/community-greetings'],
+    queryFn: async () => {
+      const response = await fetch('/api/community-greetings');
+      if (!response.ok) {
+        throw new Error('Failed to fetch community greetings');
+      }
+      return response.json();
+    }
+  });
 
   useEffect(() => {
     getCurrentLocation();
@@ -156,12 +170,34 @@ export default function Gallery() {
           <div className="w-16"></div> {/* Spacer for centering */}
         </div>
 
-        {/* Location Map Section */}
+        {/* Map Section */}
         <Card className="shadow-sm border-sage/10 mb-6">
           <CardContent className="p-6">
-            <div className="flex items-center space-x-3 mb-4">
-              <MapPin className="w-5 h-5 text-forest" />
-              <h2 className="font-nature text-lg font-semibold text-forest">Your Garden Location</h2>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-3">
+                <MapPin className="w-5 h-5 text-forest" />
+                <h2 className="font-nature text-lg font-semibold text-forest">
+                  {showCommunityMap ? 'Community Garden' : 'Your Location'}
+                </h2>
+              </div>
+              <Button
+                onClick={() => setShowCommunityMap(!showCommunityMap)}
+                variant="outline"
+                size="sm"
+                className="border-sage/30"
+              >
+                {showCommunityMap ? (
+                  <>
+                    <MapPin className="w-4 h-4 mr-2" />
+                    My Location
+                  </>
+                ) : (
+                  <>
+                    <Globe className="w-4 h-4 mr-2" />
+                    Community
+                  </>
+                )}
+              </Button>
             </div>
             
             {locationLoading ? (
@@ -179,6 +215,71 @@ export default function Gallery() {
                 >
                   Try Again
                 </Button>
+              </div>
+            ) : showCommunityMap ? (
+              <div className="space-y-4">
+                {communityLoading ? (
+                  <div className="flex items-center justify-center py-8 text-leaf/60">
+                    <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                    <span>Loading community greetings...</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="bg-sage/10 rounded-lg p-4">
+                      <div className="text-center">
+                        <div className="flex items-center justify-center space-x-2 mb-2">
+                          <Users className="w-5 h-5 text-forest" />
+                          <p className="text-forest font-medium">
+                            Global Plant Connection Community
+                          </p>
+                        </div>
+                        <p className="text-sm text-leaf/60">
+                          {communityGreetings.length} shared greetings from plant lovers worldwide
+                        </p>
+                      </div>
+                    </div>
+                    
+                    {/* Community Map */}
+                    <div className="w-full h-64 rounded-lg overflow-hidden border border-sage/20">
+                      <iframe
+                        src={`https://www.openstreetmap.org/export/embed.html?bbox=-180,-60,180,80&layer=mapnik${communityGreetings.map(g => `&marker=${g.latitude},${g.longitude}`).join('')}`}
+                        width="100%"
+                        height="100%"
+                        style={{ border: 0 }}
+                        title="Community Plant Greetings"
+                        allowFullScreen
+                      />
+                    </div>
+                    
+                    {/* Community Greetings List */}
+                    <div className="max-h-40 overflow-y-auto space-y-2">
+                      {communityGreetings.slice(0, 5).map((greeting) => (
+                        <div
+                          key={greeting.id}
+                          className="bg-sage/5 rounded-lg p-3 cursor-pointer hover:bg-sage/10 transition-colors"
+                          onClick={() => setSelectedGreeting(greeting)}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm font-medium text-forest">
+                                {greeting.locationName || 'Unknown Location'}
+                              </p>
+                              <p className="text-xs text-leaf/60">
+                                Day {greeting.day} • Plant {greeting.plantNumber}
+                              </p>
+                            </div>
+                            <Heart className="w-4 h-4 text-rose-500" />
+                          </div>
+                        </div>
+                      ))}
+                      {communityGreetings.length > 5 && (
+                        <p className="text-xs text-leaf/60 text-center">
+                          And {communityGreetings.length - 5} more greetings...
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             ) : userLocation ? (
               <div className="space-y-4">
@@ -338,17 +439,29 @@ export default function Gallery() {
         )}
       </div>
 
-      {/* Detail Modal */}
-      <Dialog open={!!selectedGreeting} onOpenChange={() => setSelectedGreeting(null)}>
-        <DialogContent className="max-w-md mx-auto">
-          <DialogHeader>
-            <DialogTitle className="font-nature text-forest">
-              Day {selectedGreeting?.day} - Plant {selectedGreeting?.plantNumber}
-            </DialogTitle>
-          </DialogHeader>
-          
-          {selectedGreeting && (
+      {/* Greeting Detail Modal */}
+      {selectedGreeting && (
+        <Dialog open={!!selectedGreeting} onOpenChange={() => setSelectedGreeting(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="text-forest font-nature">
+                {selectedGreeting.locationName ? 'Community Plant Greeting' : `Day ${selectedGreeting.day} - Plant ${selectedGreeting.plantNumber}`}
+              </DialogTitle>
+            </DialogHeader>
             <div className="space-y-4">
+              {selectedGreeting.locationName && (
+                <div className="text-sm text-leaf/70">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <MapPin className="w-4 h-4 text-sage" />
+                    <span>{selectedGreeting.locationName}</span>
+                  </div>
+                  <div className="flex items-center space-x-2 mb-3">
+                    <Calendar className="w-4 h-4 text-sage" />
+                    <span>Day {selectedGreeting.day} • Plant {selectedGreeting.plantNumber}</span>
+                  </div>
+                </div>
+              )}
+              
               {selectedGreeting.photoPath && (
                 <div className="aspect-square rounded-lg overflow-hidden">
                   <img
@@ -359,29 +472,32 @@ export default function Gallery() {
                 </div>
               )}
               
-              <div>
-                <h4 className="font-medium text-forest mb-2 flex items-center">
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  Your Reflection
-                </h4>
-                {selectedGreeting.reflection ? (
-                  <p className="text-leaf/80 text-sm leading-relaxed bg-sage/5 rounded-lg p-3">
+              {selectedGreeting.reflection && (
+                <div className="bg-sage/5 rounded-lg p-3">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <MessageSquare className="w-4 h-4 text-forest" />
+                    <span className="text-sm font-medium text-forest">
+                      {selectedGreeting.locationName ? 'Reflection' : 'Your Reflection'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-leaf/80 leading-relaxed italic">
                     "{selectedGreeting.reflection}"
                   </p>
-                ) : (
-                  <p className="text-leaf/50 text-sm italic">
-                    No reflection saved for this connection.
-                  </p>
-                )}
-              </div>
+                </div>
+              )}
               
-              <div className="text-xs text-leaf/60 text-center pt-2">
-                Greeted on {formatDate(selectedGreeting.createdAt)}
+              <div className="text-center">
+                <p className="text-xs text-leaf/60">
+                  {selectedGreeting.locationName 
+                    ? `Shared by a fellow plant lover • ${new Date(selectedGreeting.createdAt).toLocaleDateString()}`
+                    : `Greeted on ${formatDate(selectedGreeting.createdAt)}`
+                  }
+                </p>
               </div>
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
