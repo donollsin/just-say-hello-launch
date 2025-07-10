@@ -89,9 +89,7 @@ export default function Challenge() {
               );
             })}
           </div>
-          <p className="text-xs text-center text-leaf/60 mb-2">
-            Return to any day to add more reflections
-          </p>
+
         </div>
       </section>
 
