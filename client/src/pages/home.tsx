@@ -24,9 +24,7 @@ export default function Home() {
           <h1 className="font-nature text-3xl font-bold text-forest mb-3">
             EarthSong Movement
           </h1>
-          <p className="text-lg text-leaf/70 mb-6 leading-relaxed">
-            Awakening humanity's conscious relationship with plants and nature
-          </p>
+
           
           <Link href="/plant-experience">
             <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-lg font-semibold shadow-lg">
@@ -127,24 +125,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* About Section */}
-      <section className="px-4 pb-8">
-        <div className="max-w-md mx-auto">
-          <Card className="bg-sage/10 border-sage/20">
-            <CardContent className="p-6">
-              <h3 className="font-nature text-lg font-semibold text-forest mb-3">About EarthSong</h3>
-              <p className="text-sm text-leaf/70 leading-relaxed mb-4">
-                A movement rooted in attunement, reverence, and the sacred presence of the living world. 
-                Through simple practices of connection, we remember our kinship with the plant kingdom.
-              </p>
-              <p className="text-xs text-leaf/60 italic">
-                Offered in service by Don Ollsin<br />
-                Herbal Elder · Tree Whisperer · M.A. Environmental Education & Communication
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+
     </div>
   );
 }

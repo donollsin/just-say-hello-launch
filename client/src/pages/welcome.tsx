@@ -23,16 +23,7 @@ export default function Welcome() {
       ),
       description: (
         <>
-          "Awakening—and reawakening—humanity's conscious relationship with plants and nature."
-          <br />
-          <br />
-          "A movement rooted in attunement, reverence, and the sacred presence of the living world."
-          <br />
           <div className="mt-3">
-            <span className="block text-base font-bold text-[#12733f]">
-              Offered in service by Don Ollsin<br />
-              Herbal Elder · Tree Whisperer · M.A. Environmental Education & Communication
-            </span>
             <p className="text-base italic mt-4">
               Feeling overwhelmed because the world feels heavy today?{' '}
               <button 
