@@ -175,29 +175,21 @@ export default function Gallery() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-3">
-                <MapPin className="w-5 h-5 text-forest" />
+                <Globe className="w-5 h-5 text-forest" />
                 <h2 className="font-nature text-lg font-semibold text-forest">
-                  {showCommunityMap ? 'Community Garden' : 'Your Location'}
+                  Plant Connection Map
                 </h2>
               </div>
-              <Button
-                onClick={() => setShowCommunityMap(!showCommunityMap)}
-                variant="outline"
-                size="sm"
-                className="border-sage/30"
-              >
-                {showCommunityMap ? (
-                  <>
-                    <MapPin className="w-4 h-4 mr-2" />
-                    My Location
-                  </>
-                ) : (
-                  <>
-                    <Globe className="w-4 h-4 mr-2" />
-                    Community
-                  </>
-                )}
-              </Button>
+              <div className="flex items-center space-x-2 text-xs text-leaf/60">
+                <div className="flex items-center space-x-1">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <span>You</span>
+                </div>
+                <div className="flex items-center space-x-1">
+                  <div className="w-2 h-2 bg-rose-500 rounded-full"></div>
+                  <span>Community</span>
+                </div>
+              </div>
             </div>
             
             {locationLoading ? (
@@ -216,7 +208,7 @@ export default function Gallery() {
                   Try Again
                 </Button>
               </div>
-            ) : showCommunityMap ? (
+            ) : userLocation ? (
               <div className="space-y-4">
                 {communityLoading ? (
                   <div className="flex items-center justify-center py-8 text-leaf/60">
@@ -230,90 +222,103 @@ export default function Gallery() {
                         <div className="flex items-center justify-center space-x-2 mb-2">
                           <Users className="w-5 h-5 text-forest" />
                           <p className="text-forest font-medium">
-                            Global Plant Connection Community
+                            Plant Connection Community
                           </p>
                         </div>
                         <p className="text-sm text-leaf/60">
-                          {communityGreetings.length} shared greetings from plant lovers worldwide
+                          You are in {userLocation.city && userLocation.country 
+                            ? `${userLocation.city}, ${userLocation.country}`
+                            : 'your current location'
+                          } • {communityGreetings.length} shared greetings worldwide
                         </p>
                       </div>
                     </div>
                     
-                    {/* Community Map */}
-                    <div className="w-full h-64 rounded-lg overflow-hidden border border-sage/20">
-                      <iframe
-                        src={`https://www.openstreetmap.org/export/embed.html?bbox=-180,-60,180,80&layer=mapnik${communityGreetings.map(g => `&marker=${g.latitude},${g.longitude}`).join('')}`}
-                        width="100%"
-                        height="100%"
-                        style={{ border: 0 }}
-                        title="Community Plant Greetings"
-                        allowFullScreen
-                      />
+                    {/* Combined Map with both user location and community greetings */}
+                    <div className="w-full h-80 rounded-lg overflow-hidden border border-sage/20">
+                      {(() => {
+                        // Create bounding box that includes user location and nearby community greetings
+                        const nearbyGreetings = communityGreetings.filter(g => 
+                          Math.abs(parseFloat(g.latitude) - userLocation.latitude) < 0.5 && 
+                          Math.abs(parseFloat(g.longitude) - userLocation.longitude) < 0.5
+                        );
+                        
+                        const allLatitudes = [userLocation.latitude, ...nearbyGreetings.map(g => parseFloat(g.latitude))];
+                        const allLongitudes = [userLocation.longitude, ...nearbyGreetings.map(g => parseFloat(g.longitude))];
+                        
+                        const minLat = Math.min(...allLatitudes) - 0.02;
+                        const maxLat = Math.max(...allLatitudes) + 0.02;
+                        const minLon = Math.min(...allLongitudes) - 0.02;
+                        const maxLon = Math.max(...allLongitudes) + 0.02;
+                        
+                        const userMarker = `&marker=${userLocation.latitude},${userLocation.longitude}`;
+                        const communityMarkers = nearbyGreetings.map(g => `&marker=${g.latitude},${g.longitude}`).join('');
+                        
+                        return (
+                          <iframe
+                            src={`https://www.openstreetmap.org/export/embed.html?bbox=${minLon},${minLat},${maxLon},${maxLat}&layer=mapnik${userMarker}${communityMarkers}`}
+                            width="100%"
+                            height="100%"
+                            style={{ border: 0 }}
+                            title="Your Location and Community Plant Greetings"
+                            allowFullScreen
+                          />
+                        );
+                      })()}
                     </div>
                     
-                    {/* Community Greetings List */}
-                    <div className="max-h-40 overflow-y-auto space-y-2">
-                      {communityGreetings.slice(0, 5).map((greeting) => (
-                        <div
-                          key={greeting.id}
-                          className="bg-sage/5 rounded-lg p-3 cursor-pointer hover:bg-sage/10 transition-colors"
-                          onClick={() => setSelectedGreeting(greeting)}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-sm font-medium text-forest">
-                                {greeting.locationName || 'Unknown Location'}
+                    {/* Nearby Community Greetings List */}
+                    <div className="space-y-2">
+                      <h3 className="text-sm font-medium text-forest flex items-center">
+                        <Heart className="w-4 h-4 mr-2 text-rose-500" />
+                        Nearby Community Greetings
+                      </h3>
+                      {(() => {
+                        const nearbyGreetings = communityGreetings.filter(g => 
+                          Math.abs(parseFloat(g.latitude) - userLocation.latitude) < 0.5 && 
+                          Math.abs(parseFloat(g.longitude) - userLocation.longitude) < 0.5
+                        );
+                        
+                        if (nearbyGreetings.length === 0) {
+                          return (
+                            <p className="text-xs text-leaf/60 italic">
+                              No community greetings in your area yet. Be the first to share!
+                            </p>
+                          );
+                        }
+                        
+                        return (
+                          <div className="max-h-40 overflow-y-auto space-y-2">
+                            {nearbyGreetings.slice(0, 5).map((greeting) => (
+                              <div
+                                key={greeting.id}
+                                className="bg-sage/5 rounded-lg p-3 cursor-pointer hover:bg-sage/10 transition-colors"
+                                onClick={() => setSelectedGreeting(greeting)}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <p className="text-sm font-medium text-forest">
+                                      {greeting.locationName || 'Unknown Location'}
+                                    </p>
+                                    <p className="text-xs text-leaf/60">
+                                      Day {greeting.day} • Plant {greeting.plantNumber}
+                                    </p>
+                                  </div>
+                                  <Heart className="w-4 h-4 text-rose-500" />
+                                </div>
+                              </div>
+                            ))}
+                            {nearbyGreetings.length > 5 && (
+                              <p className="text-xs text-leaf/60 text-center">
+                                And {nearbyGreetings.length - 5} more nearby greetings...
                               </p>
-                              <p className="text-xs text-leaf/60">
-                                Day {greeting.day} • Plant {greeting.plantNumber}
-                              </p>
-                            </div>
-                            <Heart className="w-4 h-4 text-rose-500" />
+                            )}
                           </div>
-                        </div>
-                      ))}
-                      {communityGreetings.length > 5 && (
-                        <p className="text-xs text-leaf/60 text-center">
-                          And {communityGreetings.length - 5} more greetings...
-                        </p>
-                      )}
+                        );
+                      })()}
                     </div>
                   </>
                 )}
-              </div>
-            ) : userLocation ? (
-              <div className="space-y-4">
-                <div className="bg-sage/10 rounded-lg p-4">
-                  <div className="text-center">
-                    <p className="text-forest font-medium">
-                      {userLocation.city && userLocation.country 
-                        ? `${userLocation.city}, ${userLocation.country}`
-                        : 'Your Current Location'
-                      }
-                    </p>
-                    <p className="text-sm text-leaf/60 mt-1">
-                      {userLocation.latitude.toFixed(4)}°, {userLocation.longitude.toFixed(4)}°
-                    </p>
-                  </div>
-                </div>
-                
-                {/* Embedded Map */}
-                <div className="w-full h-64 rounded-lg overflow-hidden border border-sage/20">
-                  <iframe
-                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${userLocation.longitude-0.01},${userLocation.latitude-0.01},${userLocation.longitude+0.01},${userLocation.latitude+0.01}&layer=mapnik&marker=${userLocation.latitude},${userLocation.longitude}`}
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    title="Your Garden Location"
-                    allowFullScreen
-                  />
-                </div>
-                
-                <div className="text-center">
-                  <p className="text-xs text-leaf/60">
-                    This is where your plant connections are taking place
-                  </p>
-                </div>
               </div>
             ) : (
               <div className="text-center py-8">
