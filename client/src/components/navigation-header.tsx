@@ -34,7 +34,13 @@ export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
               <DropdownMenuItem asChild>
                 <Link href="/" className="flex items-center space-x-2 w-full">
                   <Home className="w-4 h-4" />
-                  <span>Welcome</span>
+                  <span>Home</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/plant-experience" className="flex items-center space-x-2 w-full">
+                  <Sprout className="w-4 h-4" />
+                  <span>Plant Experience</span>
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>

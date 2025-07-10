@@ -1,0 +1,150 @@
+import { Link } from "wouter";
+import { NavigationHeader } from "@/components/navigation-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Sprout, Heart, Settings, Gift, Camera, Users } from "lucide-react";
+import logoImagePath from "@assets/3D2E50FB-F698-4997-BBD7-63B18D1C8CAE_1751072689329.png";
+
+export default function Home() {
+  return (
+    <div className="min-h-screen bg-natural">
+      <NavigationHeader />
+      
+      {/* Hero Section */}
+      <section className="px-4 pt-8 pb-6">
+        <div className="max-w-md mx-auto text-center">
+          <div className="w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-6 overflow-hidden">
+            <img 
+              src={logoImagePath} 
+              alt="Just Say Hello Logo" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+          
+          <h1 className="font-nature text-3xl font-bold text-forest mb-3">
+            EarthSong Movement
+          </h1>
+          <p className="text-lg text-leaf/70 mb-6 leading-relaxed">
+            Awakening humanity's conscious relationship with plants and nature
+          </p>
+          
+          <Link href="/plant-experience">
+            <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-lg font-semibold shadow-lg">
+              Plant Connection Experience
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      {/* Main Sections */}
+      <section className="px-4 pb-8">
+        <div className="max-w-md mx-auto space-y-4">
+          
+          {/* Challenge Overview */}
+          <Link href="/challenge">
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-sage/20">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
+                    <Sprout className="w-6 h-6 text-forest" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-nature text-lg font-semibold text-forest">Challenge Overview</h3>
+                    <p className="text-sm text-leaf/60">Track your 3-day plant connection journey</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          {/* Daily Greeting */}
+          <Link href="/daily-greeting">
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-sage/20">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-sage/20 rounded-full flex items-center justify-center">
+                    <Camera className="w-6 h-6 text-sage" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-nature text-lg font-semibold text-forest">Daily Greeting</h3>
+                    <p className="text-sm text-leaf/60">Connect with plants through mindful photography</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          {/* Gallery */}
+          <Link href="/gallery">
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-sage/20">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
+                    <Heart className="w-6 h-6 text-rose-600" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-nature text-lg font-semibold text-forest">Your Garden Gallery</h3>
+                    <p className="text-sm text-leaf/60">View your collection of plant connections</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          {/* Support Mission */}
+          <Link href="/donate">
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-sage/20">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
+                    <Gift className="w-6 h-6 text-amber-600" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-nature text-lg font-semibold text-forest">Support Our Mission</h3>
+                    <p className="text-sm text-leaf/60">Help us grow the movement of plant connection</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          {/* Settings */}
+          <Link href="/settings">
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-sage/20">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center">
+                    <Settings className="w-6 h-6 text-slate-600" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-nature text-lg font-semibold text-forest">Settings</h3>
+                    <p className="text-sm text-leaf/60">Customize your experience and preferences</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section className="px-4 pb-8">
+        <div className="max-w-md mx-auto">
+          <Card className="bg-sage/10 border-sage/20">
+            <CardContent className="p-6">
+              <h3 className="font-nature text-lg font-semibold text-forest mb-3">About EarthSong</h3>
+              <p className="text-sm text-leaf/70 leading-relaxed mb-4">
+                A movement rooted in attunement, reverence, and the sacred presence of the living world. 
+                Through simple practices of connection, we remember our kinship with the plant kingdom.
+              </p>
+              <p className="text-xs text-leaf/60 italic">
+                Offered in service by Don Ollsin<br />
+                Herbal Elder · Tree Whisperer · M.A. Environmental Education & Communication
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+    </div>
+  );
+}
