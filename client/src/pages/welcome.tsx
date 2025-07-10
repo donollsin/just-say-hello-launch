@@ -275,16 +275,7 @@ export default function Welcome() {
             </div>
 
             {/* Navigation */}
-            <div className="flex justify-between items-center">
-              <Button
-                variant="outline"
-                onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-                disabled={currentStep === 0}
-                className="border-sage/30"
-              >
-                Previous
-              </Button>
-
+            <div className="flex justify-center">
               {currentStep < steps.length - 1 ? (
                 <Button
                   onClick={() => setCurrentStep(currentStep + 1)}
@@ -295,7 +286,7 @@ export default function Welcome() {
               ) : (
                 <Link href="/challenge">
                   <Button className="bg-forest hover:bg-forest/90">
-                    Start Challenge
+                    Start the Experience
                   </Button>
                 </Link>
               )}
