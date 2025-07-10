@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Sprout, Leaf, Heart, Camera } from "lucide-react";
+import { Sprout, Leaf, Heart, Camera, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -244,7 +244,20 @@ export default function Welcome() {
 
   return (
     <div className="min-h-screen bg-natural">
-      <div className="max-w-md mx-auto px-4 py-8">
+      {/* Back to Home Button */}
+      <div className="max-w-md mx-auto px-4 pt-4">
+        <Link href="/">
+          <Button
+            variant="ghost"
+            className="text-leaf hover:bg-sage/10 mb-4"
+          >
+            <Home className="w-4 h-4 mr-2" />
+            Back to Home
+          </Button>
+        </Link>
+      </div>
+      
+      <div className="max-w-md mx-auto px-4 pb-8">
         <Card className="shadow-lg border-sage/20">
           <CardContent className="p-6">
             {/* Progress indicators */}
