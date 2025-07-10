@@ -270,7 +270,7 @@ export default function Gallery() {
                     {/* Nearby Community Greetings List */}
                     <div className="space-y-2">
                       <h3 className="text-sm font-medium text-forest flex items-center">
-                        <Heart className="w-4 h-4 mr-2 text-rose-500" />
+                        <Leaf className="w-4 h-4 mr-2 text-green-600" />
                         Nearby Community Greetings
                       </h3>
                       {(() => {
@@ -304,7 +304,7 @@ export default function Gallery() {
                                       Day {greeting.day} • Plant {greeting.plantNumber}
                                     </p>
                                   </div>
-                                  <Heart className="w-4 h-4 text-rose-500" />
+                                  <Leaf className="w-4 h-4 text-green-600" />
                                 </div>
                               </div>
                             ))}
