@@ -28,11 +28,19 @@ export default function Home() {
             Awakening humanity's conscious relationship with plants and nature
           </p>
           
-          <Link href="/plant-experience">
-            <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-lg font-semibold shadow-lg">
-              Plant Connection Experience
-            </Button>
-          </Link>
+          <div className="space-y-3">
+            <Link href="/plant-experience">
+              <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
+                Plant Connection Experience
+              </Button>
+            </Link>
+            
+            <Link href="/register">
+              <Button variant="outline" className="border-forest text-forest hover:bg-forest hover:text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
+                Join the Community
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 
