@@ -1,7 +1,8 @@
-import { PlantGreeting, ChallengeProgress, InsertPlantGreeting, InsertChallengeProgress } from "@shared/schema";
+import { PlantGreeting, ChallengeProgress, InsertPlantGreeting, InsertChallengeProgress, User, InsertUser } from "@shared/schema";
 import { db } from "./db";
-import { plantGreetings, challengeProgress } from "@shared/schema";
+import { plantGreetings, challengeProgress, users } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 export interface IStorage {
   // Plant Greetings
@@ -16,6 +17,13 @@ export interface IStorage {
   getChallengeProgress(): Promise<ChallengeProgress | undefined>;
   updateChallengeProgress(progress: InsertChallengeProgress): Promise<ChallengeProgress>;
   resetChallengeProgress(): Promise<void>;
+
+  // User Management
+  getUserById(id: number): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(userData: { name: string; email: string; password: string; bio?: string }): Promise<User>;
+  updateUserStripeInfo(userId: number, stripeCustomerId: string, stripeSubscriptionId?: string): Promise<User>;
+  updateUserSubscriptionStatus(userId: number, status: string, plan?: string): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -82,6 +90,58 @@ export class DatabaseStorage implements IStorage {
       .from(plantGreetings)
       .where(eq(plantGreetings.isLocationShared, true))
       .orderBy(plantGreetings.createdAt);
+  }
+
+  // User Management Methods
+  async getUserById(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUser(userData: { name: string; email: string; password: string; bio?: string }): Promise<User> {
+    const hashedPassword = await bcrypt.hash(userData.password, 10);
+    
+    const [user] = await db
+      .insert(users)
+      .values({
+        name: userData.name,
+        email: userData.email,
+        passwordHash: hashedPassword,
+        bio: userData.bio,
+      })
+      .returning();
+    return user;
+  }
+
+  async updateUserStripeInfo(userId: number, stripeCustomerId: string, stripeSubscriptionId?: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        stripeCustomerId,
+        ...(stripeSubscriptionId && { stripeSubscriptionId }),
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async updateUserSubscriptionStatus(userId: number, status: string, plan?: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        subscriptionStatus: status,
+        ...(plan && { subscriptionPlan: plan }),
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
   }
 }
 
