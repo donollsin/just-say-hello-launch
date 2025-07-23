@@ -43,7 +43,7 @@ export default function Register() {
         title: "Welcome to the EarthSong Community!",
         description: "Your account has been created successfully. Taking you to membership options...",
       });
-      // Navigate immediately after registration
+      // Navigate to Stripe checkout after registration
       setLocation("/subscribe");
     } catch (error: any) {
       toast({

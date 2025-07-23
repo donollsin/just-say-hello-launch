@@ -35,7 +35,7 @@ export default function Home() {
               </Button>
             </Link>
             
-            <Link href="/register">
+            <Link href="/membership">
               <Button variant="outline" className="border-forest text-forest hover:bg-forest hover:text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
                 Join the Community
               </Button>

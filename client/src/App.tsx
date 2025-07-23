@@ -10,6 +10,7 @@ import DailyGreeting from "@/pages/daily-greeting";
 import Gallery from "@/pages/gallery";
 import Settings from "@/pages/settings";
 import Donate from "@/pages/donate";
+import Membership from "@/pages/membership";
 import Register from "@/pages/register";
 import Login from "@/pages/login";
 import Subscribe from "@/pages/subscribe";
@@ -27,6 +28,7 @@ function Router() {
       <Route path="/gallery" component={Gallery} />
       <Route path="/settings" component={Settings} />
       <Route path="/donate" component={Donate} />
+      <Route path="/membership" component={Membership} />
       <Route path="/register" component={Register} />
       <Route path="/login" component={Login} />
       <Route path="/subscribe" component={Subscribe} />
