@@ -94,7 +94,10 @@ export default function Subscribe() {
   // Auto-setup subscription when user arrives and plan is selected
   useEffect(() => {
     if (isAuthenticated && !clientSecret && !isLoading && selectedPlan) {
-      handlePlanSelection(selectedPlan);
+      // Add a small delay to ensure session is fully established
+      setTimeout(() => {
+        handlePlanSelection(selectedPlan);
+      }, 1000);
     }
   }, [isAuthenticated, clientSecret, isLoading, selectedPlan]);
 
@@ -102,17 +105,29 @@ export default function Subscribe() {
     setIsLoading(true);
 
     try {
+      console.log("Creating subscription for plan:", planType);
+      
       // Send the plan type to backend, let server use environment variables
       const response = await apiRequest("POST", "/api/create-subscription", {
         planType: planType,
       });
-
       
-      setClientSecret((response as any).clientSecret);
+      console.log("Subscription response:", response);
+      
+      if ((response as any).clientSecret) {
+        setClientSecret((response as any).clientSecret);
+        toast({
+          title: "Payment Setup Ready",
+          description: "Redirecting to payment form...",
+        });
+      } else {
+        throw new Error("No client secret received from server");
+      }
     } catch (error: any) {
+      console.error("Subscription creation error:", error);
       toast({
         title: "Error",
-        description: error.message || "Failed to setup subscription",
+        description: error.message || "Failed to setup subscription. Please try again or contact support.",
         variant: "destructive",
       });
     } finally {

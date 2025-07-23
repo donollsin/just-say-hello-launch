@@ -202,11 +202,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/create-subscription", requireAuth, async (req, res) => {
     try {
       const { planType } = req.body;
+      console.log("Creating subscription for user ID:", req.session.userId, "plan:", planType);
       
       // Get the correct price ID from environment variables
       const priceId = planType === 'yearly' 
         ? process.env.STRIPE_PRICE_ID_YEARLY 
         : process.env.STRIPE_PRICE_ID_MONTHLY;
+      
+      console.log("Using price ID:", priceId);
       
       if (!priceId) {
         return res.status(500).json({ error: "Stripe price ID not configured for " + planType + " plan" });

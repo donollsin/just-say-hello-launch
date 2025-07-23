@@ -39,12 +39,20 @@ export default function Register() {
   const onSubmit = async (data: RegisterForm) => {
     try {
       await register.mutateAsync(data);
+      
+      // Get the selected plan from URL params
+      const urlParams = new URLSearchParams(window.location.search);
+      const selectedPlan = urlParams.get('plan') || 'monthly';
+      
       toast({
         title: "Welcome to the EarthSong Community!",
-        description: "Your account has been created successfully. Taking you to membership options...",
+        description: "Your account has been created successfully. Setting up your membership...",
       });
-      // Navigate to Stripe checkout after registration
-      setLocation("/subscribe");
+      
+      // Small delay to ensure session is properly set, then redirect
+      setTimeout(() => {
+        setLocation(`/subscribe?plan=${selectedPlan}`);
+      }, 500);
     } catch (error: any) {
       toast({
         title: "Registration Failed",
