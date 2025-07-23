@@ -32,15 +32,21 @@ export default function Login() {
 
   const onSubmit = async (data: LoginForm) => {
     try {
-      await login.mutateAsync(data);
+      const result = await login.mutateAsync(data);
       toast({
         title: "Welcome back!",
         description: "You've been signed in successfully.",
       });
-      setLocation("/community");
+      
+      // Check if user has active subscription
+      if (result.user?.subscriptionStatus === 'active') {
+        setLocation("/community");
+      } else {
+        setLocation("/subscribe");
+      }
     } catch (error: any) {
       toast({
-        title: "Sign In Failed",
+        title: "Sign In Failed", 
         description: error.message || "Please check your credentials.",
         variant: "destructive",
       });

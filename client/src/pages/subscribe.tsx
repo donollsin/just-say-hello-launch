@@ -87,13 +87,13 @@ export default function Subscribe() {
     monthly: {
       price: "$20",
       period: "per month",
-      priceId: "price_monthly_20", // You'll need to create these in Stripe Dashboard
+      priceId: "price_1QZpS6P6KGnW9vIhYrGQzE6R", // Replace with your actual Stripe price ID
       features: ["Community map access", "Share your plant greetings", "Connect with other members"],
     },
     yearly: {
       price: "$90",
-      period: "per year",
-      priceId: "price_yearly_90", // You'll need to create these in Stripe Dashboard
+      period: "per year", 
+      priceId: "price_1QZpS6P6KGnW9vIhYrGQzE7S", // Replace with your actual Stripe price ID
       features: ["Community map access", "Share your plant greetings", "Connect with other members", "Save $150 per year"],
     },
   };
@@ -249,6 +249,19 @@ export default function Subscribe() {
             <div className="text-center text-sm text-leaf/60 mt-4">
               <p>Pay-what-you-can options available.</p>
               <p>Contact us for financial assistance.</p>
+            </div>
+
+            <div className="mt-4 p-4 bg-sage/10 rounded-lg">
+              <p className="text-sm text-leaf/70 text-center">
+                <strong>Note:</strong> For testing purposes, you can skip payment and go directly to the community.
+              </p>
+              <Button 
+                onClick={() => setLocation("/community")}
+                variant="outline"
+                className="w-full mt-2 border-sage text-sage hover:bg-sage hover:text-white"
+              >
+                Skip Payment (Demo Mode)
+              </Button>
             </div>
           </CardContent>
         </Card>
