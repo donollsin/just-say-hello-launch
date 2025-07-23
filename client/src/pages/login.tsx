@@ -40,17 +40,13 @@ export default function Login() {
           title: "Welcome back!",
           description: "Taking you to the community...",
         });
-        setTimeout(() => {
-          setLocation("/community");
-        }, 1500);
+        setLocation("/community");
       } else {
         toast({
           title: "Welcome back!",
           description: "Taking you to membership options...",
         });
-        setTimeout(() => {
-          setLocation("/subscribe");
-        }, 1500);
+        setLocation("/subscribe");
       }
     } catch (error: any) {
       toast({

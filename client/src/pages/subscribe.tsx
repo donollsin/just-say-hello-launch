@@ -76,12 +76,8 @@ export default function Subscribe() {
   const [clientSecret, setClientSecret] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Redirect if not authenticated
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setLocation("/register");
-    }
-  }, [isAuthenticated, setLocation]);
+  // Check authentication status but don't auto-redirect
+  const { isLoading: authLoading } = useAuth();
 
   const plans = {
     monthly: {
@@ -127,8 +123,28 @@ export default function Subscribe() {
     setLocation("/community");
   };
 
-  if (!isAuthenticated) {
-    return <div>Redirecting...</div>;
+  if (!isAuthenticated && !authLoading) {
+    return (
+      <div className="min-h-screen bg-natural flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-leaf/70 mb-4">Please register or sign in to continue.</p>
+          <Link href="/register">
+            <Button className="bg-forest hover:bg-forest/90 mr-2">Register</Button>
+          </Link>
+          <Link href="/login">
+            <Button variant="outline" className="border-forest text-forest hover:bg-forest hover:text-white">Sign In</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-natural flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-forest border-t-transparent rounded-full"></div>
+      </div>
+    );
   }
 
   if (clientSecret) {
