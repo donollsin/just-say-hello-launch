@@ -33,16 +33,24 @@ export default function Login() {
   const onSubmit = async (data: LoginForm) => {
     try {
       const result = await login.mutateAsync(data);
-      toast({
-        title: "Welcome back!",
-        description: "You've been signed in successfully.",
-      });
-      
       // Check if user has active subscription
-      if (result.user?.subscriptionStatus === 'active') {
-        setLocation("/community");
+      const user = (result as any)?.user;
+      if (user?.subscriptionStatus === 'active') {
+        toast({
+          title: "Welcome back!",
+          description: "Taking you to the community...",
+        });
+        setTimeout(() => {
+          setLocation("/community");
+        }, 1500);
       } else {
-        setLocation("/subscribe");
+        toast({
+          title: "Welcome back!",
+          description: "Taking you to membership options...",
+        });
+        setTimeout(() => {
+          setLocation("/subscribe");
+        }, 1500);
       }
     } catch (error: any) {
       toast({

@@ -107,7 +107,7 @@ export default function Subscribe() {
         priceId: plans[plan].priceId,
       });
       
-      setClientSecret(response.clientSecret);
+      setClientSecret((response as any).clientSecret);
     } catch (error: any) {
       toast({
         title: "Error",
@@ -176,6 +176,39 @@ export default function Subscribe() {
       </div>
 
       <div className="max-w-md mx-auto px-4 pb-8">
+        {/* Benefits Overview */}
+        <Card className="shadow-lg border-sage/20 mb-6">
+          <CardHeader className="text-center">
+            <CardTitle className="font-nature text-xl text-forest">
+              Community Membership Benefits
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2 text-sm text-leaf/80">
+              <li className="flex items-center">
+                <Check className="w-4 h-4 text-forest mr-2 flex-shrink-0" />
+                Share your plant greetings on the global community map
+              </li>
+              <li className="flex items-center">
+                <Check className="w-4 h-4 text-forest mr-2 flex-shrink-0" />
+                Connect with fellow plant lovers worldwide
+              </li>
+              <li className="flex items-center">
+                <Check className="w-4 h-4 text-forest mr-2 flex-shrink-0" />
+                Access member-only community features
+              </li>
+              <li className="flex items-center">
+                <Check className="w-4 h-4 text-forest mr-2 flex-shrink-0" />
+                Support the EarthSong Movement's mission
+              </li>
+              <li className="flex items-center">
+                <Check className="w-4 h-4 text-forest mr-2 flex-shrink-0" />
+                Help fund plant conservation efforts
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+
         <Card className="shadow-lg border-sage/20">
           <CardHeader className="text-center">
             <CardTitle className="font-nature text-2xl text-forest">
@@ -251,17 +284,20 @@ export default function Subscribe() {
               <p>Contact us for financial assistance.</p>
             </div>
 
-            <div className="mt-4 p-4 bg-sage/10 rounded-lg">
-              <p className="text-sm text-leaf/70 text-center">
-                <strong>Note:</strong> For testing purposes, you can skip payment and go directly to the community.
+            <div className="mt-6 p-4 bg-sage/10 rounded-lg text-center">
+              <p className="text-sm text-leaf/70 mb-3">
+                <strong>For Testing:</strong> You can skip payment and go directly to the community to explore the features.
               </p>
               <Button 
                 onClick={() => setLocation("/community")}
                 variant="outline"
-                className="w-full mt-2 border-sage text-sage hover:bg-sage hover:text-white"
+                className="w-full border-sage text-sage hover:bg-sage hover:text-white"
               >
-                Skip Payment (Demo Mode)
+                Skip Payment & Explore Community
               </Button>
+              <p className="text-xs text-leaf/50 mt-2">
+                No email verification required for testing
+              </p>
             </div>
           </CardContent>
         </Card>

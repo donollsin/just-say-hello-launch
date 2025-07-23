@@ -41,9 +41,12 @@ export default function Register() {
       await register.mutateAsync(data);
       toast({
         title: "Welcome to the EarthSong Community!",
-        description: "Your account has been created successfully.",
+        description: "Your account has been created successfully. Taking you to membership options...",
       });
-      setLocation("/subscribe");
+      // Add a small delay to ensure the toast is visible before navigation
+      setTimeout(() => {
+        setLocation("/subscribe");
+      }, 1500);
     } catch (error: any) {
       toast({
         title: "Registration Failed",
