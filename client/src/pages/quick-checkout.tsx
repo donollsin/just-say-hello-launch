@@ -113,7 +113,11 @@ export default function QuickCheckout() {
         planType,
       });
 
-      setClientSecret((response as any).clientSecret);
+      console.log("API response:", response);
+      const secret = (response as any).clientSecret;
+      console.log("Client secret received:", secret);
+      
+      setClientSecret(secret);
       toast({
         title: "Payment Ready",
         description: "Complete your payment to access the community",
@@ -137,7 +141,11 @@ export default function QuickCheckout() {
     setLocation("/community");
   };
 
+  console.log("Current clientSecret state:", clientSecret);
+  console.log("Stripe promise:", stripePromise);
+
   if (clientSecret) {
+    console.log("Rendering Stripe form with secret:", clientSecret);
     return (
       <div className="min-h-screen bg-natural">
         <div className="max-w-md mx-auto px-4 pt-4">
