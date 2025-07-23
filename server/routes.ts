@@ -227,8 +227,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let customerId = user.stripeCustomerId;
       
-      // Create customer if doesn't exist
-      if (!customerId) {
+      // Create customer if doesn't exist, or if switching from live to test mode
+      const isTestMode = process.env.STRIPE_SECRET_KEY?.startsWith('sk_test_');
+      
+      if (!customerId || (isTestMode && customerId && !customerId.includes('test'))) {
+        console.log("Creating new customer for test mode");
         const customer = await stripe.customers.create({
           email: user.email,
           name: user.name,
@@ -294,8 +297,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let customerId = user.stripeCustomerId;
       
-      // Create Stripe customer if doesn't exist
-      if (!customerId) {
+      // Always create new customer in test mode to avoid live/test conflicts
+      const isTestMode = process.env.STRIPE_SECRET_KEY?.startsWith('sk_test_');
+      
+      if (!customerId || (isTestMode && customerId.startsWith('cus_') && !customerId.includes('test'))) {
         const customer = await stripe.customers.create({
           email: user.email,
           name: user.name,
