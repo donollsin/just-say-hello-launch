@@ -76,20 +76,37 @@ export default function Subscribe() {
   const [clientSecret, setClientSecret] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Auto-setup subscription for monthly plan when user arrives
-  useEffect(() => {
-    if (isAuthenticated && !clientSecret && !isLoading) {
-      handlePlanSelection();
-    }
-  }, [isAuthenticated, clientSecret, isLoading]);
+  const [selectedPlan, setSelectedPlan] = useState<string>("monthly");
 
-  const handlePlanSelection = async () => {
+  // Get selected plan from localStorage or URL params
+  useEffect(() => {
+    const savedPlan = localStorage.getItem('selectedPlan');
+    const urlParams = new URLSearchParams(window.location.search);
+    const planFromUrl = urlParams.get('plan');
+    
+    if (planFromUrl && (planFromUrl === 'monthly' || planFromUrl === 'yearly')) {
+      setSelectedPlan(planFromUrl);
+    } else if (savedPlan && (savedPlan === 'monthly' || savedPlan === 'yearly')) {
+      setSelectedPlan(savedPlan);
+    }
+  }, []);
+
+  // Auto-setup subscription when user arrives and plan is selected
+  useEffect(() => {
+    if (isAuthenticated && !clientSecret && !isLoading && selectedPlan) {
+      handlePlanSelection(selectedPlan);
+    }
+  }, [isAuthenticated, clientSecret, isLoading, selectedPlan]);
+
+  const handlePlanSelection = async (planType: string) => {
     setIsLoading(true);
 
     try {
+      // Send the plan type to backend, let server use environment variables
       const response = await apiRequest("POST", "/api/create-subscription", {
-        priceId: "price_1QZpS6P6KGnW9vIhYrGQzE6R", // Using a real Stripe test price ID
+        planType: planType,
       });
+
       
       setClientSecret((response as any).clientSecret);
     } catch (error: any) {
@@ -154,7 +171,7 @@ export default function Subscribe() {
                 Complete Your Membership
               </CardTitle>
               <p className="text-leaf/70 mb-4">
-                Monthly membership - $20/month
+                {selectedPlan === 'yearly' ? 'Yearly membership - $90/year' : 'Monthly membership - $20/month'}
               </p>
               <div className="text-sm text-leaf/60">
                 <p>• Share plant greetings on global map</p>
@@ -201,11 +218,20 @@ export default function Subscribe() {
             
             <div className="space-y-4 mb-6">
               <Button 
-                onClick={handlePlanSelection}
+                onClick={() => handlePlanSelection("monthly")}
                 disabled={isLoading}
                 className="w-full bg-forest hover:bg-forest/90 text-white py-4 text-lg font-semibold"
               >
                 {isLoading ? "Setting up..." : "Monthly Membership - $20/month"}
+              </Button>
+              
+              <Button 
+                onClick={() => handlePlanSelection("yearly")}
+                disabled={isLoading}
+                variant="outline"
+                className="w-full border-forest text-forest hover:bg-forest hover:text-white py-4 text-lg font-semibold"
+              >
+                {isLoading ? "Setting up..." : "Yearly Membership - $90/year (Save $150!)"}
               </Button>
             </div>
 

@@ -129,7 +129,7 @@ export default function Membership() {
               </CardHeader>
               <CardContent>
                 <Button 
-                  onClick={() => setLocation("/register")}
+                  onClick={() => setLocation(`/register?plan=${plan.name.toLowerCase()}`)}
                   className={`w-full ${
                     plan.popular 
                       ? 'bg-forest hover:bg-forest/90' 
