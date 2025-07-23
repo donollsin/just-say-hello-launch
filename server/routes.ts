@@ -210,6 +210,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         : process.env.STRIPE_PRICE_ID_MONTHLY;
       
       console.log("Using price ID:", priceId);
+      console.log("Available env vars:", {
+        monthly: process.env.STRIPE_PRICE_ID_MONTHLY ? "SET" : "NOT SET",
+        yearly: process.env.STRIPE_PRICE_ID_YEARLY ? "SET" : "NOT SET"
+      });
       
       if (!priceId) {
         return res.status(500).json({ error: "Stripe price ID not configured for " + planType + " plan" });
