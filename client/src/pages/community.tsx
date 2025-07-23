@@ -5,7 +5,7 @@ import { useAuth, useLogout } from "@/hooks/useAuth";
 import { Home, LogOut, MapPin, Camera, Users } from "lucide-react";
 
 export default function Community() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isActiveMember } = useAuth();
   const logout = useLogout();
 
   const handleLogout = async () => {
@@ -20,15 +20,33 @@ export default function Community() {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-natural flex items-center justify-center">
-        <Card className="max-w-md mx-auto">
-          <CardContent className="p-6 text-center">
-            <h2 className="text-xl font-semibold mb-4">Access Restricted</h2>
-            <p className="text-leaf/70 mb-4">Please sign in to access the community.</p>
-            <Link href="/login">
-              <Button className="bg-forest hover:bg-forest/90">Sign In</Button>
-            </Link>
-          </CardContent>
-        </Card>
+        <div className="text-center">
+          <p className="text-leaf/70 mb-4">Please sign in to view the community.</p>
+          <Link href="/login">
+            <Button className="bg-forest hover:bg-forest/90">Sign In</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isActiveMember) {
+    return (
+      <div className="min-h-screen bg-natural flex items-center justify-center">
+        <div className="text-center max-w-md mx-auto px-4">
+          <h2 className="font-nature text-2xl font-bold text-forest mb-4">
+            Community Membership Required
+          </h2>
+          <p className="text-leaf/70 mb-6">
+            To share your plant greetings on the global map and connect with fellow plant lovers, you'll need an active community membership.
+          </p>
+          <Link href="/membership">
+            <Button className="bg-forest hover:bg-forest/90 mb-4">View Membership Options</Button>
+          </Link>
+          <p className="text-sm text-leaf/60">
+            Already a member? Your subscription may need to be activated.
+          </p>
+        </div>
       </div>
     );
   }

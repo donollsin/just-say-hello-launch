@@ -137,7 +137,7 @@ export default function Membership() {
                   } text-white`}
                   size="lg"
                 >
-                  Start {plan.name} Membership
+                  Choose {plan.name} Plan
                 </Button>
               </CardContent>
             </Card>
@@ -155,33 +155,18 @@ export default function Membership() {
             <p className="text-sm text-leaf/70 mb-3">
               We believe everyone should have access to plant connection. Contact us for sliding scale options.
             </p>
-            <Button variant="outline" className="border-sage text-sage hover:bg-sage hover:text-white">
+            <Button 
+              variant="outline" 
+              className="border-sage text-sage hover:bg-sage hover:text-white"
+              onClick={() => window.open('mailto:don@grassrootsherbalism.com?subject=EarthSong Community Financial Assistance', '_blank')}
+            >
               Contact Us
             </Button>
           </CardContent>
         </Card>
       </div>
 
-      {/* Demo Section */}
-      <div className="max-w-md mx-auto px-4 pb-8">
-        <Card className="border-leaf/20 bg-leaf/5">
-          <CardContent className="p-4 text-center">
-            <h3 className="font-semibold text-forest mb-2">
-              Want to Explore First?
-            </h3>
-            <p className="text-sm text-leaf/70 mb-3">
-              Take a look around the community before joining
-            </p>
-            <Button 
-              onClick={() => setLocation("/community")}
-              variant="outline" 
-              className="border-leaf text-leaf hover:bg-leaf hover:text-white"
-            >
-              Browse Community
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+
     </div>
   );
 }

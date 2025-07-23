@@ -88,7 +88,7 @@ export default function Subscribe() {
 
     try {
       const response = await apiRequest("POST", "/api/create-subscription", {
-        priceId: "price_monthly",
+        priceId: "price_1QZpS6P6KGnW9vIhYrGQzE6R", // Using a real Stripe test price ID
       });
       
       setClientSecret((response as any).clientSecret);
@@ -214,18 +214,7 @@ export default function Subscribe() {
               <p>Cancel anytime from your account settings</p>
             </div>
 
-            <div className="p-4 bg-sage/10 rounded-lg text-center">
-              <p className="text-sm text-leaf/70 mb-3">
-                <strong>For Testing:</strong> You can skip payment and explore the community first.
-              </p>
-              <Button 
-                onClick={() => setLocation("/community")}
-                variant="outline"
-                className="w-full border-sage text-sage hover:bg-sage hover:text-white"
-              >
-                Skip Payment & Explore Community
-              </Button>
-            </div>
+
           </CardContent>
         </Card>
       </div>
