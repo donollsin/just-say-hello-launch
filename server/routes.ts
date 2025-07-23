@@ -304,25 +304,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await storage.updateUserStripeInfo(user.id, customerId);
       }
 
-      // Create subscription
+      // Create subscription with immediate payment required
       const subscription = await stripe.subscriptions.create({
         customer: customerId,
         items: [{ price: priceId }],
         payment_behavior: 'default_incomplete',
+        payment_settings: {
+          save_default_payment_method: 'on_subscription',
+        },
         expand: ['latest_invoice.payment_intent'],
       });
+
+      console.log("Subscription created with ID:", subscription.id);
 
       // Update user with subscription ID
       await storage.updateUserStripeInfo(user.id, customerId, subscription.id);
 
       const latestInvoice = subscription.latest_invoice as any;
-      const paymentIntent = latestInvoice?.payment_intent;
+      
+      let clientSecret;
+      
+      if (latestInvoice && latestInvoice.payment_intent) {
+        clientSecret = latestInvoice.payment_intent.client_secret;
+        console.log("Found client secret from payment intent");
+      } else {
+        // If no payment intent, create one manually for the invoice
+        console.log("No payment intent found, creating manual payment intent");
+        
+        const paymentIntent = await stripe.paymentIntents.create({
+          amount: latestInvoice.amount_due,
+          currency: 'usd',
+          customer: customerId,
+          setup_future_usage: 'off_session',
+          metadata: {
+            subscription_id: subscription.id,
+            invoice_id: latestInvoice.id,
+          },
+        });
+        
+        clientSecret = paymentIntent.client_secret;
+      }
+
+      if (!clientSecret) {
+        console.error("Could not create payment session");
+        return res.status(500).json({ error: "Unable to create payment session" });
+      }
 
       console.log("Quick checkout success, returning client secret");
 
       res.json({
         subscriptionId: subscription.id,
-        clientSecret: paymentIntent.client_secret,
+        clientSecret: clientSecret,
         userId: user.id
       });
     } catch (error: any) {
