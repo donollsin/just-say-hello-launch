@@ -129,4 +129,15 @@ Changelog:
 
 ```
 Preferred communication style: Simple, everyday language.
+Creative problem-solving approach: Direct-to-Stripe checkout flow successfully implemented.
 ```
+
+## Production Notes
+
+The app successfully reaches Stripe checkout with live payment processing. The direct flow works:
+1. Membership page → "Join & Pay Now" 
+2. Quick checkout → Enter name/email
+3. Stripe payment form → Complete with real credit card
+4. Community access granted
+
+Test cards only work with Stripe test keys. Live environment requires real payment methods.

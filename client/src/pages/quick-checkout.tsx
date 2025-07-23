@@ -10,7 +10,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft } from "lucide-react";
 import StripeTestInfo from "@/components/stripe-test-info";
 
-console.log("Stripe public key:", import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+
 
 if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
   throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
@@ -128,8 +128,7 @@ export default function QuickCheckout() {
       }
 
       const data = await response.json();
-      console.log("API response:", data);
-      console.log("Client secret received:", data.clientSecret);
+
       
       setClientSecret(data.clientSecret);
       toast({
@@ -155,11 +154,7 @@ export default function QuickCheckout() {
     setLocation("/community");
   };
 
-  console.log("Current clientSecret state:", clientSecret);
-  console.log("Stripe promise:", stripePromise);
-
   if (clientSecret) {
-    console.log("Rendering Stripe form with secret:", clientSecret);
     return (
       <div className="min-h-screen bg-natural">
         <div className="max-w-md mx-auto px-4 pt-4">
