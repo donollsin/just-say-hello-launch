@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft } from "lucide-react";
+import StripeTestInfo from "@/components/stripe-test-info";
 
 console.log("Stripe public key:", import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
@@ -177,7 +178,8 @@ export default function QuickCheckout() {
                 Complete Your Payment
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
+              <StripeTestInfo />
               <Elements stripe={stripePromise} options={{ clientSecret }}>
                 <CheckoutForm 
                   userEmail={email} 
