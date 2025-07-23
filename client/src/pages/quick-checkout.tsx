@@ -39,7 +39,7 @@ const CheckoutForm = ({ userEmail, planType, onSuccess }: {
     const { error } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: window.location.origin + "/community",
+        return_url: window.location.origin + "/thank-you",
       },
     });
 

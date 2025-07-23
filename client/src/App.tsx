@@ -15,6 +15,7 @@ import Register from "@/pages/register";
 import Login from "@/pages/login";
 import Subscribe from "@/pages/subscribe";
 import QuickCheckout from "@/pages/quick-checkout";
+import ThankYou from "@/pages/thank-you";
 import Community from "@/pages/community";
 import NotFound from "@/pages/not-found";
 
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/subscribe" component={Subscribe} />
       <Route path="/quick-checkout" component={QuickCheckout} />
+      <Route path="/thank-you" component={ThankYou} />
       <Route path="/community" component={Community} />
       <Route component={NotFound} />
     </Switch>
