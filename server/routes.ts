@@ -257,6 +257,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Quick checkout endpoint - register user and create subscription in one step
+  app.post("/api/quick-checkout", async (req, res) => {
+    try {
+      const { name, email, planType } = req.body;
+      console.log("Quick checkout for:", email, "plan:", planType);
+      
+      // Get the correct price ID from environment variables
+      const priceId = planType === 'yearly' 
+        ? process.env.STRIPE_PRICE_ID_YEARLY 
+        : process.env.STRIPE_PRICE_ID_MONTHLY;
+      
+      if (!priceId) {
+        return res.status(500).json({ error: "Stripe price ID not configured for " + planType + " plan" });
+      }
+
+      // Check if user already exists
+      let user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        // Create new user with a simple password (they can change it later)
+        user = await storage.createUser({
+          name,
+          email,
+          password: "temppass123", // They'll be prompted to change this
+          bio: ""
+        });
+      }
+
+      // Set session for the user
+      req.session.userId = user.id;
+
+      let customerId = user.stripeCustomerId;
+      
+      // Create Stripe customer if doesn't exist
+      if (!customerId) {
+        const customer = await stripe.customers.create({
+          email: user.email,
+          name: user.name,
+        });
+        customerId = customer.id;
+        await storage.updateUserStripeInfo(user.id, customerId);
+      }
+
+      // Create subscription
+      const subscription = await stripe.subscriptions.create({
+        customer: customerId,
+        items: [{ price: priceId }],
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      // Update user with subscription ID
+      await storage.updateUserStripeInfo(user.id, customerId, subscription.id);
+
+      const latestInvoice = subscription.latest_invoice as any;
+      const paymentIntent = latestInvoice?.payment_intent;
+
+      console.log("Quick checkout success, returning client secret");
+
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: paymentIntent.client_secret,
+        userId: user.id
+      });
+    } catch (error: any) {
+      console.error("Error in quick checkout:", error);
+      res.status(500).json({ error: "Failed to setup quick checkout: " + error.message });
+    }
+  });
+
   // Donation payment intent endpoint
   app.post("/api/create-donation-intent", async (req, res) => {
     try {

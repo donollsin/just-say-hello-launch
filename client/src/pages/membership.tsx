@@ -129,7 +129,7 @@ export default function Membership() {
               </CardHeader>
               <CardContent>
                 <Button 
-                  onClick={() => setLocation(`/register?plan=${plan.name.toLowerCase()}`)}
+                  onClick={() => setLocation(`/quick-checkout?plan=${plan.name.toLowerCase()}`)}
                   className={`w-full ${
                     plan.popular 
                       ? 'bg-forest hover:bg-forest/90' 
@@ -137,7 +137,7 @@ export default function Membership() {
                   } text-white`}
                   size="lg"
                 >
-                  Choose {plan.name} Plan
+                  Join & Pay Now
                 </Button>
               </CardContent>
             </Card>
