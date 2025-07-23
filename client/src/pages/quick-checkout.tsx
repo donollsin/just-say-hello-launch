@@ -9,6 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft } from "lucide-react";
 
+console.log("Stripe public key:", import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+
 if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
   throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
 }
@@ -107,17 +109,28 @@ export default function QuickCheckout() {
 
     try {
       // Quick registration + immediate subscription setup
-      const response = await apiRequest("POST", "/api/quick-checkout", {
-        name,
-        email,
-        planType,
+      const response = await fetch("/api/quick-checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          planType,
+        }),
       });
 
-      console.log("API response:", response);
-      const secret = (response as any).clientSecret;
-      console.log("Client secret received:", secret);
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || `HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log("API response:", data);
+      console.log("Client secret received:", data.clientSecret);
       
-      setClientSecret(secret);
+      setClientSecret(data.clientSecret);
       toast({
         title: "Payment Ready",
         description: "Complete your payment to access the community",
