@@ -1,36 +1,19 @@
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuth, useLogout } from "@/hooks/useAuth";
-import { Home, LogOut, MapPin, Camera, Users } from "lucide-react";
+import { Home, MapPin, Camera, Users, Globe, MessageCircle, Heart } from "lucide-react";
+import { getMembershipStatus } from "@/lib/membership";
 
 export default function Community() {
-  const { user, isAuthenticated, isActiveMember } = useAuth();
-  const logout = useLogout();
+  const [membershipStatus, setMembershipStatus] = useState(getMembershipStatus());
 
-  const handleLogout = async () => {
-    try {
-      await logout.mutateAsync();
-      window.location.href = "/";
-    } catch (error) {
-      console.error("Logout failed:", error);
-    }
-  };
+  useEffect(() => {
+    // Refresh membership status on component mount
+    setMembershipStatus(getMembershipStatus());
+  }, []);
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-natural flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-leaf/70 mb-4">Please sign in to view the community.</p>
-          <Link href="/login">
-            <Button className="bg-forest hover:bg-forest/90">Sign In</Button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isActiveMember) {
+  if (!membershipStatus.isActive) {
     return (
       <div className="min-h-screen bg-natural flex items-center justify-center">
         <div className="text-center max-w-md mx-auto px-4">
@@ -62,14 +45,12 @@ export default function Community() {
               Home
             </Button>
           </Link>
-          <Button 
-            variant="ghost" 
-            onClick={handleLogout}
-            className="text-leaf hover:bg-sage/10"
-          >
-            <LogOut className="w-4 h-4 mr-2" />
-            Sign Out
-          </Button>
+          <Link href="/membership">
+            <Button variant="ghost" className="text-leaf hover:bg-sage/10">
+              <Users className="w-4 h-4 mr-2" />
+              Settings
+            </Button>
+          </Link>
         </div>
       </div>
 
@@ -77,11 +58,16 @@ export default function Community() {
       <div className="max-w-md mx-auto px-4 py-6">
         <div className="text-center mb-6">
           <h1 className="font-nature text-2xl text-forest mb-2">
-            Welcome to the Community, {user?.name}!
+            Welcome to the Community!
           </h1>
           <p className="text-leaf/70">
             Your membership is active. Start connecting with plants and fellow community members.
           </p>
+          {membershipStatus.activatedAt && (
+            <p className="text-sm text-leaf/60 mt-2">
+              Member since {new Date(membershipStatus.activatedAt).toLocaleDateString()}
+            </p>
+          )}
         </div>
 
         {/* Quick Actions */}
@@ -128,18 +114,20 @@ export default function Community() {
             <CardHeader>
               <CardTitle className="flex items-center text-forest">
                 <Users className="w-5 h-5 mr-2" />
-                Your Profile
+                Your Membership
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2 text-sm">
-                <p><strong>Email:</strong> {user?.email}</p>
-                {user?.bio && <p><strong>Bio:</strong> {user.bio}</p>}
-                <p><strong>Membership:</strong> Active</p>
+                <p><strong>Status:</strong> <span className="text-green-600">Active</span></p>
+                {membershipStatus.activatedAt && (
+                  <p><strong>Since:</strong> {new Date(membershipStatus.activatedAt).toLocaleDateString()}</p>
+                )}
+                <p><strong>Access:</strong> Full Community</p>
               </div>
-              <Link href="/settings">
+              <Link href="/membership">
                 <Button variant="outline" className="w-full mt-4 border-forest text-forest hover:bg-forest hover:text-white">
-                  Edit Profile
+                  Manage Subscription
                 </Button>
               </Link>
             </CardContent>
@@ -151,11 +139,11 @@ export default function Community() {
           <p className="text-sm text-leaf/60 mb-2">
             Need help or have questions?
           </p>
-          <Link href="/donate">
+          <a href="mailto:don@grassrootsherbalism.com">
             <Button variant="link" className="text-forest hover:text-forest/80">
               Contact Support
             </Button>
-          </Link>
+          </a>
         </div>
       </div>
     </div>
