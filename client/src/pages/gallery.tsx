@@ -211,7 +211,7 @@ export default function Gallery() {
                     </div>
                     <p className="text-sm text-leaf/60">
                       {communityGreetings.length} shared greetings worldwide
-                      {userLocation && userLocation.city && userLocation.country && 
+                      {userLocation?.city && userLocation?.country && 
                         ` • You are in ${userLocation.city}, ${userLocation.country}`
                       }
                     </p>
@@ -221,30 +221,32 @@ export default function Gallery() {
                     {/* Fast-Loading Location Grid */}
                     <div className="w-full rounded-lg border border-sage/20 bg-gradient-to-br from-sage/5 to-earth/5 p-6">
                       <div className="space-y-4">
-                        {/* Your Location */}
-                        <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
-                            <div>
-                              <p className="font-medium text-forest text-sm">Your Location</p>
-                              <p className="text-xs text-leaf/70">
-                                {userLocation.city && userLocation.country 
-                                  ? `${userLocation.city}, ${userLocation.country}`
-                                  : `${userLocation.latitude.toFixed(4)}, ${userLocation.longitude.toFixed(4)}`
-                                }
-                              </p>
+                        {/* Your Location - only show if available */}
+                        {userLocation && (
+                          <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+                              <div>
+                                <p className="font-medium text-forest text-sm">Your Location</p>
+                                <p className="text-xs text-leaf/70">
+                                  {userLocation.city && userLocation.country 
+                                    ? `${userLocation.city}, ${userLocation.country}`
+                                    : `${userLocation.latitude.toFixed(4)}, ${userLocation.longitude.toFixed(4)}`
+                                  }
+                                </p>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        )}
 
                         {/* Community Plant Connections */}
                         <div className="space-y-2">
                           <h4 className="font-medium text-forest text-sm mb-3">Community Plant Connections</h4>
-                          {communityGreetings.slice(0, 6).map((greeting: PlantGreeting) => {
-                            const distance = userLocation ? 
+                          {communityGreetings.slice(0, 6).map((greeting: any) => {
+                            const distance = userLocation && greeting.latitude && greeting.longitude ? 
                               Math.sqrt(
-                                Math.pow(parseFloat(greeting.latitude) - userLocation.latitude, 2) + 
-                                Math.pow(parseFloat(greeting.longitude) - userLocation.longitude, 2)
+                                Math.pow(parseFloat(greeting.latitude.toString()) - userLocation.latitude, 2) + 
+                                Math.pow(parseFloat(greeting.longitude.toString()) - userLocation.longitude, 2)
                               ) * 69 : null; // Rough miles conversion
                             
                             return (
@@ -253,7 +255,9 @@ export default function Gallery() {
                                 className="flex items-center justify-between p-3 bg-white rounded-lg border border-sage/10 hover:shadow-sm cursor-pointer transition-shadow"
                                 onClick={() => {
                                   setSelectedGreeting(greeting);
-                                  setMapCenter({ lat: parseFloat(greeting.latitude), lng: parseFloat(greeting.longitude) });
+                                  if (greeting.latitude && greeting.longitude) {
+                                    setMapCenter({ lat: parseFloat(greeting.latitude.toString()), lng: parseFloat(greeting.longitude.toString()) });
+                                  }
                                 }}
                               >
                                 <div className="flex items-center space-x-3">
@@ -307,7 +311,7 @@ export default function Gallery() {
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center">
                         {(() => {
-                          const regions = communityGreetings.reduce((acc, greeting) => {
+                          const regions = communityGreetings.reduce((acc: Record<string, number>, greeting: any) => {
                             const region = greeting.locationName?.split(',').pop()?.trim() || 'Unknown';
                             acc[region] = (acc[region] || 0) + 1;
                             return acc;
