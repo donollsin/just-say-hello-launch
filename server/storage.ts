@@ -9,11 +9,11 @@ import {
   InsertComment,
   EarthSongCircle,
   InsertEarthSongCircle,
-  CircleBooking,
-  InsertCircleBooking
+  CircleConnection,
+  InsertCircleConnection
 } from "@shared/schema";
 import { db } from "./db";
-import { plantGreetings, challengeProgress, users, comments, earthSongCircles, circleBookings } from "@shared/schema";
+import { plantGreetings, challengeProgress, users, comments, earthSongCircles, circleConnections } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
@@ -42,17 +42,13 @@ export interface IStorage {
   getCommentsByGreeting(greetingId: number): Promise<Comment[]>;
   createComment(comment: InsertComment): Promise<Comment>;
 
-  // EarthSong Circles (Member-only feature)
-  getAllEarthSongCircles(): Promise<EarthSongCircle[]>;
-  getEarthSongCircleById(id: number): Promise<EarthSongCircle | undefined>;
-  createEarthSongCircle(circle: InsertEarthSongCircle): Promise<EarthSongCircle>;
-  updateEarthSongCircle(id: number, updates: Partial<InsertEarthSongCircle>): Promise<EarthSongCircle>;
+  // Plant Attunement Sessions (Member-only feature)
+  getAllPlantAttunementSessions(): Promise<EarthSongCircle[]>;
+  getPlantAttunementSessionById(id: number): Promise<EarthSongCircle | undefined>;
+  createPlantAttunementSession(session: InsertEarthSongCircle): Promise<EarthSongCircle>;
   
-  // Circle Bookings
-  getCircleBookings(circleId: number): Promise<CircleBooking[]>;
-  getUserBookings(userId: number): Promise<CircleBooking[]>;
-  createCircleBooking(booking: InsertCircleBooking): Promise<CircleBooking>;
-  cancelCircleBooking(bookingId: number): Promise<void>;
+  // Plant Connection Requests
+  createPlantConnectionRequest(connection: InsertCircleConnection): Promise<CircleConnection>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -186,55 +182,31 @@ export class DatabaseStorage implements IStorage {
     return comment;
   }
 
-  // EarthSong Circles methods
-  async getAllEarthSongCircles(): Promise<EarthSongCircle[]> {
+  // Plant Attunement Sessions methods
+  async getAllPlantAttunementSessions(): Promise<EarthSongCircle[]> {
     return await db.select().from(earthSongCircles).where(eq(earthSongCircles.isActive, true));
   }
 
-  async getEarthSongCircleById(id: number): Promise<EarthSongCircle | undefined> {
-    const [circle] = await db.select().from(earthSongCircles).where(eq(earthSongCircles.id, id));
-    return circle || undefined;
+  async getPlantAttunementSessionById(id: number): Promise<EarthSongCircle | undefined> {
+    const [session] = await db.select().from(earthSongCircles).where(eq(earthSongCircles.id, id));
+    return session || undefined;
   }
 
-  async createEarthSongCircle(insertCircle: InsertEarthSongCircle): Promise<EarthSongCircle> {
-    const [circle] = await db
+  async createPlantAttunementSession(insertSession: InsertEarthSongCircle): Promise<EarthSongCircle> {
+    const [session] = await db
       .insert(earthSongCircles)
-      .values(insertCircle)
+      .values(insertSession)
       .returning();
-    return circle;
+    return session;
   }
 
-  async updateEarthSongCircle(id: number, updates: Partial<InsertEarthSongCircle>): Promise<EarthSongCircle> {
-    const [circle] = await db
-      .update(earthSongCircles)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(earthSongCircles.id, id))
+  // Plant Connection Requests methods
+  async createPlantConnectionRequest(insertConnection: InsertCircleConnection): Promise<CircleConnection> {
+    const [connection] = await db
+      .insert(circleConnections)
+      .values(insertConnection)
       .returning();
-    return circle;
-  }
-
-  // Circle Bookings methods
-  async getCircleBookings(circleId: number): Promise<CircleBooking[]> {
-    return await db.select().from(circleBookings).where(eq(circleBookings.circleId, circleId));
-  }
-
-  async getUserBookings(userId: number): Promise<CircleBooking[]> {
-    return await db.select().from(circleBookings).where(eq(circleBookings.participantId, userId));
-  }
-
-  async createCircleBooking(insertBooking: InsertCircleBooking): Promise<CircleBooking> {
-    const [booking] = await db
-      .insert(circleBookings)
-      .values(insertBooking)
-      .returning();
-    return booking;
-  }
-
-  async cancelCircleBooking(bookingId: number): Promise<void> {
-    await db
-      .update(circleBookings)
-      .set({ status: "cancelled" })
-      .where(eq(circleBookings.id, bookingId));
+    return connection;
   }
 }
 

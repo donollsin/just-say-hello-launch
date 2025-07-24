@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, varchar, index, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, varchar, index, jsonb, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -26,27 +26,32 @@ export const comments = pgTable("comments", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// EarthSong Circles - Member-only one-on-one connections
+// EarthSong Circles - Plant Attunement & Communication Sessions
 export const earthSongCircles = pgTable("earthsong_circles", {
   id: serial("id").primaryKey(),
   hostId: integer("host_id").references(() => users.id).notNull(),
+  hostName: text("host_name").notNull(),
   title: text("title").notNull(),
-  description: text("description"),
-  availableSlots: jsonb("available_slots").notNull(), // Array of {date, time, duration} objects
+  description: text("description").notNull(),
+  focusArea: varchar("focus_area", { length: 100 }).notNull(), // Plant Communication, Tree Attunement, etc.
+  availableDate: date("available_date").notNull(),
+  availableTime: varchar("available_time", { length: 50 }).notNull(), // "2:00 PM - 3:00 PM EST"
+  meetingType: varchar("meeting_type", { length: 20 }).default("video_call"), // video_call, phone, in_person
+  contactEmail: varchar("contact_email", { length: 255 }).notNull(),
+  maxParticipants: integer("max_participants").default(1), // Usually one-on-one
   isActive: boolean("is_active").default(true),
-  maxParticipants: integer("max_participants").default(1), // One-on-one = 1
   createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Bookings for EarthSong Circles
-export const circleBookings = pgTable("circle_bookings", {
+// Simple connection requests for plant attunement sessions
+export const circleConnections = pgTable("circle_connections", {
   id: serial("id").primaryKey(),
   circleId: integer("circle_id").references(() => earthSongCircles.id).notNull(),
-  participantId: integer("participant_id").references(() => users.id).notNull(),
-  selectedSlot: jsonb("selected_slot").notNull(), // The specific slot they booked
-  status: varchar("status", { length: 20 }).default("confirmed"), // confirmed, cancelled
-  contactInfo: text("contact_info"), // How they'll connect (email, zoom link, etc.)
+  requesterId: integer("requester_id").references(() => users.id).notNull(),
+  requesterName: text("requester_name").notNull(),
+  requesterEmail: varchar("requester_email", { length: 255 }).notNull(),
+  personalMessage: text("personal_message"), // Optional message about their plant connection interest
+  status: varchar("status", { length: 20 }).default("pending"), // pending, accepted, completed
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -113,7 +118,7 @@ export const insertEarthSongCircleSchema = createInsertSchema(earthSongCircles).
   updatedAt: true,
 });
 
-export const insertCircleBookingSchema = createInsertSchema(circleBookings).omit({
+export const insertCircleConnectionSchema = createInsertSchema(circleConnections).omit({
   id: true,
   createdAt: true,
 });
@@ -142,5 +147,5 @@ export type InsertComment = z.infer<typeof insertCommentSchema>;
 export type Comment = typeof comments.$inferSelect;
 export type InsertEarthSongCircle = z.infer<typeof insertEarthSongCircleSchema>;
 export type EarthSongCircle = typeof earthSongCircles.$inferSelect;
-export type InsertCircleBooking = z.infer<typeof insertCircleBookingSchema>;
-export type CircleBooking = typeof circleBookings.$inferSelect;
+export type InsertCircleConnection = z.infer<typeof insertCircleConnectionSchema>;
+export type CircleConnection = typeof circleConnections.$inferSelect;

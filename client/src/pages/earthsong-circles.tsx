@@ -17,7 +17,7 @@ import {
   MapPin,
   Crown
 } from "lucide-react";
-import type { EarthSongCircle, CircleBooking } from "@shared/schema";
+import type { EarthSongCircle, CircleConnection } from "@shared/schema";
 
 export default function EarthSongCircles() {
   const [, setLocation] = useLocation();
@@ -30,41 +30,33 @@ export default function EarthSongCircles() {
   
   console.log('EarthSong Circles - Demo member status:', isMember);
 
-  // Fetch EarthSong Circles (member-only)
-  const { data: circles = [], isLoading } = useQuery({
-    queryKey: ['/api/earthsong-circles'],
+  // Fetch Plant Attunement Sessions (member-only)
+  const { data: sessions = [], isLoading } = useQuery({
+    queryKey: ['/api/plant-attunement-sessions'],
     enabled: isMember,
     retry: false,
   });
 
-  // Fetch user's bookings
-  const { data: myBookings = [] } = useQuery({
-    queryKey: ['/api/my-bookings'],
-    enabled: isMember,
-    retry: false,
-  });
-
-  // Book a circle slot
-  const bookCircleMutation = useMutation({
-    mutationFn: async ({ circleId, slot }: { circleId: number; slot: any }) => {
-      await apiRequest("POST", "/api/circle-bookings", {
-        circleId,
-        selectedSlot: slot,
-        contactInfo: "Contact via platform messaging"
+  // Connect to a plant attunement session
+  const connectMutation = useMutation({
+    mutationFn: async ({ sessionId, message }: { sessionId: number; message: string }) => {
+      await apiRequest("POST", "/api/request-plant-connection", {
+        sessionId,
+        personalMessage: message,
+        contactEmail: "member.demo@earthsong.org" // In real app, get from user profile
       });
     },
     onSuccess: () => {
       toast({
-        title: "Booking Confirmed!",
-        description: "Your EarthSong Circle connection has been booked. The host will be in touch soon.",
+        title: "Connection Request Sent!",
+        description: "The host will receive your message and contact you to arrange the plant attunement session.",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/my-bookings'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/earthsong-circles'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/plant-attunement-sessions'] });
     },
     onError: () => {
       toast({
-        title: "Booking Failed",
-        description: "Unable to book this slot. Please try again.",
+        title: "Request Failed",
+        description: "Unable to send connection request. Please try again.",
         variant: "destructive",
       });
     },

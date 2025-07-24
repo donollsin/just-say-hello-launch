@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPlantGreetingSchema, insertChallengeProgressSchema, registerUserSchema, loginUserSchema, insertEarthSongCircleSchema, insertCircleBookingSchema } from "@shared/schema";
+import { insertPlantGreetingSchema, insertChallengeProgressSchema, registerUserSchema, loginUserSchema, insertEarthSongCircleSchema, insertCircleConnectionSchema } from "@shared/schema";
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import Stripe from "stripe";
 

@@ -46,14 +46,19 @@ The application follows a full-stack architecture with:
 - **Middleware**: Request logging, JSON parsing, error handling
 
 ### Database Schema
-Two main entities:
-1. **Plant Greetings**: Records of user interactions with plants (day, plant number, photo, reflection)
-2. **Challenge Progress**: User's overall progress through the 3-day experience
+Core entities:
+1. **Plant Greetings**: Records of user interactions with plants (day, plant number, photo, reflection, location)
+2. **Challenge Progress**: User's overall progress through the 3-day experience  
+3. **Users**: Member accounts with Stripe subscription management
+4. **Comments**: Member-only commenting on plant greetings
+5. **Plant Attunement Circles**: Member-hosted plant communication sessions
+6. **Circle Connections**: Connection requests between members for plant attunement sessions
 
 ### External Integrations
-- **Stripe**: Payment processing for donations
-- **Camera API**: Browser-native photo capture
-- **Neon Database**: Serverless PostgreSQL hosting
+- **Stripe**: Payment processing for membership subscriptions ($20/month, $90/year)
+- **Camera API**: Browser-native photo capture for plant greeting photos
+- **Neon Database**: Serverless PostgreSQL hosting for user data and plant connections
+- **Plant Attunement Circles**: Member-only feature for scheduling plant communication sessions
 
 ## Data Flow
 
@@ -117,6 +122,13 @@ Two main entities:
 
 ```
 Changelog:
+- July 24, 2025. Completed Plant Attunement Circles feature transformation
+  * Redesigned EarthSong Circles to focus specifically on plant communication and tree attunement
+  * Updated database schema from generic bookings to plant connection requests
+  * Created new Plant Attunement Circles page with member-only access and demo access option
+  * Added sample plant attunement sessions (Tree Communication, Flower Essence, Herb Garden)
+  * Updated home page navigation to reflect plant-focused community features
+  * Simplified connection flow - members request connections and hosts contact via email
 - July 23, 2025. Successfully implemented direct-to-Stripe checkout flow
   * Created `/quick-checkout` page combining registration + payment in one step
   * Built `/api/quick-checkout` endpoint for streamlined user creation and subscription setup
