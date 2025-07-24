@@ -236,146 +236,109 @@ export default function Gallery() {
                       </div>
                     </div>
                     
-                    {/* Interactive Map with Custom Markers */}
-                    <div className="w-full h-80 rounded-lg overflow-hidden border border-sage/20 relative">
-                      {(() => {
-                        // Create bounding box that includes user location and nearby community greetings
-                        const nearbyGreetings = communityGreetings.filter(g => 
-                          Math.abs(parseFloat(g.latitude) - userLocation.latitude) < 0.5 && 
-                          Math.abs(parseFloat(g.longitude) - userLocation.longitude) < 0.5
-                        );
-                        
-                        const allLatitudes = [userLocation.latitude, ...nearbyGreetings.map(g => parseFloat(g.latitude))];
-                        const allLongitudes = [userLocation.longitude, ...nearbyGreetings.map(g => parseFloat(g.longitude))];
-                        
-                        // Use mapCenter if set, otherwise use bounding box
-                        let minLat, maxLat, minLon, maxLon;
-                        
-                        if (mapCenter) {
-                          // Center on specific location with smaller zoom
-                          const zoom = 0.005;
-                          minLat = mapCenter.lat - zoom;
-                          maxLat = mapCenter.lat + zoom;
-                          minLon = mapCenter.lng - zoom;
-                          maxLon = mapCenter.lng + zoom;
-                        } else {
-                          // Use bounding box for all locations
-                          minLat = Math.min(...allLatitudes) - 0.02;
-                          maxLat = Math.max(...allLatitudes) + 0.02;
-                          minLon = Math.min(...allLongitudes) - 0.02;
-                          maxLon = Math.max(...allLongitudes) + 0.02;
-                        }
-                        
-                        // Create custom markers with onclick handlers
-                        const mapId = "community-map-" + Date.now();
-                        
-                        return (
-                          <div className="relative w-full h-full">
-                            <iframe
-                              id={mapId}
-                              src={`https://www.openstreetmap.org/export/embed.html?bbox=${minLon},${minLat},${maxLon},${maxLat}&layer=mapnik`}
-                              width="100%"
-                              height="100%"
-                              style={{ border: 0 }}
-                              title="Your Location and Community Plant Greetings"
-                              allowFullScreen
-                            />
-                            
-                            {/* Custom overlay markers */}
-                            <div className="absolute inset-0 pointer-events-none">
-                              {/* User location marker */}
-                              <div 
-                                className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-auto cursor-pointer z-10"
-                                style={{
-                                  left: `${((userLocation.longitude - minLon) / (maxLon - minLon)) * 100}%`,
-                                  top: `${((maxLat - userLocation.latitude) / (maxLat - minLat)) * 100}%`
-                                }}
-                                title="Your Location"
-                              >
-                                <div className="bg-blue-600 rounded-full p-1 shadow-lg border-2 border-white">
-                                  <MapPin className="w-4 h-4 text-white" />
-                                </div>
-                              </div>
-                              
-                              {/* Community greeting markers */}
-                              {nearbyGreetings.map((greeting) => (
-                                <div
-                                  key={greeting.id}
-                                  className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-auto cursor-pointer z-10 hover:scale-110 transition-transform"
-                                  style={{
-                                    left: `${((parseFloat(greeting.longitude) - minLon) / (maxLon - minLon)) * 100}%`,
-                                    top: `${((maxLat - parseFloat(greeting.latitude)) / (maxLat - minLat)) * 100}%`
-                                  }}
-                                  onClick={() => setSelectedGreeting(greeting)}
-                                  title={`${greeting.locationName} - Day ${greeting.day}, Plant ${greeting.plantNumber}`}
-                                >
-                                  <div className="bg-green-600 rounded-full p-1 shadow-lg border-2 border-white">
-                                    <Leaf className="w-4 h-4 text-white" />
-                                  </div>
-                                </div>
-                              ))}
+                    {/* Fast-Loading Location Grid */}
+                    <div className="w-full rounded-lg border border-sage/20 bg-gradient-to-br from-sage/5 to-earth/5 p-6">
+                      <div className="space-y-4">
+                        {/* Your Location */}
+                        <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+                            <div>
+                              <p className="font-medium text-forest text-sm">Your Location</p>
+                              <p className="text-xs text-leaf/70">
+                                {userLocation.city && userLocation.country 
+                                  ? `${userLocation.city}, ${userLocation.country}`
+                                  : `${userLocation.latitude.toFixed(4)}, ${userLocation.longitude.toFixed(4)}`
+                                }
+                              </p>
                             </div>
                           </div>
-                        );
-                      })()}
-                    </div>
-                    
-                    {/* Nearby Community Greetings List */}
-                    <div className="space-y-2">
-                      <h3 className="text-sm font-medium text-forest flex items-center">
-                        <Leaf className="w-4 h-4 mr-2 text-green-600" />
-                        Nearby Community Greetings
-                      </h3>
-                      {(() => {
-                        const nearbyGreetings = communityGreetings.filter(g => 
-                          Math.abs(parseFloat(g.latitude) - userLocation.latitude) < 0.5 && 
-                          Math.abs(parseFloat(g.longitude) - userLocation.longitude) < 0.5
-                        );
-                        
-                        if (nearbyGreetings.length === 0) {
-                          return (
-                            <p className="text-xs text-leaf/60 italic">
-                              No community greetings in your area yet. Be the first to share!
-                            </p>
-                          );
-                        }
-                        
-                        return (
-                          <div className="max-h-40 overflow-y-auto space-y-2">
-                            {nearbyGreetings.slice(0, 5).map((greeting) => (
-                              <div
+                        </div>
+
+                        {/* Community Plant Connections */}
+                        <div className="space-y-2">
+                          <h4 className="font-medium text-forest text-sm mb-3">Community Plant Connections</h4>
+                          {communityGreetings.slice(0, 6).map((greeting: PlantGreeting) => {
+                            const distance = userLocation ? 
+                              Math.sqrt(
+                                Math.pow(parseFloat(greeting.latitude) - userLocation.latitude, 2) + 
+                                Math.pow(parseFloat(greeting.longitude) - userLocation.longitude, 2)
+                              ) * 69 : 0; // Rough miles conversion
+                            
+                            return (
+                              <div 
                                 key={greeting.id}
-                                className="bg-sage/5 rounded-lg p-3 cursor-pointer hover:bg-sage/10 transition-colors"
+                                className="flex items-center justify-between p-3 bg-white rounded-lg border border-sage/10 hover:shadow-sm cursor-pointer transition-shadow"
                                 onClick={() => {
                                   setSelectedGreeting(greeting);
-                                  // Center map on the selected greeting
-                                  setMapCenter({
-                                    lat: parseFloat(greeting.latitude),
-                                    lng: parseFloat(greeting.longitude)
-                                  });
+                                  setMapCenter({ lat: parseFloat(greeting.latitude), lng: parseFloat(greeting.longitude) });
                                 }}
                               >
-                                <div className="flex items-center justify-between">
-                                  <div>
-                                    <p className="text-sm font-medium text-forest">
-                                      {greeting.locationName || 'Unknown Location'}
+                                <div className="flex items-center space-x-3">
+                                  <div className="w-3 h-3 bg-green-600 rounded-full"></div>
+                                  <div className="min-w-0 flex-1">
+                                    <p className="font-medium text-forest text-sm truncate">
+                                      {greeting.locationName}
                                     </p>
-                                    <p className="text-xs text-leaf/60">
+                                    <p className="text-xs text-leaf/70 truncate">
                                       Day {greeting.day} • Plant {greeting.plantNumber}
+                                      {distance > 0 && ` • ${distance.toFixed(0)} miles away`}
                                     </p>
                                   </div>
-                                  <Leaf className="w-4 h-4 text-green-600" />
+                                </div>
+                                <div className="flex items-center space-x-2 text-leaf/50">
+                                  <MessageSquare className="w-3 h-3" />
+                                  <Calendar className="w-3 h-3" />
                                 </div>
                               </div>
-                            ))}
-                            {nearbyGreetings.length > 5 && (
-                              <p className="text-xs text-leaf/60 text-center">
-                                And {nearbyGreetings.length - 5} more nearby greetings...
-                              </p>
-                            )}
+                            );
+                          })}
+                          
+                          {communityGreetings.length > 6 && (
+                            <div className="text-center py-2">
+                              <button 
+                                onClick={() => setShowCommunityMap(true)}
+                                className="text-sm text-sage hover:text-forest transition-colors"
+                              >
+                                View all {communityGreetings.length} plant connections →
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Alternative: Quick Map Preview */}
+                    <div className="mt-4 p-4 bg-sage/5 rounded-lg border border-sage/10">
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-medium text-forest text-sm">Global Plant Network</h4>
+                        <div className="flex items-center space-x-4 text-xs text-leaf/60">
+                          <div className="flex items-center space-x-1">
+                            <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                            <span>You</span>
                           </div>
-                        );
-                      })()}
+                          <div className="flex items-center space-x-1">
+                            <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                            <span>Community</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-center">
+                        {(() => {
+                          const regions = communityGreetings.reduce((acc, greeting) => {
+                            const region = greeting.locationName?.split(',').pop()?.trim() || 'Unknown';
+                            acc[region] = (acc[region] || 0) + 1;
+                            return acc;
+                          }, {} as Record<string, number>);
+                          
+                          return Object.entries(regions).slice(0, 6).map(([region, count]) => (
+                            <div key={region} className="p-2 bg-white rounded border border-sage/10">
+                              <div className="text-xs font-medium text-forest">{region}</div>
+                              <div className="text-xs text-leaf/60">{count} connection{count !== 1 ? 's' : ''}</div>
+                            </div>
+                          ));
+                        })()}
+                      </div>
                     </div>
                   </>
                 )}
