@@ -2,10 +2,13 @@ import { Link } from "wouter";
 import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Sprout, Heart, Settings, Gift, Camera, Users } from "lucide-react";
+import { Sprout, Heart, Settings, Gift, Camera, Users, Crown } from "lucide-react";
+import { getMembershipStatus } from "@/lib/membership";
 import logoImagePath from "@assets/A6FDE0F0-7E76-4AE5-B215-88F13F6113AC_1752185938825.png";
 
 export default function Home() {
+  const membershipStatus = getMembershipStatus();
+  
   return (
     <div className="min-h-screen bg-natural">
       <NavigationHeader />
@@ -98,6 +101,29 @@ export default function Home() {
               </CardContent>
             </Card>
           </Link>
+
+          {/* Community Access - Members Only */}
+          {membershipStatus.isActive && (
+            <Link href="/community">
+              <Card className="cursor-pointer hover:shadow-md transition-shadow border-amber-200 bg-gradient-to-r from-amber-50 to-yellow-50">
+                <CardContent className="p-6">
+                  <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
+                      <Users className="w-6 h-6 text-amber-600" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-2">
+                        <h3 className="font-nature text-lg font-semibold text-forest">Plant Community</h3>
+                        <Crown className="w-4 h-4 text-amber-600" />
+                      </div>
+                      <p className="text-sm text-leaf/60">Connect with fellow plant lovers worldwide</p>
+                      <p className="text-xs text-amber-700 mt-1">Member Access</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          )}
 
           {/* Support Mission */}
           <Link href="/donate">

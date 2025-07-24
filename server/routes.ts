@@ -176,6 +176,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Comment endpoints for member-only features
+  app.get('/api/comments/:greetingId', async (req, res) => {
+    try {
+      const greetingId = parseInt(req.params.greetingId);
+      const comments = await storage.getCommentsByGreeting(greetingId);
+      res.json(comments);
+    } catch (error: any) {
+      console.error('Error fetching comments:', error);
+      res.status(500).json({ error: 'Failed to fetch comments' });
+    }
+  });
+
+  app.post('/api/comments', async (req, res) => {
+    try {
+      const { greetingId, content } = req.body;
+      
+      if (!greetingId || !content) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // For demo purposes, use a fixed user ID (member)
+      // In a real app, you'd get this from authentication
+      const userId = 14; // Sarah Chen (active member)
+      
+      const comment = await storage.createComment({
+        greetingId: parseInt(greetingId),
+        userId,
+        content: content.trim(),
+        createdAt: new Date()
+      });
+
+      res.json(comment);
+    } catch (error: any) {
+      console.error('Error creating comment:', error);
+      res.status(500).json({ error: 'Failed to create comment' });
+    }
+  });
+
   app.get("/api/me", requireAuth, async (req, res) => {
     try {
       const user = await storage.getUserById(req.session.userId!);

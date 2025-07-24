@@ -1,151 +1,255 @@
 import { useState, useEffect } from "react";
-import { Link } from "wouter";
+import { useLocation } from "wouter";
+import { NavigationHeader } from "@/components/navigation-header";
+import { ReflectionComments } from "@/components/reflection-comments";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Home, MapPin, Camera, Users, Globe, MessageCircle, Heart } from "lucide-react";
-import { getMembershipStatus } from "@/lib/membership";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { 
+  Users, 
+  Globe, 
+  MapPin, 
+  Leaf, 
+  Heart, 
+  Calendar, 
+  MessageSquare, 
+  Crown,
+  ArrowLeft 
+} from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getMembershipStatus, requireMembership } from "@/lib/membership";
+import type { PlantGreeting } from "@/types";
 
 export default function Community() {
-  const [membershipStatus, setMembershipStatus] = useState(getMembershipStatus());
+  const [, setLocation] = useLocation();
+  const [selectedGreeting, setSelectedGreeting] = useState<PlantGreeting | null>(null);
+  const membershipStatus = getMembershipStatus();
 
+  // Redirect non-members
   useEffect(() => {
-    // Refresh membership status on component mount
-    setMembershipStatus(getMembershipStatus());
-  }, []);
+    if (!membershipStatus.isActive) {
+      setLocation("/membership");
+    }
+  }, [membershipStatus.isActive, setLocation]);
+
+  // Fetch community greetings
+  const { data: communityGreetings = [], isLoading: communityLoading } = useQuery({
+    queryKey: ['/api/community-greetings'],
+    enabled: membershipStatus.isActive
+  });
 
   if (!membershipStatus.isActive) {
-    return (
-      <div className="min-h-screen bg-natural flex items-center justify-center">
-        <div className="text-center max-w-md mx-auto px-4">
-          <h2 className="font-nature text-2xl font-bold text-forest mb-4">
-            Community Membership Required
-          </h2>
-          <p className="text-leaf/70 mb-6">
-            To share your plant greetings on the global map and connect with fellow plant lovers, you'll need an active community membership.
-          </p>
-          <Link href="/membership">
-            <Button className="bg-forest hover:bg-forest/90 mb-4">View Membership Options</Button>
-          </Link>
-          <p className="text-sm text-leaf/60">
-            Already a member? Your subscription may need to be activated.
-          </p>
-        </div>
-      </div>
-    );
+    return null; // Will redirect to membership
   }
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
 
   return (
     <div className="min-h-screen bg-natural">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b border-sage/20">
-        <div className="max-w-md mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/">
-            <Button variant="ghost" className="text-leaf hover:bg-sage/10">
-              <Home className="w-4 h-4 mr-2" />
-              Home
-            </Button>
-          </Link>
-          <Link href="/membership">
-            <Button variant="ghost" className="text-leaf hover:bg-sage/10">
-              <Users className="w-4 h-4 mr-2" />
-              Settings
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* Main Content */}
+      <NavigationHeader />
+      
       <div className="max-w-md mx-auto px-4 py-6">
-        <div className="text-center mb-6">
-          <h1 className="font-nature text-2xl text-forest mb-2">
-            Welcome to the Community!
-          </h1>
-          <p className="text-leaf/70">
-            Your membership is active. Start connecting with plants and fellow community members.
-          </p>
-          {membershipStatus.activatedAt && (
-            <p className="text-sm text-leaf/60 mt-2">
-              Member since {new Date(membershipStatus.activatedAt).toLocaleDateString()}
-            </p>
-          )}
-        </div>
-
-        {/* Quick Actions */}
-        <div className="space-y-4">
-          <Card className="shadow-lg border-sage/20">
-            <CardHeader>
-              <CardTitle className="flex items-center text-forest">
-                <Camera className="w-5 h-5 mr-2" />
-                Plant Connection Experience
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-leaf/70 mb-4">
-                Start your 3-day mindfulness challenge by connecting with plants through photography and reflection.
-              </p>
-              <Link href="/plant-experience">
-                <Button className="w-full bg-forest hover:bg-forest/90">
-                  Start Challenge
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-
-          <Card className="shadow-lg border-sage/20">
-            <CardHeader>
-              <CardTitle className="flex items-center text-forest">
-                <MapPin className="w-5 h-5 mr-2" />
-                Community Map
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-leaf/70 mb-4">
-                View plant greetings from community members around the world and share your own location-based greetings.
-              </p>
-              <Link href="/gallery">
-                <Button variant="outline" className="w-full border-forest text-forest hover:bg-forest hover:text-white">
-                  Explore Map
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-
-          <Card className="shadow-lg border-sage/20">
-            <CardHeader>
-              <CardTitle className="flex items-center text-forest">
-                <Users className="w-5 h-5 mr-2" />
-                Your Membership
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2 text-sm">
-                <p><strong>Status:</strong> <span className="text-green-600">Active</span></p>
-                {membershipStatus.activatedAt && (
-                  <p><strong>Since:</strong> {new Date(membershipStatus.activatedAt).toLocaleDateString()}</p>
-                )}
-                <p><strong>Access:</strong> Full Community</p>
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
+              <Users className="w-5 h-5 text-amber-600" />
+            </div>
+            <div>
+              <h1 className="font-nature text-xl font-bold text-forest">Plant Community</h1>
+              <div className="flex items-center space-x-2 text-sm text-amber-700">
+                <Crown className="w-3 h-3" />
+                <span>Member Access</span>
               </div>
-              <Link href="/membership">
-                <Button variant="outline" className="w-full mt-4 border-forest text-forest hover:bg-forest hover:text-white">
-                  Manage Subscription
-                </Button>
-              </Link>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLocation("/")}
+            className="border-sage/30 text-sage hover:bg-sage/10"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            Home
+          </Button>
+        </div>
+
+        {/* Welcome Message */}
+        <Card className="mb-6 bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200">
+          <CardContent className="p-4">
+            <h2 className="font-nature text-lg font-semibold text-forest mb-2">
+              Welcome to the Community!
+            </h2>
+            <p className="text-sm text-leaf/80 leading-relaxed">
+              Connect with fellow plant lovers from around the world. Explore shared reflections, 
+              comment on meaningful moments, and discover the beautiful connections others have made with nature.
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Community Stats */}
+        <div className="grid grid-cols-2 gap-4 mb-6">
+          <Card className="border-sage/20">
+            <CardContent className="p-4 text-center">
+              <div className="flex items-center justify-center mb-2">
+                <Globe className="w-5 h-5 text-forest" />
+              </div>
+              <div className="font-semibold text-forest">{communityGreetings.length}</div>
+              <div className="text-xs text-leaf/60">Shared Reflections</div>
+            </CardContent>
+          </Card>
+          <Card className="border-sage/20">
+            <CardContent className="p-4 text-center">
+              <div className="flex items-center justify-center mb-2">
+                <MessageSquare className="w-5 h-5 text-forest" />
+              </div>
+              <div className="font-semibold text-forest">Active</div>
+              <div className="text-xs text-leaf/60">Community</div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Support Section */}
-        <div className="mt-8 text-center">
-          <p className="text-sm text-leaf/60 mb-2">
-            Need help or have questions?
-          </p>
-          <a href="mailto:don@grassrootsherbalism.com">
-            <Button variant="link" className="text-forest hover:text-forest/80">
-              Contact Support
-            </Button>
-          </a>
+        {/* Community Greetings */}
+        <Card className="border-sage/20">
+          <CardContent className="p-6">
+            <div className="flex items-center space-x-2 mb-4">
+              <Leaf className="w-5 h-5 text-forest" />
+              <h3 className="font-nature text-lg font-semibold text-forest">
+                Recent Plant Connections
+              </h3>
+            </div>
+
+            {communityLoading ? (
+              <div className="text-center py-8 text-leaf/60">
+                Loading community reflections...
+              </div>
+            ) : communityGreetings.length === 0 ? (
+              <div className="text-center py-8">
+                <Leaf className="w-8 h-8 mx-auto mb-3 text-sage/50" />
+                <p className="text-leaf/60 text-sm">
+                  No community reflections yet. Be the first to share!
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {communityGreetings.map((greeting: PlantGreeting) => (
+                  <Card 
+                    key={greeting.id}
+                    className="cursor-pointer hover:shadow-md transition-shadow border-sage/10"
+                    onClick={() => setSelectedGreeting(greeting)}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex space-x-3">
+                        {greeting.photoPath && (
+                          <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+                            <img
+                              src={greeting.photoPath}
+                              alt={`Plant connection`}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <MapPin className="w-3 h-3 text-sage flex-shrink-0" />
+                            <span className="text-xs text-leaf/70 truncate">
+                              {greeting.locationName}
+                            </span>
+                          </div>
+                          <p className="text-sm text-leaf/80 line-clamp-2 mb-2">
+                            {greeting.reflection}
+                          </p>
+                          <div className="flex items-center justify-between text-xs text-leaf/50">
+                            <div className="flex items-center space-x-2">
+                              <Calendar className="w-3 h-3" />
+                              <span>Day {greeting.day} • Plant {greeting.plantNumber}</span>
+                            </div>
+                            <span>{formatDate(greeting.createdAt)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Quick Access Links */}
+        <div className="mt-6 space-y-3">
+          <Button
+            variant="outline"
+            className="w-full border-sage/30 text-sage hover:bg-sage/10"
+            onClick={() => setLocation("/gallery")}
+          >
+            <Heart className="w-4 h-4 mr-2" />
+            View Your Garden Gallery
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full border-forest/30 text-forest hover:bg-forest/10"
+            onClick={() => setLocation("/daily-greeting")}
+          >
+            <Leaf className="w-4 h-4 mr-2" />
+            Share a New Plant Connection
+          </Button>
         </div>
       </div>
+
+      {/* Greeting Detail Modal with Comments */}
+      {selectedGreeting && (
+        <Dialog open={!!selectedGreeting} onOpenChange={() => setSelectedGreeting(null)}>
+          <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-forest font-nature">
+                Community Plant Connection
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="text-sm text-leaf/70">
+                <div className="flex items-center space-x-2 mb-2">
+                  <MapPin className="w-4 h-4 text-sage" />
+                  <span>{selectedGreeting.locationName}</span>
+                </div>
+                <div className="flex items-center space-x-2 mb-3">
+                  <Calendar className="w-4 h-4 text-sage" />
+                  <span>Day {selectedGreeting.day} • Plant {selectedGreeting.plantNumber}</span>
+                </div>
+              </div>
+              
+              {selectedGreeting.photoPath && (
+                <div className="aspect-square rounded-lg overflow-hidden">
+                  <img
+                    src={selectedGreeting.photoPath}
+                    alt={`Plant ${selectedGreeting.plantNumber} from day ${selectedGreeting.day}`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              
+              {selectedGreeting.reflection && (
+                <ReflectionComments 
+                  greetingId={selectedGreeting.id} 
+                  reflection={selectedGreeting.reflection}
+                />
+              )}
+              
+              <div className="text-center">
+                <p className="text-xs text-leaf/60">
+                  Shared by a fellow plant lover • {formatDate(selectedGreeting.createdAt)}
+                </p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
