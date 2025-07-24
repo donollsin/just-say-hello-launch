@@ -194,47 +194,29 @@ export default function Gallery() {
               </div>
             </div>
             
-            {locationLoading ? (
+            {communityLoading ? (
               <div className="flex items-center justify-center py-8 text-leaf/60">
                 <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                <span>Finding your location...</span>
+                <span>Loading community greetings...</span>
               </div>
-            ) : locationError ? (
-              <div className="text-center py-8">
-                <p className="text-leaf/60 text-sm mb-4">{locationError}</p>
-                <Button 
-                  onClick={getCurrentLocation}
-                  variant="outline"
-                  className="border-sage/30"
-                >
-                  Try Again
-                </Button>
-              </div>
-            ) : userLocation ? (
+            ) : (
               <div className="space-y-4">
-                {communityLoading ? (
-                  <div className="flex items-center justify-center py-8 text-leaf/60">
-                    <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                    <span>Loading community greetings...</span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="bg-sage/10 rounded-lg p-4">
-                      <div className="text-center">
-                        <div className="flex items-center justify-center space-x-2 mb-2">
-                          <Users className="w-5 h-5 text-forest" />
-                          <p className="text-forest font-medium">
-                            Plant Connection Community
-                          </p>
-                        </div>
-                        <p className="text-sm text-leaf/60">
-                          You are in {userLocation.city && userLocation.country 
-                            ? `${userLocation.city}, ${userLocation.country}`
-                            : 'your current location'
-                          } • {communityGreetings.length} shared greetings worldwide
-                        </p>
-                      </div>
+                <div className="bg-sage/10 rounded-lg p-4">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center space-x-2 mb-2">
+                      <Users className="w-5 h-5 text-forest" />
+                      <p className="text-forest font-medium">
+                        Plant Connection Community
+                      </p>
                     </div>
+                    <p className="text-sm text-leaf/60">
+                      {communityGreetings.length} shared greetings worldwide
+                      {userLocation && userLocation.city && userLocation.country && 
+                        ` • You are in ${userLocation.city}, ${userLocation.country}`
+                      }
+                    </p>
+                  </div>
+                </div>
                     
                     {/* Fast-Loading Location Grid */}
                     <div className="w-full rounded-lg border border-sage/20 bg-gradient-to-br from-sage/5 to-earth/5 p-6">
@@ -263,7 +245,7 @@ export default function Gallery() {
                               Math.sqrt(
                                 Math.pow(parseFloat(greeting.latitude) - userLocation.latitude, 2) + 
                                 Math.pow(parseFloat(greeting.longitude) - userLocation.longitude, 2)
-                              ) * 69 : 0; // Rough miles conversion
+                              ) * 69 : null; // Rough miles conversion
                             
                             return (
                               <div 
@@ -282,7 +264,7 @@ export default function Gallery() {
                                     </p>
                                     <p className="text-xs text-leaf/70 truncate">
                                       Day {greeting.day} • Plant {greeting.plantNumber}
-                                      {distance > 0 && ` • ${distance.toFixed(0)} miles away`}
+                                      {distance && distance > 0 && ` • ${distance.toFixed(0)} miles away`}
                                     </p>
                                   </div>
                                 </div>
@@ -340,18 +322,21 @@ export default function Gallery() {
                         })()}
                       </div>
                     </div>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-leaf/60 text-sm mb-4">Enable location access to see your garden on the map</p>
-                <Button 
-                  onClick={getCurrentLocation}
-                  className="bg-forest hover:bg-forest/90"
-                >
-                  Enable Location
-                </Button>
+                    
+                    {/* Optional location button - doesn't block community access */}
+                    {!userLocation && (
+                      <div className="text-center py-2">
+                        <Button 
+                          onClick={getCurrentLocation}
+                          variant="outline"
+                          size="sm"
+                          className="text-xs text-sage border-sage/30"
+                        >
+                          <MapPin className="w-3 h-3 mr-1" />
+                          Get My Location for Distances
+                        </Button>
+                      </div>
+                    )}
               </div>
             )}
           </CardContent>
