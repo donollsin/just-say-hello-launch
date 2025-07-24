@@ -25,8 +25,17 @@ export default function EarthSongCircles() {
   const queryClient = useQueryClient();
   const [showCreateForm, setShowCreateForm] = useState(false);
 
-  // Check membership status - for demo purposes, always show as non-member initially
-  const isMember = false; // This will show the membership prompt
+  // Check membership status via user session
+  const { data: userSession } = useQuery({
+    queryKey: ['/api/me'],
+    retry: false,
+  });
+
+  // User has active membership if subscription status is 'active'
+  const isMember = userSession?.user?.subscriptionStatus === 'active';
+  
+  console.log('EarthSong Circles - User session:', userSession);
+  console.log('EarthSong Circles - Is member:', isMember);
 
   // Fetch EarthSong Circles (member-only)
   const { data: circles = [], isLoading } = useQuery({

@@ -197,7 +197,7 @@ export default function Community() {
             className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium"
           >
             <Crown className="w-4 h-4 mr-2" />
-            EarthSong Circles - Members Only
+            {membershipStatus.isActive ? 'EarthSong Circles' : 'EarthSong Circles - Upgrade Required'}
           </Button>
           <Button
             variant="outline"
