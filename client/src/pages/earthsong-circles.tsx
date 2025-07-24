@@ -25,17 +25,10 @@ export default function EarthSongCircles() {
   const queryClient = useQueryClient();
   const [showCreateForm, setShowCreateForm] = useState(false);
 
-  // Check membership status via user session
-  const { data: userSession } = useQuery({
-    queryKey: ['/api/me'],
-    retry: false,
-  });
-
-  // User has active membership if subscription status is 'active'
-  const isMember = userSession?.user?.subscriptionStatus === 'active';
+  // For demo purposes, simulate membership access via localStorage or show upgrade prompt
+  const isMember = localStorage.getItem('demoMembership') === 'active';
   
-  console.log('EarthSong Circles - User session:', userSession);
-  console.log('EarthSong Circles - Is member:', isMember);
+  console.log('EarthSong Circles - Demo member status:', isMember);
 
   // Fetch EarthSong Circles (member-only)
   const { data: circles = [], isLoading } = useQuery({
@@ -102,13 +95,25 @@ export default function EarthSongCircles() {
               Connect one-on-one with fellow plant lovers through meaningful conversations 
               about nature, mindfulness, and plant wisdom. Available exclusively for members.
             </p>
-            <Button 
-              onClick={() => setLocation('/membership')}
-              className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium"
-            >
-              <Crown className="w-4 h-4 mr-2" />
-              Become a Member
-            </Button>
+            <div className="space-y-3">
+              <Button 
+                onClick={() => setLocation('/membership')}
+                className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium"
+              >
+                <Crown className="w-4 h-4 mr-2" />
+                Become a Member
+              </Button>
+              <Button 
+                onClick={() => {
+                  localStorage.setItem('demoMembership', 'active');
+                  window.location.reload();
+                }}
+                variant="outline"
+                className="w-full border-amber-300 text-amber-700 hover:bg-amber-50"
+              >
+                Demo Access (For Testing)
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>

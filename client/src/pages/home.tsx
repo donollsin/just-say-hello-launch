@@ -8,6 +8,7 @@ import logoImagePath from "@assets/A6FDE0F0-7E76-4AE5-B215-88F13F6113AC_17521859
 
 export default function Home() {
   const membershipStatus = getMembershipStatus();
+  const demoMembershipActive = localStorage.getItem('demoMembership') === 'active';
   
   return (
     <div className="min-h-screen bg-natural">
@@ -153,6 +154,30 @@ export default function Home() {
                   <div className="flex-1">
                     <h3 className="font-nature text-lg font-semibold text-forest">Settings</h3>
                     <p className="text-sm text-leaf/60">Customize your experience and preferences</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          {/* EarthSong Circles - Always show to demo the feature */}
+          <Link href="/earthsong-circles">
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-amber-100 bg-gradient-to-r from-amber-50 to-yellow-50">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-500 rounded-full flex items-center justify-center">
+                    <Crown className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-2">
+                      <h3 className="font-nature text-lg font-semibold text-amber-700">EarthSong Circles</h3>
+                      <div className="bg-amber-200 text-amber-800 text-xs px-2 py-1 rounded-full font-medium">
+                        {demoMembershipActive ? 'DEMO ACCESS' : 'PREMIUM'}
+                      </div>
+                    </div>
+                    <p className="text-sm text-amber-600/80">
+                      One-on-one plant lover connections {demoMembershipActive ? '• Access granted' : '• Membership required'}
+                    </p>
                   </div>
                 </div>
               </CardContent>
