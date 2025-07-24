@@ -26,6 +26,30 @@ export const comments = pgTable("comments", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// EarthSong Circles - Member-only one-on-one connections
+export const earthSongCircles = pgTable("earthsong_circles", {
+  id: serial("id").primaryKey(),
+  hostId: integer("host_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  availableSlots: jsonb("available_slots").notNull(), // Array of {date, time, duration} objects
+  isActive: boolean("is_active").default(true),
+  maxParticipants: integer("max_participants").default(1), // One-on-one = 1
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Bookings for EarthSong Circles
+export const circleBookings = pgTable("circle_bookings", {
+  id: serial("id").primaryKey(),
+  circleId: integer("circle_id").references(() => earthSongCircles.id).notNull(),
+  participantId: integer("participant_id").references(() => users.id).notNull(),
+  selectedSlot: jsonb("selected_slot").notNull(), // The specific slot they booked
+  status: varchar("status", { length: 20 }).default("confirmed"), // confirmed, cancelled
+  contactInfo: text("contact_info"), // How they'll connect (email, zoom link, etc.)
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const challengeProgress = pgTable("challenge_progress", {
   id: serial("id").primaryKey(),
   currentDay: integer("current_day").notNull().default(1),
@@ -83,6 +107,17 @@ export const insertCommentSchema = createInsertSchema(comments).omit({
   createdAt: true,
 });
 
+export const insertEarthSongCircleSchema = createInsertSchema(earthSongCircles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCircleBookingSchema = createInsertSchema(circleBookings).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const registerUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Valid email is required"),
@@ -105,3 +140,7 @@ export type RegisterUser = z.infer<typeof registerUserSchema>;
 export type LoginUser = z.infer<typeof loginUserSchema>;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
 export type Comment = typeof comments.$inferSelect;
+export type InsertEarthSongCircle = z.infer<typeof insertEarthSongCircleSchema>;
+export type EarthSongCircle = typeof earthSongCircles.$inferSelect;
+export type InsertCircleBooking = z.infer<typeof insertCircleBookingSchema>;
+export type CircleBooking = typeof circleBookings.$inferSelect;

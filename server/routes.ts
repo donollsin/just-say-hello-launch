@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPlantGreetingSchema, insertChallengeProgressSchema, registerUserSchema, loginUserSchema } from "@shared/schema";
+import { insertPlantGreetingSchema, insertChallengeProgressSchema, registerUserSchema, loginUserSchema, insertEarthSongCircleSchema, insertCircleBookingSchema } from "@shared/schema";
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import Stripe from "stripe";
 
@@ -462,6 +462,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error creating comment:", error);
       res.status(500).json({ error: "Failed to create comment" });
+    }
+  });
+
+  // EarthSong Circles API - Members Only
+  app.get("/api/earthsong-circles", requireActiveMembership, async (req, res) => {
+    try {
+      const circles = await storage.getAllEarthSongCircles();
+      res.json(circles);
+    } catch (error) {
+      console.error("Error fetching EarthSong circles:", error);
+      res.status(500).json({ error: "Failed to fetch circles" });
+    }
+  });
+
+  app.post("/api/earthsong-circles", requireActiveMembership, async (req, res) => {
+    try {
+      const validatedData = insertEarthSongCircleSchema.parse({
+        ...req.body,
+        hostId: req.session.userId
+      });
+      const circle = await storage.createEarthSongCircle(validatedData);
+      res.json(circle);
+    } catch (error) {
+      console.error("Error creating EarthSong circle:", error);
+      res.status(400).json({ error: "Invalid circle data" });
+    }
+  });
+
+  app.get("/api/earthsong-circles/:id", requireActiveMembership, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid circle ID" });
+      }
+      const circle = await storage.getEarthSongCircleById(id);
+      if (!circle) {
+        return res.status(404).json({ error: "Circle not found" });
+      }
+      res.json(circle);
+    } catch (error) {
+      console.error("Error fetching circle:", error);
+      res.status(500).json({ error: "Failed to fetch circle" });
+    }
+  });
+
+  // Circle Bookings API - Members Only
+  app.get("/api/circle-bookings/:circleId", requireActiveMembership, async (req, res) => {
+    try {
+      const circleId = parseInt(req.params.circleId);
+      if (isNaN(circleId)) {
+        return res.status(400).json({ error: "Invalid circle ID" });
+      }
+      const bookings = await storage.getCircleBookings(circleId);
+      res.json(bookings);
+    } catch (error) {
+      console.error("Error fetching bookings:", error);
+      res.status(500).json({ error: "Failed to fetch bookings" });
+    }
+  });
+
+  app.get("/api/my-bookings", requireActiveMembership, async (req, res) => {
+    try {
+      const userId = req.session.userId;
+      const bookings = await storage.getUserBookings(userId);
+      res.json(bookings);
+    } catch (error) {
+      console.error("Error fetching user bookings:", error);
+      res.status(500).json({ error: "Failed to fetch bookings" });
+    }
+  });
+
+  app.post("/api/circle-bookings", requireActiveMembership, async (req, res) => {
+    try {
+      const validatedData = insertCircleBookingSchema.parse({
+        ...req.body,
+        participantId: req.session.userId
+      });
+      const booking = await storage.createCircleBooking(validatedData);
+      res.json(booking);
+    } catch (error) {
+      console.error("Error creating booking:", error);
+      res.status(400).json({ error: "Invalid booking data" });
+    }
+  });
+
+  app.delete("/api/circle-bookings/:id", requireActiveMembership, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid booking ID" });
+      }
+      await storage.cancelCircleBooking(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error cancelling booking:", error);
+      res.status(500).json({ error: "Failed to cancel booking" });
     }
   });
 

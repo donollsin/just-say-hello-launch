@@ -193,6 +193,13 @@ export default function Community() {
             View Your Garden Gallery
           </Button>
           <Button
+            onClick={() => setLocation('/earthsong-circles')}
+            className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium"
+          >
+            <Crown className="w-4 h-4 mr-2" />
+            EarthSong Circles - Members Only
+          </Button>
+          <Button
             variant="outline"
             className="w-full border-forest/30 text-forest hover:bg-forest/10"
             onClick={() => setLocation("/daily-greeting")}
