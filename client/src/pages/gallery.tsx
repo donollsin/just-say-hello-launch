@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { NavigationHeader } from '@/components/navigation-header';
+import { ReflectionComments } from '@/components/reflection-comments';
 import { Heart, ArrowLeft, MapPin, Loader2, Calendar, MessageSquare, Users, Globe, Leaf } from 'lucide-react';
 import type { PlantGreeting } from '@/types';
 import { useQuery } from '@tanstack/react-query';
@@ -536,19 +537,24 @@ export default function Gallery() {
                 </div>
               )}
               
-              {selectedGreeting.reflection && (
+              {selectedGreeting.reflection && selectedGreeting.locationName ? (
+                // Community greeting with comments
+                <ReflectionComments 
+                  greetingId={selectedGreeting.id} 
+                  reflection={selectedGreeting.reflection}
+                />
+              ) : selectedGreeting.reflection ? (
+                // Personal greeting - just show reflection
                 <div className="bg-sage/5 rounded-lg p-3">
                   <div className="flex items-center space-x-2 mb-2">
                     <MessageSquare className="w-4 h-4 text-forest" />
-                    <span className="text-sm font-medium text-forest">
-                      {selectedGreeting.locationName ? 'Reflection' : 'Your Reflection'}
-                    </span>
+                    <span className="text-sm font-medium text-forest">Your Reflection</span>
                   </div>
                   <p className="text-sm text-leaf/80 leading-relaxed italic">
                     "{selectedGreeting.reflection}"
                   </p>
                 </div>
-              )}
+              ) : null}
               
               <div className="text-center">
                 <p className="text-xs text-leaf/60">

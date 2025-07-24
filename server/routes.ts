@@ -392,6 +392,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Comment routes for members only
+  app.get("/api/comments/:greetingId", async (req, res) => {
+    try {
+      const greetingId = parseInt(req.params.greetingId);
+      const comments = await storage.getCommentsByGreeting(greetingId);
+      res.json(comments);
+    } catch (error: any) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ error: "Failed to fetch comments" });
+    }
+  });
+
+  app.post("/api/comments", requireAuth, async (req, res) => {
+    try {
+      const { greetingId, content } = req.body;
+      
+      // Check if user has active membership for commenting
+      const user = await storage.getUserById(req.session.userId!);
+      if (!user || user.subscriptionStatus !== 'active') {
+        return res.status(403).json({ error: "Active membership required for commenting" });
+      }
+
+      const comment = await storage.createComment({
+        greetingId,
+        userId: req.session.userId!,
+        content
+      });
+
+      res.json(comment);
+    } catch (error: any) {
+      console.error("Error creating comment:", error);
+      res.status(500).json({ error: "Failed to create comment" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -1,6 +1,6 @@
-import { PlantGreeting, ChallengeProgress, InsertPlantGreeting, InsertChallengeProgress, User, InsertUser } from "@shared/schema";
+import { PlantGreeting, ChallengeProgress, InsertPlantGreeting, InsertChallengeProgress, User, InsertUser, Comment, InsertComment } from "@shared/schema";
 import { db } from "./db";
-import { plantGreetings, challengeProgress, users } from "@shared/schema";
+import { plantGreetings, challengeProgress, users, comments } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
@@ -24,6 +24,10 @@ export interface IStorage {
   createUser(userData: { name: string; email: string; password: string; bio?: string }): Promise<User>;
   updateUserStripeInfo(userId: number, stripeCustomerId: string, stripeSubscriptionId?: string): Promise<User>;
   updateUserSubscriptionStatus(userId: number, status: string, plan?: string): Promise<User>;
+
+  // Comments (Member-only feature)
+  getCommentsByGreeting(greetingId: number): Promise<Comment[]>;
+  createComment(comment: InsertComment): Promise<Comment>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -142,6 +146,19 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return user;
+  }
+
+  // Comment methods for member-only features
+  async getCommentsByGreeting(greetingId: number): Promise<Comment[]> {
+    return await db.select().from(comments).where(eq(comments.greetingId, greetingId));
+  }
+
+  async createComment(insertComment: InsertComment): Promise<Comment> {
+    const [comment] = await db
+      .insert(comments)
+      .values(insertComment)
+      .returning();
+    return comment;
   }
 }
 

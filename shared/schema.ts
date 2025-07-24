@@ -4,6 +4,7 @@ import { z } from "zod";
 
 export const plantGreetings = pgTable("plant_greetings", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id), // Add user reference
   day: integer("day").notNull(),
   plantNumber: integer("plant_number").notNull(),
   photoPath: text("photo_path"),
@@ -12,6 +13,16 @@ export const plantGreetings = pgTable("plant_greetings", {
   longitude: decimal("longitude", { precision: 11, scale: 8 }),
   locationName: text("location_name"),
   isLocationShared: boolean("is_location_shared").default(false),
+  isPublic: boolean("is_public").default(true), // All reflections appear on map
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Comments table for member-only commenting
+export const comments = pgTable("comments", {
+  id: serial("id").primaryKey(),
+  greetingId: integer("greeting_id").references(() => plantGreetings.id),
+  userId: integer("user_id").references(() => users.id),
+  content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -67,6 +78,11 @@ export const insertUserSchema = createInsertSchema(users).omit({
   updatedAt: true,
 });
 
+export const insertCommentSchema = createInsertSchema(comments).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const registerUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Valid email is required"),
@@ -87,3 +103,5 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type RegisterUser = z.infer<typeof registerUserSchema>;
 export type LoginUser = z.infer<typeof loginUserSchema>;
+export type InsertComment = z.infer<typeof insertCommentSchema>;
+export type Comment = typeof comments.$inferSelect;
