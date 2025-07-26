@@ -2,13 +2,15 @@ import { Link } from "wouter";
 import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar } from "lucide-react";
+import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
+import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle } from "lucide-react";
 import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
 import logoImagePath from "@assets/A6FDE0F0-7E76-4AE5-B215-88F13F6113AC_1752185938825.png";
 
 export default function Home() {
   const membershipStatus = getMembershipStatus();
   const demoMembershipActive = localStorage.getItem('demoMembership') === 'active';
+  const { isOpen, startTutorial, closeTutorial, completeTutorial } = useOnboardingTutorial();
 
   const handleDemoAccess = () => {
     enableDemoAccess();
@@ -49,6 +51,16 @@ export default function Home() {
                 Join the Community
               </Button>
             </Link>
+
+            {/* Tutorial Button */}
+            <Button 
+              onClick={() => startTutorial()}
+              variant="outline" 
+              className="border-sage text-sage hover:bg-sage hover:text-white px-8 py-3 text-sm font-medium shadow-lg w-full"
+            >
+              <HelpCircle className="w-4 h-4 mr-2" />
+              How EarthSong Works
+            </Button>
             
             {/* Demo Access for Testers */}
             {!membershipStatus.isActive && !membershipStatus.isDemoAccess && (
@@ -248,6 +260,13 @@ export default function Home() {
           </Card>
         </div>
       </section>
+
+      {/* Onboarding Tutorial */}
+      <OnboardingTutorial
+        isOpen={isOpen}
+        onClose={closeTutorial}
+        onComplete={completeTutorial}
+      />
     </div>
   );
 }

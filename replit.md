@@ -124,6 +124,15 @@ Core entities:
 
 ```
 Changelog:
+- July 26, 2025. Created Interactive Onboarding Tutorial System
+  * Built comprehensive 7-step tutorial guiding new users through EarthSong features
+  * Auto-shows for new users after 1 second delay, skippable at any time
+  * Covers: Welcome, Plant Experience, Daily Greetings, Community, Calendar, Demo Access, Membership
+  * Progress tracking with visual indicators and step completion
+  * Tutorial can be manually triggered via "How EarthSong Works" button on home page
+  * Persistent completion state - won't auto-show again after completion
+  * Enhanced demo access placement on home page with prominent gradient styling
+  * Fixed demo access button disappearing issue with proper conditional logic
 - July 26, 2025. Created comprehensive Plant Communication Calendar system
   * Built simplified calendar where members post: date, time, timezone, location
   * Enabled direct member-to-member meeting confirmation without admin involvement
