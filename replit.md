@@ -125,11 +125,13 @@ Core entities:
 ```
 Changelog:
 - July 26, 2025. Created comprehensive Plant Communication Calendar system
-  * Built calendar where members post availability for plant communication discussions
+  * Built simplified calendar where members post: date, time, timezone, location
   * Enabled direct member-to-member meeting confirmation without admin involvement
   * Modeled after Focusmate for seamless member connections
+  * Auto-generates Jitsi Meet links upon meeting confirmation
+  * System ready for automatic email confirmations and day-of-meeting reminders
   * Added database schema for calendar slots and meeting confirmations
-  * Created dedicated calendar page with sample sessions and real-time availability
+  * Successfully tested complete meeting confirmation flow between two members
   * Focus on discussing plant communication experiences, successes, and failures
   * Goal: develop consensual reality acknowledging plant sentience and consciousness
 - July 24, 2025. Completed Plant Attunement Circles feature transformation
@@ -152,6 +154,8 @@ Changelog:
 ```
 Preferred communication style: Simple, everyday language.
 Creative problem-solving approach: Direct-to-Stripe checkout flow successfully implemented.
+Calendar design preference: Simple interface with only essential fields (date, time, timezone, location).
+Automation preference: Auto-generate meeting links and send reminders without manual intervention.
 ```
 
 ## Production Notes
