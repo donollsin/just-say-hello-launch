@@ -1,5 +1,5 @@
 export interface PlantGreeting {
-  id: number;
+  id: string | number;
   userId?: number | null;
   day: number;
   plantNumber: number;

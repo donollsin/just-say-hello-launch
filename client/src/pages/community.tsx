@@ -37,11 +37,137 @@ export default function Community() {
     }
   }, [membershipStatus.isActive, setLocation]);
 
-  // Fetch community greetings
-  const { data: communityGreetings = [], isLoading: communityLoading } = useQuery({
+  // Sample demo data for testing
+  const demoGreetings: PlantGreeting[] = [
+    {
+      id: "demo-1",
+      day: 1,
+      plantNumber: 1,
+      plantName: "Japanese Maple",
+      photoPath: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "This beautiful Japanese maple spoke to me today. Its red leaves seem to hold ancient wisdom, and I felt a deep sense of peace sitting beneath its branches.",
+      locationName: "Zen Garden, Portland",
+      createdAt: "2025-01-25T10:30:00Z"
+    },
+    {
+      id: "demo-2", 
+      day: 2,
+      plantNumber: 1,
+      plantName: "Peace Lily",
+      photoPath: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "My indoor peace lily has been my meditation companion for months. Today I noticed how its white blooms seem to glow with inner light. It reminds me to find stillness.",
+      locationName: "Home Office",
+      createdAt: "2025-01-24T14:15:00Z"
+    },
+    {
+      id: "demo-3",
+      day: 1,
+      plantNumber: 2,
+      plantName: "Ancient Oak",
+      photoPath: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "Standing next to this 200-year-old oak, I felt connected to generations past. Its massive trunk and sprawling canopy made me feel both small and part of something eternal.",
+      locationName: "Central Park, NYC",
+      createdAt: "2025-01-23T16:45:00Z"
+    },
+    {
+      id: "demo-4",
+      day: 3,
+      plantNumber: 1,
+      plantName: "Sunflower",
+      photoPath: "https://images.unsplash.com/photo-1597848212624-e19eb8b1e6c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "This towering sunflower in my neighbor's garden always turns toward the light. Today it reminded me to keep reaching for what brings me joy, no matter how far it seems.",
+      locationName: "Community Garden",
+      createdAt: "2025-01-22T08:20:00Z"
+    },
+    {
+      id: "demo-5",
+      day: 2,
+      plantNumber: 2,
+      plantName: "Lavender Bush",
+      photoPath: "https://images.unsplash.com/photo-1622318707490-e9c94f6d7f4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "The scent of this lavender instantly calms my nervous system. I spent time breathing deeply beside it, feeling my anxiety melt away with each purple bloom I touched.",
+      locationName: "Herb Garden, Berkeley",
+      createdAt: "2025-01-21T17:30:00Z"
+    },
+    {
+      id: "demo-6",
+      day: 1,
+      plantNumber: 3,
+      plantName: "Weeping Willow",
+      photoPath: "https://images.unsplash.com/photo-1520637836862-4d197d17c11a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "Sitting beneath this graceful willow by the pond, I felt held by its drooping branches. The gentle rustle of leaves created a natural symphony that brought tears of gratitude.",
+      locationName: "Riverside Park",
+      createdAt: "2025-01-20T19:00:00Z"
+    },
+    {
+      id: "demo-7",
+      day: 3,
+      plantNumber: 2,
+      plantName: "Rose Garden",
+      photoPath: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "Among dozens of roses, one deep red bloom caught my attention. Despite the thorns, I felt its message about beauty requiring protection and the courage to be vulnerable.",
+      locationName: "Botanical Gardens",
+      createdAt: "2025-01-19T12:10:00Z"
+    },
+    {
+      id: "demo-8",
+      day: 2,
+      plantNumber: 3,
+      plantName: "Pine Tree",
+      photoPath: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "This tall pine stands strong despite winter winds. Touching its rough bark, I felt its resilience and determination. It reminded me of my own ability to weather life's storms.",
+      locationName: "Mountain Trail, Colorado",
+      createdAt: "2025-01-18T11:25:00Z"
+    },
+    {
+      id: "demo-9",
+      day: 1,
+      plantNumber: 4,
+      plantName: "Fiddle Leaf Fig",
+      photoPath: "https://images.unsplash.com/photo-1545239705-1564e58b9e4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "My fiddle leaf fig has grown so tall this year. Each large leaf is unique, and today I appreciated how it purifies not just air but also my living space's energy.",
+      locationName: "Living Room",
+      createdAt: "2025-01-17T15:40:00Z"
+    },
+    {
+      id: "demo-10",
+      day: 3,
+      plantNumber: 3,
+      plantName: "Cherry Blossom Tree",
+      photoPath: "https://images.unsplash.com/photo-1522383225653-ed111181a951?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "Though the cherry blossoms have fallen, the tree's bare branches hold promise. I felt the cycle of seasons and the beauty in both bloom and dormancy.",
+      locationName: "Japanese Garden",
+      createdAt: "2025-01-16T13:55:00Z"
+    },
+    {
+      id: "demo-11",
+      day: 2,
+      plantNumber: 4,
+      plantName: "Eucalyptus Tree",
+      photoPath: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "The medicinal scent of eucalyptus cleared both my sinuses and my mind. I felt its healing properties and remembered how indigenous peoples have honored plant medicine for millennia.",
+      locationName: "Hiking Trail, California",
+      createdAt: "2025-01-15T09:15:00Z"
+    },
+    {
+      id: "demo-12",
+      day: 1,
+      plantNumber: 5,
+      plantName: "Succulent Garden",
+      photoPath: "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+      reflection: "This collection of succulents amazed me with their water-storing wisdom. Each one has adapted perfectly to survive with minimal resources - a lesson in resilience and self-sufficiency.",
+      locationName: "Desert Garden, Arizona",
+      createdAt: "2025-01-14T16:20:00Z"
+    }
+  ];
+
+  // Fetch community greetings or use demo data
+  const { data: fetchedGreetings = [], isLoading: communityLoading } = useQuery({
     queryKey: ['/api/community-greetings'],
-    enabled: membershipStatus.isActive
+    enabled: !membershipStatus.isDemoAccess && membershipStatus.isActive
   });
+
+  const communityGreetings: PlantGreeting[] = membershipStatus.isDemoAccess ? demoGreetings : fetchedGreetings;
 
   if (!membershipStatus.isActive) {
     return null; // Will redirect to membership
@@ -75,6 +201,19 @@ export default function Community() {
       <NavigationHeader />
       
       <div className="max-w-md mx-auto px-4 py-6">
+        {/* Demo Access Banner for non-members */}
+        {membershipStatus.isDemoAccess && (
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-4 mb-4">
+            <div className="flex items-center space-x-2 mb-2">
+              <Crown className="w-4 h-4 text-amber-600" />
+              <span className="text-sm font-medium text-amber-800">Demo Access Active</span>
+            </div>
+            <p className="text-xs text-amber-700">
+              You're viewing community features as a tester. Join as a member for full access and to share your own connections.
+            </p>
+          </div>
+        )}
+
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-3">

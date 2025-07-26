@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Home, Check, Users, Globe, Heart, Leaf } from "lucide-react";
+import { enableDemoAccess } from "@/lib/membership";
+import { Home, Check, Users, Globe, Heart, Leaf, Crown } from "lucide-react";
 
 export default function Membership() {
   const [, setLocation] = useLocation();
@@ -143,6 +144,33 @@ export default function Membership() {
             </Card>
           ))}
         </div>
+      </div>
+
+      {/* Demo Access Section */}
+      <div className="max-w-md mx-auto px-4 mb-8">
+        <Card className="border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50">
+          <CardContent className="p-4 text-center">
+            <div className="flex items-center justify-center mb-2">
+              <Crown className="w-5 h-5 text-amber-600 mr-2" />
+              <h3 className="font-semibold text-amber-800">
+                Try Demo Access
+              </h3>
+            </div>
+            <p className="text-sm text-amber-700 mb-3">
+              Test the community features with sample plant connections before joining as a member.
+            </p>
+            <Button 
+              onClick={() => {
+                enableDemoAccess();
+                setLocation('/community');
+              }}
+              className="bg-amber-600 hover:bg-amber-700 text-white"
+            >
+              <Crown className="w-4 h-4 mr-2" />
+              Demo Access
+            </Button>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Support Section */}
