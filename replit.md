@@ -53,6 +53,8 @@ Core entities:
 4. **Comments**: Member-only commenting on plant greetings
 5. **Plant Attunement Circles**: Member-hosted plant communication sessions
 6. **Circle Connections**: Connection requests between members for plant attunement sessions
+7. **Plant Calendar Slots**: Member availability postings for plant communication discussions
+8. **Plant Meeting Confirmations**: Direct member-to-member meeting confirmations (Focusmate-style)
 
 ### External Integrations
 - **Stripe**: Payment processing for membership subscriptions ($20/month, $90/year)
@@ -122,6 +124,14 @@ Core entities:
 
 ```
 Changelog:
+- July 26, 2025. Created comprehensive Plant Communication Calendar system
+  * Built calendar where members post availability for plant communication discussions
+  * Enabled direct member-to-member meeting confirmation without admin involvement
+  * Modeled after Focusmate for seamless member connections
+  * Added database schema for calendar slots and meeting confirmations
+  * Created dedicated calendar page with sample sessions and real-time availability
+  * Focus on discussing plant communication experiences, successes, and failures
+  * Goal: develop consensual reality acknowledging plant sentience and consciousness
 - July 24, 2025. Completed Plant Attunement Circles feature transformation
   * Redesigned EarthSong Circles to focus specifically on plant communication and tree attunement
   * Updated database schema from generic bookings to plant connection requests

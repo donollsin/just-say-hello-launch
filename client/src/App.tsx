@@ -18,6 +18,7 @@ import QuickCheckout from "@/pages/quick-checkout";
 import ThankYou from "@/pages/thank-you";
 import Community from "@/pages/community";
 import PlantAttunementCircles from "@/pages/plant-attunement-circles";
+import PlantCalendar from "@/pages/plant-calendar";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -39,6 +40,7 @@ function Router() {
       <Route path="/thank-you" component={ThankYou} />
       <Route path="/community" component={Community} />
       <Route path="/earthsong-circles" component={PlantAttunementCircles} />
+      <Route path="/plant-calendar" component={PlantCalendar} />
       <Route component={NotFound} />
     </Switch>
   );

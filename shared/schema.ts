@@ -123,6 +123,50 @@ export const insertCircleConnectionSchema = createInsertSchema(circleConnections
   createdAt: true,
 });
 
+// Plant Communication Calendar Availability
+export const plantCalendarSlots = pgTable("plant_calendar_slots", {
+  id: serial("id").primaryKey(),
+  hostId: integer("host_id").notNull(),
+  hostName: varchar("host_name", { length: 255 }).notNull(),
+  hostEmail: varchar("host_email", { length: 255 }).notNull(),
+  date: varchar("date", { length: 20 }).notNull(), // YYYY-MM-DD format
+  timeSlot: varchar("time_slot", { length: 50 }).notNull(), // e.g., "2:00 PM - 3:00 PM EST"
+  topic: varchar("topic", { length: 255 }).notNull(),
+  description: text("description"),
+  maxParticipants: integer("max_participants").default(1), // Usually 1-on-1
+  currentParticipants: integer("current_participants").default(0),
+  isAvailable: boolean("is_available").default(true),
+  meetingLink: varchar("meeting_link", { length: 500 }), // Zoom, Google Meet, etc.
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const insertPlantCalendarSlotSchema = createInsertSchema(plantCalendarSlots).omit({
+  id: true,
+  currentParticipants: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+// Plant Communication Meeting Confirmations
+export const plantMeetingConfirmations = pgTable("plant_meeting_confirmations", {
+  id: serial("id").primaryKey(),
+  slotId: integer("slot_id").references(() => plantCalendarSlots.id).notNull(),
+  participantId: integer("participant_id").notNull(),
+  participantName: varchar("participant_name", { length: 255 }).notNull(),
+  participantEmail: varchar("participant_email", { length: 255 }).notNull(),
+  personalMessage: text("personal_message"),
+  status: varchar("status", { length: 50 }).default("confirmed"), // confirmed, cancelled
+  confirmedAt: timestamp("confirmed_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertPlantMeetingConfirmationSchema = createInsertSchema(plantMeetingConfirmations).omit({
+  id: true,
+  confirmedAt: true,
+  createdAt: true
+});
+
 export const registerUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Valid email is required"),
@@ -149,3 +193,7 @@ export type InsertEarthSongCircle = z.infer<typeof insertEarthSongCircleSchema>;
 export type EarthSongCircle = typeof earthSongCircles.$inferSelect;
 export type InsertCircleConnection = z.infer<typeof insertCircleConnectionSchema>;
 export type CircleConnection = typeof circleConnections.$inferSelect;
+export type PlantCalendarSlot = typeof plantCalendarSlots.$inferSelect;
+export type InsertPlantCalendarSlot = z.infer<typeof insertPlantCalendarSlotSchema>;
+export type PlantMeetingConfirmation = typeof plantMeetingConfirmations.$inferSelect;
+export type InsertPlantMeetingConfirmation = z.infer<typeof insertPlantMeetingConfirmationSchema>;

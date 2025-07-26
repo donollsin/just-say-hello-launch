@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf } from "lucide-react";
+import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar } from "lucide-react";
 import { getMembershipStatus } from "@/lib/membership";
 import logoImagePath from "@assets/A6FDE0F0-7E76-4AE5-B215-88F13F6113AC_1752185938825.png";
 
@@ -160,22 +160,46 @@ export default function Home() {
             </Card>
           </Link>
 
-          {/* EarthSong Circles - Always show to demo the feature */}
-          <Link href="/earthsong-circles">
+          {/* Plant Communication Calendar - NEW FEATURE */}
+          <Link href="/plant-calendar">
             <Card className="cursor-pointer hover:shadow-md transition-shadow border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center">
-                    <Leaf className="w-6 h-6 text-white" />
+                    <Calendar className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center space-x-2">
-                      <h3 className="font-nature text-lg font-semibold text-emerald-700">Plant Attunement Circles</h3>
+                      <h3 className="font-nature text-lg font-semibold text-emerald-700">Plant Communication Calendar</h3>
                       <div className="bg-emerald-200 text-emerald-800 text-xs px-2 py-1 rounded-full font-medium">
                         {demoMembershipActive ? 'DEMO ACCESS' : 'PREMIUM'}
                       </div>
                     </div>
                     <p className="text-sm text-emerald-600/80">
+                      Post availability & confirm meetings directly {demoMembershipActive ? '• Access granted' : '• Membership required'}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          {/* EarthSong Circles - Always show to demo the feature */}
+          <Link href="/earthsong-circles">
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-amber-100 bg-gradient-to-r from-amber-50 to-yellow-50">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-500 rounded-full flex items-center justify-center">
+                    <Leaf className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-2">
+                      <h3 className="font-nature text-lg font-semibold text-amber-700">Plant Attunement Circles</h3>
+                      <div className="bg-amber-200 text-amber-800 text-xs px-2 py-1 rounded-full font-medium">
+                        {demoMembershipActive ? 'DEMO ACCESS' : 'PREMIUM'}
+                      </div>
+                    </div>
+                    <p className="text-sm text-amber-600/80">
                       Plant communication & tree attunement sessions {demoMembershipActive ? '• Access granted' : '• Membership required'}
                     </p>
                   </div>

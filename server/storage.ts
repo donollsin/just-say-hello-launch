@@ -10,11 +10,15 @@ import {
   EarthSongCircle,
   InsertEarthSongCircle,
   CircleConnection,
-  InsertCircleConnection
+  InsertCircleConnection,
+  PlantCalendarSlot,
+  InsertPlantCalendarSlot,
+  PlantMeetingConfirmation,
+  InsertPlantMeetingConfirmation
 } from "@shared/schema";
 import { db } from "./db";
-import { plantGreetings, challengeProgress, users, comments, earthSongCircles, circleConnections } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { plantGreetings, challengeProgress, users, comments, earthSongCircles, circleConnections, plantCalendarSlots, plantMeetingConfirmations } from "@shared/schema";
+import { eq, sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 export interface IStorage {
@@ -49,6 +53,14 @@ export interface IStorage {
   
   // Plant Connection Requests
   createPlantConnectionRequest(connection: InsertCircleConnection): Promise<CircleConnection>;
+
+  // Plant Communication Calendar
+  getAllCalendarSlots(): Promise<PlantCalendarSlot[]>;
+  getAvailableCalendarSlots(): Promise<PlantCalendarSlot[]>;
+  createCalendarSlot(slot: InsertPlantCalendarSlot): Promise<PlantCalendarSlot>;
+  confirmMeeting(confirmation: InsertPlantMeetingConfirmation): Promise<PlantMeetingConfirmation>;
+  getMyMeetings(userId: number): Promise<PlantMeetingConfirmation[]>;
+  updateSlotAvailability(slotId: number, isAvailable: boolean): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -207,6 +219,56 @@ export class DatabaseStorage implements IStorage {
       .values(insertConnection)
       .returning();
     return connection;
+  }
+
+  // Plant Communication Calendar methods
+  async getAllCalendarSlots(): Promise<PlantCalendarSlot[]> {
+    return await db.select().from(plantCalendarSlots).orderBy(plantCalendarSlots.date, plantCalendarSlots.timeSlot);
+  }
+
+  async getAvailableCalendarSlots(): Promise<PlantCalendarSlot[]> {
+    return await db.select().from(plantCalendarSlots)
+      .where(eq(plantCalendarSlots.isAvailable, true))
+      .orderBy(plantCalendarSlots.date, plantCalendarSlots.timeSlot);
+  }
+
+  async createCalendarSlot(insertSlot: InsertPlantCalendarSlot): Promise<PlantCalendarSlot> {
+    const [slot] = await db
+      .insert(plantCalendarSlots)
+      .values(insertSlot)
+      .returning();
+    return slot;
+  }
+
+  async confirmMeeting(insertConfirmation: InsertPlantMeetingConfirmation): Promise<PlantMeetingConfirmation> {
+    const [confirmation] = await db
+      .insert(plantMeetingConfirmations)
+      .values(insertConfirmation)
+      .returning();
+    
+    // Update the slot to mark as unavailable and increment participant count
+    await db
+      .update(plantCalendarSlots)
+      .set({ 
+        currentParticipants: sql`${plantCalendarSlots.currentParticipants} + 1`,
+        isAvailable: sql`${plantCalendarSlots.currentParticipants} + 1 < ${plantCalendarSlots.maxParticipants}`
+      })
+      .where(eq(plantCalendarSlots.id, insertConfirmation.slotId));
+    
+    return confirmation;
+  }
+
+  async getMyMeetings(userId: number): Promise<PlantMeetingConfirmation[]> {
+    return await db.select().from(plantMeetingConfirmations)
+      .where(eq(plantMeetingConfirmations.participantId, userId))
+      .orderBy(plantMeetingConfirmations.confirmedAt);
+  }
+
+  async updateSlotAvailability(slotId: number, isAvailable: boolean): Promise<void> {
+    await db
+      .update(plantCalendarSlots)
+      .set({ isAvailable })
+      .where(eq(plantCalendarSlots.id, slotId));
   }
 }
 

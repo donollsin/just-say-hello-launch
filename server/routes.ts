@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPlantGreetingSchema, insertChallengeProgressSchema, registerUserSchema, loginUserSchema, insertEarthSongCircleSchema, insertCircleConnectionSchema } from "@shared/schema";
+import { insertPlantGreetingSchema, insertChallengeProgressSchema, registerUserSchema, loginUserSchema, insertEarthSongCircleSchema, insertCircleConnectionSchema, insertPlantCalendarSlotSchema, insertPlantMeetingConfirmationSchema } from "@shared/schema";
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import Stripe from "stripe";
 
@@ -558,6 +558,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error cancelling booking:", error);
       res.status(500).json({ error: "Failed to cancel booking" });
+    }
+  });
+
+  // Plant Communication Calendar endpoints
+  
+  // Get all available calendar slots
+  app.get('/api/plant-calendar-slots', async (req, res) => {
+    try {
+      const slots = await storage.getAvailableCalendarSlots();
+      res.json(slots);
+    } catch (error) {
+      console.error('Error fetching calendar slots:', error);
+      res.status(500).json({ message: 'Failed to fetch calendar slots' });
+    }
+  });
+
+  // Create new calendar slot
+  app.post('/api/plant-calendar-slots', async (req, res) => {
+    try {
+      const slotData = {
+        ...req.body,
+        hostId: 1, // Demo user ID
+        hostName: "Demo Member",
+        hostEmail: "demo@earthsong.org"
+      };
+
+      const slot = await storage.createCalendarSlot(slotData);
+      res.status(201).json(slot);
+    } catch (error) {
+      console.error('Error creating calendar slot:', error);
+      res.status(500).json({ message: 'Failed to create calendar slot' });
+    }
+  });
+
+  // Confirm a meeting
+  app.post('/api/confirm-plant-meeting', async (req, res) => {
+    try {
+      const confirmationData = {
+        ...req.body,
+        participantId: 2, // Demo participant ID
+        participantName: "Demo Participant",
+        participantEmail: "participant@earthsong.org"
+      };
+
+      const confirmation = await storage.confirmMeeting(confirmationData);
+      res.status(201).json(confirmation);
+    } catch (error) {
+      console.error('Error confirming meeting:', error);
+      res.status(500).json({ message: 'Failed to confirm meeting' });
     }
   });
 
