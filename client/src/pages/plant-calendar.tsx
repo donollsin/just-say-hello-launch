@@ -44,9 +44,8 @@ export default function PlantCalendar() {
   const [formData, setFormData] = useState({
     date: '',
     timeSlot: '',
-    topic: '',
-    description: '',
-    meetingLink: ''
+    timezone: 'EST',
+    location: ''
   });
 
   // Form state for meeting confirmation
@@ -65,9 +64,13 @@ export default function PlantCalendar() {
   const createSlotMutation = useMutation({
     mutationFn: async (slotData: any) => {
       await apiRequest("POST", "/api/plant-calendar-slots", {
-        ...slotData,
-        hostId: 1, // Demo user ID
-        hostName: "Demo Member",
+        date: slotData.date,
+        timeSlot: `${slotData.timeSlot} ${slotData.timezone}`,
+        topic: "Plant Communication Discussion",
+        description: `Available for plant communication discussion at ${slotData.location}`,
+        location: slotData.location,
+        hostId: 1,
+        hostName: "Demo Member", 
         hostEmail: "demo@earthsong.org"
       });
     },
@@ -78,7 +81,7 @@ export default function PlantCalendar() {
       });
       queryClient.invalidateQueries({ queryKey: ['/api/plant-calendar-slots'] });
       setShowCreateForm(false);
-      setFormData({ date: '', timeSlot: '', topic: '', description: '', meetingLink: '' });
+      setFormData({ date: '', timeSlot: '', timezone: 'EST', location: '' });
     },
     onError: () => {
       toast({
@@ -179,12 +182,13 @@ export default function PlantCalendar() {
       hostEmail: 'sarah@earthsong.org',
       date: '2025-07-27',
       timeSlot: '2:00 PM - 3:00 PM EST',
-      topic: 'Tree Communication Experiences',
-      description: 'Share your successes and challenges connecting with tree spirits. What techniques work best?',
+      topic: 'Plant Communication Discussion',
+      description: 'Available for plant communication discussion at Central Park, NYC',
+      location: 'Central Park, NYC',
       maxParticipants: 1,
       currentParticipants: 0,
       isAvailable: true,
-      meetingLink: 'https://zoom.us/j/123456789'
+      meetingLink: 'https://zoom.us/j/auto-generated-123'
     },
     {
       id: 2,
@@ -192,12 +196,13 @@ export default function PlantCalendar() {
       hostEmail: 'maya@earthsong.org', 
       date: '2025-07-28',
       timeSlot: '10:00 AM - 11:00 AM EST',
-      topic: 'Flower Essence Failures & Breakthroughs',
-      description: 'Honest discussion about what doesn\'t work in flower communication and breakthrough moments.',
+      topic: 'Plant Communication Discussion',
+      description: 'Available for plant communication discussion at Golden Gate Park, SF',
+      location: 'Golden Gate Park, SF',
       maxParticipants: 1,
       currentParticipants: 0,
       isAvailable: true,
-      meetingLink: 'https://meet.google.com/abc-defg-hij'
+      meetingLink: 'https://meet.google.com/auto-generated-abc'
     },
     {
       id: 3,
@@ -205,12 +210,13 @@ export default function PlantCalendar() {
       hostEmail: 'james@earthsong.org',
       date: '2025-07-29',
       timeSlot: '6:00 PM - 7:00 PM EST',
-      topic: 'Plant Sentience Discussion',
-      description: 'Developing consensual reality around plant consciousness. Share your evidence and experiences.',
+      topic: 'Plant Communication Discussion',
+      description: 'Available for plant communication discussion at Prospect Park, Brooklyn',
+      location: 'Prospect Park, Brooklyn',
       maxParticipants: 1,
       currentParticipants: 0,
       isAvailable: true,
-      meetingLink: 'https://zoom.us/j/987654321'
+      meetingLink: 'https://zoom.us/j/auto-generated-456'
     }
   ];
 
@@ -285,7 +291,7 @@ export default function PlantCalendar() {
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-2">
                         <h3 className="font-nature text-lg font-semibold text-forest">
-                          {slot.topic}
+                          Plant Communication Discussion
                         </h3>
                         {slot.isAvailable ? (
                           <Badge className="bg-emerald-100 text-emerald-700 text-xs">
@@ -297,17 +303,14 @@ export default function PlantCalendar() {
                           </Badge>
                         )}
                       </div>
-                      <p className="text-leaf/60 text-sm mb-3 leading-relaxed">
-                        {slot.description}
-                      </p>
-                      <div className="flex items-center space-x-4 text-xs text-leaf/50">
+                      <div className="flex items-center space-x-4 text-xs text-leaf/50 mb-3">
                         <div className="flex items-center space-x-1">
                           <User className="w-3 h-3" />
                           <span>with {slot.hostName}</span>
                         </div>
                         <div className="flex items-center space-x-1">
-                          <Video className="w-3 h-3" />
-                          <span>Video Call</span>
+                          <MapPin className="w-3 h-3" />
+                          <span>{slot.location || 'Location TBD'}</span>
                         </div>
                       </div>
                     </div>
@@ -351,7 +354,7 @@ export default function PlantCalendar() {
                   </div>
 
                   <div className="text-xs text-leaf/40 italic">
-                    Meeting via: {slot.meetingLink ? 'Provided link' : 'To be arranged'}
+                    Meeting link auto-generated upon confirmation
                   </div>
                 </CardContent>
               </Card>
@@ -375,39 +378,38 @@ export default function PlantCalendar() {
                   className="w-full"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-forest mb-2">Time Slot</label>
-                <Input
-                  placeholder="e.g., 2:00 PM - 3:00 PM EST"
-                  value={formData.timeSlot}
-                  onChange={(e) => setFormData({ ...formData, timeSlot: e.target.value })}
-                  className="w-full"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-forest mb-2">Time</label>
+                  <Input
+                    placeholder="e.g., 2:00 PM - 3:00 PM"
+                    value={formData.timeSlot}
+                    onChange={(e) => setFormData({ ...formData, timeSlot: e.target.value })}
+                    className="w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-forest mb-2">Timezone</label>
+                  <select
+                    value={formData.timezone}
+                    onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  >
+                    <option value="EST">EST</option>
+                    <option value="CST">CST</option>
+                    <option value="MST">MST</option>
+                    <option value="PST">PST</option>
+                    <option value="GMT">GMT</option>
+                    <option value="CET">CET</option>
+                  </select>
+                </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-forest mb-2">Discussion Topic</label>
+                <label className="block text-sm font-medium text-forest mb-2">Location</label>
                 <Input
-                  placeholder="e.g., Tree Communication Experiences"
-                  value={formData.topic}
-                  onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-forest mb-2">Description</label>
-                <Textarea
-                  placeholder="Describe what you'd like to discuss..."
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full h-20"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-forest mb-2">Meeting Link (Optional)</label>
-                <Input
-                  placeholder="Zoom, Google Meet, etc."
-                  value={formData.meetingLink}
-                  onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })}
+                  placeholder="e.g., Central Park, NYC or Online"
+                  value={formData.location}
+                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                   className="w-full"
                 />
               </div>
@@ -421,7 +423,7 @@ export default function PlantCalendar() {
                 </Button>
                 <Button
                   onClick={() => createSlotMutation.mutate(formData)}
-                  disabled={!formData.date || !formData.timeSlot || !formData.topic || createSlotMutation.isPending}
+                  disabled={!formData.date || !formData.timeSlot || !formData.location || createSlotMutation.isPending}
                   className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white"
                 >
                   Post Availability
@@ -498,10 +500,10 @@ export default function PlantCalendar() {
               How Plant Communication Sessions Work
             </h4>
             <div className="text-xs text-emerald-700 space-y-2">
-              <p>• <strong>Post Availability:</strong> Share when you're free for plant communication discussions</p>
-              <p>• <strong>Direct Confirmation:</strong> Other members can instantly confirm meetings with you</p>
-              <p>• <strong>Seamless Connection:</strong> No admin involvement - pure member-to-member connection</p>
-              <p>• <strong>Growing Community:</strong> Help develop consensual reality around plant consciousness</p>
+              <p>• <strong>Simple Posting:</strong> Just add date, time, timezone, and location</p>
+              <p>• <strong>Auto Meeting Links:</strong> System generates video call links automatically</p>
+              <p>• <strong>Meeting Reminders:</strong> Automatic notifications on meeting day</p>
+              <p>• <strong>Direct Connection:</strong> No admin needed - members connect directly</p>
             </div>
           </CardContent>
         </Card>

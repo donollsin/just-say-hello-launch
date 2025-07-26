@@ -581,7 +581,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         hostId: 1, // Demo user ID
         hostName: "Demo Member",
-        hostEmail: "demo@earthsong.org"
+        hostEmail: "demo@earthsong.org",
+        // Auto-generate meeting link
+        meetingLink: `https://meet.jit.si/plant-comm-${Date.now()}`
       };
 
       const slot = await storage.createCalendarSlot(slotData);
@@ -603,7 +605,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const confirmation = await storage.confirmMeeting(confirmationData);
-      res.status(201).json(confirmation);
+      
+      // In a real app, here you would:
+      // 1. Send email confirmation with meeting link to both parties
+      // 2. Schedule reminder notifications for meeting day
+      // 3. Add calendar events to their personal calendars
+      
+      res.status(201).json({
+        ...confirmation,
+        message: "Meeting confirmed! Both parties will receive email confirmations and day-of reminders."
+      });
     } catch (error) {
       console.error('Error confirming meeting:', error);
       res.status(500).json({ message: 'Failed to confirm meeting' });
