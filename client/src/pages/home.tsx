@@ -51,7 +51,7 @@ export default function Home() {
             </Link>
             
             {/* Demo Access for Testers */}
-            {!membershipStatus.isActive && (
+            {!membershipStatus.isActive && !membershipStatus.isDemoAccess && (
               <Button 
                 onClick={handleDemoAccess}
                 className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-8 py-3 text-lg font-semibold shadow-lg w-full"
@@ -59,6 +59,31 @@ export default function Home() {
                 <Crown className="w-5 h-5 mr-2" />
                 Try Demo Access
               </Button>
+            )}
+            
+            {/* Demo Access Active State */}
+            {membershipStatus.isDemoAccess && (
+              <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-4">
+                <div className="flex items-center justify-center space-x-2 mb-2">
+                  <Crown className="w-4 h-4 text-amber-600" />
+                  <span className="text-sm font-medium text-amber-800">Demo Access Active</span>
+                </div>
+                <p className="text-xs text-amber-700 text-center mb-3">
+                  You can now access community features. Join as a member for full benefits.
+                </p>
+                <div className="flex space-x-2">
+                  <Link href="/community" className="flex-1">
+                    <Button size="sm" className="w-full bg-amber-600 hover:bg-amber-700 text-white">
+                      View Community
+                    </Button>
+                  </Link>
+                  <Link href="/membership" className="flex-1">
+                    <Button size="sm" variant="outline" className="w-full border-amber-600 text-amber-600 hover:bg-amber-600 hover:text-white">
+                      Upgrade
+                    </Button>
+                  </Link>
+                </div>
+              </div>
             )}
           </div>
         </div>
