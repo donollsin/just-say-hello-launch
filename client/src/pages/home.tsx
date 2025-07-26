@@ -184,29 +184,7 @@ export default function Home() {
             </Card>
           </Link>
 
-          {/* EarthSong Circles - Always show to demo the feature */}
-          <Link href="/earthsong-circles">
-            <Card className="cursor-pointer hover:shadow-md transition-shadow border-amber-100 bg-gradient-to-r from-amber-50 to-yellow-50">
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-500 rounded-full flex items-center justify-center">
-                    <Leaf className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2">
-                      <h3 className="font-nature text-lg font-semibold text-amber-700">Plant Attunement Circles</h3>
-                      <div className="bg-amber-200 text-amber-800 text-xs px-2 py-1 rounded-full font-medium">
-                        {demoMembershipActive ? 'DEMO ACCESS' : 'PREMIUM'}
-                      </div>
-                    </div>
-                    <p className="text-sm text-amber-600/80">
-                      Plant communication & tree attunement sessions {demoMembershipActive ? '• Access granted' : '• Membership required'}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
+
         </div>
       </section>
 
