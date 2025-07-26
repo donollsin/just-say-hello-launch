@@ -3,12 +3,17 @@ import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar } from "lucide-react";
-import { getMembershipStatus } from "@/lib/membership";
+import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
 import logoImagePath from "@assets/A6FDE0F0-7E76-4AE5-B215-88F13F6113AC_1752185938825.png";
 
 export default function Home() {
   const membershipStatus = getMembershipStatus();
   const demoMembershipActive = localStorage.getItem('demoMembership') === 'active';
+
+  const handleDemoAccess = () => {
+    enableDemoAccess();
+    window.location.reload();
+  };
   
   return (
     <div className="min-h-screen bg-natural">
@@ -44,6 +49,17 @@ export default function Home() {
                 Join the Community
               </Button>
             </Link>
+            
+            {/* Demo Access for Testers */}
+            {!membershipStatus.isActive && (
+              <Button 
+                onClick={handleDemoAccess}
+                variant="outline" 
+                className="border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-white px-8 py-3 text-sm font-medium shadow-lg w-full"
+              >
+                Demo Access (For Testers)
+              </Button>
+            )}
           </div>
         </div>
       </section>

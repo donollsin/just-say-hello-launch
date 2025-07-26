@@ -4,8 +4,11 @@ export function getMembershipStatus(): {
   isActive: boolean;
   activatedAt: string | null;
   lastPayment: any | null;
+  isDemoAccess: boolean;
 } {
-  const isActive = localStorage.getItem("membershipActive") === "true";
+  const isPaidMember = localStorage.getItem("membershipActive") === "true";
+  const isDemoAccess = localStorage.getItem("demoMembership") === "active";
+  const isActive = isPaidMember || isDemoAccess;
   const activatedAt = localStorage.getItem("membershipActivatedAt");
   const lastPaymentData = localStorage.getItem("lastPaymentSuccess");
   
@@ -21,7 +24,8 @@ export function getMembershipStatus(): {
   return {
     isActive,
     activatedAt,
-    lastPayment
+    lastPayment,
+    isDemoAccess
   };
 }
 
@@ -41,6 +45,14 @@ export function deactivateMembership(): void {
   localStorage.removeItem("membershipActive");
   localStorage.removeItem("membershipActivatedAt");
   localStorage.removeItem("lastPaymentSuccess");
+}
+
+export function enableDemoAccess(): void {
+  localStorage.setItem("demoMembership", "active");
+}
+
+export function disableDemoAccess(): void {
+  localStorage.removeItem("demoMembership");
 }
 
 export function requireMembership(redirectTo: string = "/membership"): boolean {
