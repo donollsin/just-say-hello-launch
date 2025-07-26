@@ -182,8 +182,28 @@ export default function Community() {
           </CardContent>
         </Card>
 
+        {/* Plant Communication Calendar Feature Highlight */}
+        <Card className="mt-6 mb-4 bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
+          <CardContent className="p-4">
+            <div className="flex items-center space-x-2 mb-2">
+              <Calendar className="w-5 h-5 text-emerald-600" />
+              <h3 className="font-nature text-lg font-semibold text-emerald-700">
+                Plant Communication Calendar
+              </h3>
+            </div>
+            <p className="text-sm text-emerald-700/80 leading-relaxed mb-3">
+              Connect directly with other members to discuss your plant communication experiences. 
+              Post your availability or confirm meetings with fellow plant lovers to share insights, 
+              successes, and learn together about plant consciousness.
+            </p>
+            <div className="text-xs text-emerald-600 bg-emerald-100 px-2 py-1 rounded-full inline-block">
+              Schedule meetings • Auto-generated links • Direct member connections
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Quick Access Links */}
-        <div className="mt-6 space-y-3">
+        <div className="space-y-3">
           <Button
             variant="outline"
             className="w-full border-sage/30 text-sage hover:bg-sage/10"
@@ -193,11 +213,11 @@ export default function Community() {
             View Your Garden Gallery
           </Button>
           <Button
-            onClick={() => setLocation('/earthsong-circles')}
-            className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium"
+            onClick={() => setLocation('/plant-calendar')}
+            className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-medium"
           >
-            <Crown className="w-4 h-4 mr-2" />
-            {membershipStatus.isActive ? 'EarthSong Circles' : 'EarthSong Circles - Upgrade Required'}
+            <Calendar className="w-4 h-4 mr-2" />
+            Plant Communication Calendar
           </Button>
           <Button
             variant="outline"
