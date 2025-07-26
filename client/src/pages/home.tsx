@@ -105,25 +105,48 @@ export default function Home() {
 
           {/* Community Access - Members Only */}
           {membershipStatus.isActive && (
-            <Link href="/community">
-              <Card className="cursor-pointer hover:shadow-md transition-shadow border-amber-200 bg-gradient-to-r from-amber-50 to-yellow-50">
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-4">
-                    <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
-                      <Users className="w-6 h-6 text-amber-600" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2">
-                        <h3 className="font-nature text-lg font-semibold text-forest">Plant Community</h3>
-                        <Crown className="w-4 h-4 text-amber-600" />
+            <>
+              <Link href="/community">
+                <Card className="cursor-pointer hover:shadow-md transition-shadow border-amber-200 bg-gradient-to-r from-amber-50 to-yellow-50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
+                        <Users className="w-6 h-6 text-amber-600" />
                       </div>
-                      <p className="text-sm text-leaf/60">Connect with fellow plant lovers worldwide</p>
-                      <p className="text-xs text-amber-700 mt-1">Member Access</p>
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2">
+                          <h3 className="font-nature text-lg font-semibold text-forest">Plant Community</h3>
+                          <Crown className="w-4 h-4 text-amber-600" />
+                        </div>
+                        <p className="text-sm text-leaf/60">Connect with fellow plant lovers worldwide</p>
+                        <p className="text-xs text-amber-700 mt-1">Member Access</p>
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+                  </CardContent>
+                </Card>
+              </Link>
+
+              {/* Plant Communication Calendar - Members Only */}
+              <Link href="/plant-calendar">
+                <Card className="cursor-pointer hover:shadow-md transition-shadow border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center">
+                        <Calendar className="w-6 h-6 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2">
+                          <h3 className="font-nature text-lg font-semibold text-emerald-700">Plant Communication Calendar</h3>
+                          <Crown className="w-4 h-4 text-emerald-600" />
+                        </div>
+                        <p className="text-sm text-emerald-600/80">Post availability & confirm meetings directly</p>
+                        <p className="text-xs text-emerald-700 mt-1">Member Access</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </>
           )}
 
           {/* Support Mission */}
@@ -160,29 +183,7 @@ export default function Home() {
             </Card>
           </Link>
 
-          {/* Plant Communication Calendar - NEW FEATURE */}
-          <Link href="/plant-calendar">
-            <Card className="cursor-pointer hover:shadow-md transition-shadow border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50">
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center">
-                    <Calendar className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2">
-                      <h3 className="font-nature text-lg font-semibold text-emerald-700">Plant Communication Calendar</h3>
-                      <div className="bg-emerald-200 text-emerald-800 text-xs px-2 py-1 rounded-full font-medium">
-                        {demoMembershipActive ? 'DEMO ACCESS' : 'PREMIUM'}
-                      </div>
-                    </div>
-                    <p className="text-sm text-emerald-600/80">
-                      Post availability & confirm meetings directly {demoMembershipActive ? '• Access granted' : '• Membership required'}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
+
 
 
         </div>
