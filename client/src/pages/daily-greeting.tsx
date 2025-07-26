@@ -6,6 +6,7 @@ import { CameraCapture } from "@/components/camera-capture";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { LocalStorage } from "@/lib/storage";
@@ -43,6 +44,7 @@ export default function DailyGreeting() {
   const { state, addGreeting, advanceToNextDay, updateProgress, syncState } = useLocalStorage();
   const [showCamera, setShowCamera] = useState(false);
   const [reflection, setReflection] = useState("");
+  const [plantName, setPlantName] = useState("");
   const [capturedPhoto, setCapturedPhoto] = useState<Blob | null>(null);
 
   // Sync state on mount to get latest data
@@ -69,9 +71,10 @@ export default function DailyGreeting() {
   };
 
   const handleSaveGreeting = async () => {
-    if (!capturedPhoto || !reflection.trim()) return;
+    if (!capturedPhoto || !reflection.trim() || !plantName.trim()) return;
 
     const reflectionText = reflection.trim();
+    const plantNameText = plantName.trim();
     console.log('About to save greeting with reflection:', reflectionText);
 
     // Convert blob to data URL for storage
@@ -82,6 +85,7 @@ export default function DailyGreeting() {
       const greetingData = {
         day: progress.currentDay,
         plantNumber: currentPlantNumber,
+        plantName: plantNameText,
         photoPath: dataUrl,
         reflection: reflectionText,
       };
@@ -101,18 +105,19 @@ export default function DailyGreeting() {
   };
 
   const handleSaveReflectionOnly = () => {
-    if (!reflection.trim()) return;
+    if (!reflection.trim() || !plantName.trim()) return;
     
     addGreeting({
       day: progress.currentDay,
       plantNumber: currentPlantNumber,
+      plantName: plantName.trim(),
       reflection: reflection.trim(),
     });
 
     setLocation("/challenge");
   };
 
-  const canCompleteDay = capturedPhoto && reflection.trim();
+  const canCompleteDay = capturedPhoto && reflection.trim() && plantName.trim();
   const hasCompletedToday = currentDayGreetings.some(g => g.photoPath && g.reflection);
 
 
@@ -232,37 +237,61 @@ export default function DailyGreeting() {
                   </div>
                 )}
                 
-                <div className="bg-sage/10 rounded-xl p-4">
-                  <Label className="block text-sm font-medium text-leaf mb-2">
-                    Reflection (Required)
-                  </Label>
-                  <Textarea 
-                    value={reflection}
-                    onChange={(e) => setReflection(e.target.value)}
-                    className="resize-none focus:ring-forest/20 border-sage/20" 
-                    rows={3} 
-                    placeholder="How did this plant make you feel? What did you notice?"
-                    required
-                  />
-                  {!reflection.trim() && capturedPhoto && (
-                    <p className="text-xs text-leaf/60 mt-2">
-                      Please write a reflection to complete your connection.
-                    </p>
-                  )}
+                <div className="bg-sage/10 rounded-xl p-4 space-y-4">
+                  <div>
+                    <Label className="block text-sm font-medium text-leaf mb-2">
+                      Plant Name/Type (Required)
+                    </Label>
+                    <Input 
+                      value={plantName}
+                      onChange={(e) => setPlantName(e.target.value)}
+                      className="focus:ring-forest/20 border-sage/20" 
+                      placeholder="e.g., Oak Tree, Peace Lily, Rose Bush..."
+                      required
+                    />
+                    {!plantName.trim() && capturedPhoto && (
+                      <p className="text-xs text-leaf/60 mt-1">
+                        Please tell us what plant you're connecting with.
+                      </p>
+                    )}
+                  </div>
+                  
+                  <div>
+                    <Label className="block text-sm font-medium text-leaf mb-2">
+                      Reflection (Required)
+                    </Label>
+                    <Textarea 
+                      value={reflection}
+                      onChange={(e) => setReflection(e.target.value)}
+                      className="resize-none focus:ring-forest/20 border-sage/20" 
+                      rows={3} 
+                      placeholder="How did this plant make you feel? What did you notice?"
+                      required
+                    />
+                    {!reflection.trim() && capturedPhoto && (
+                      <p className="text-xs text-leaf/60 mt-1">
+                        Please write a reflection to complete your connection.
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                {!canCompleteDay && (capturedPhoto || reflection.trim()) && (
+                {!canCompleteDay && (capturedPhoto || reflection.trim() || plantName.trim()) && (
                   <div className="bg-earth/10 rounded-lg p-3 text-center">
                     <p className="text-xs text-leaf/70">
-                      {!capturedPhoto ? "Please take a photo to complete your connection." : "Please write a reflection to complete your connection."}
+                      {!capturedPhoto 
+                        ? "Please take a photo to complete your connection." 
+                        : !plantName.trim() 
+                        ? "Please tell us what plant you're connecting with."
+                        : "Please write a reflection to complete your connection."}
                     </p>
                   </div>
                 )}
 
-                {!capturedPhoto && !reflection.trim() && (
+                {!capturedPhoto && !reflection.trim() && !plantName.trim() && (
                   <div className="bg-earth/10 rounded-lg p-3 text-center">
                     <p className="text-xs text-leaf/70">
-                      Please take a photo and write a reflection to complete your plant connection.
+                      Please take a photo, name your plant, and write a reflection to complete your connection.
                     </p>
                   </div>
                 )}

@@ -5,6 +5,7 @@ import { ReflectionComments } from "@/components/reflection-comments";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { 
   Users, 
   Globe, 
@@ -14,15 +15,19 @@ import {
   Calendar, 
   MessageSquare, 
   Crown,
-  ArrowLeft 
+  ArrowLeft,
+  Search,
+  ChevronDown
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getMembershipStatus, requireMembership } from "@/lib/membership";
-import type { PlantGreeting } from "@/types";
+import type { PlantGreeting } from "@/types/index";
 
 export default function Community() {
   const [, setLocation] = useLocation();
   const [selectedGreeting, setSelectedGreeting] = useState<PlantGreeting | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
   const membershipStatus = getMembershipStatus();
 
   // Redirect non-members
@@ -49,6 +54,21 @@ export default function Community() {
       year: 'numeric'
     });
   };
+
+  // Filter and paginate greetings
+  const filteredGreetings = communityGreetings.filter((greeting: PlantGreeting) => {
+    if (!searchQuery.trim()) return true;
+    
+    const query = searchQuery.toLowerCase();
+    return (
+      greeting.plantName?.toLowerCase().includes(query) ||
+      greeting.locationName?.toLowerCase().includes(query) ||
+      greeting.reflection?.toLowerCase().includes(query)
+    );
+  });
+
+  const displayedGreetings = showAll ? filteredGreetings : filteredGreetings.slice(0, 10);
+  const hasMoreGreetings = filteredGreetings.length > 10;
 
   return (
     <div className="min-h-screen bg-natural">
@@ -125,6 +145,17 @@ export default function Community() {
               </h3>
             </div>
 
+            {/* Search Bar */}
+            <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-sage" />
+              <Input
+                placeholder="Search plants, locations, or reflections..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 border-sage/30 focus:border-forest"
+              />
+            </div>
+
             {communityLoading ? (
               <div className="text-center py-8 text-leaf/60">
                 Loading community reflections...
@@ -136,9 +167,16 @@ export default function Community() {
                   No community reflections yet. Be the first to share!
                 </p>
               </div>
+            ) : filteredGreetings.length === 0 ? (
+              <div className="text-center py-8">
+                <Search className="w-8 h-8 mx-auto mb-3 text-sage/50" />
+                <p className="text-leaf/60 text-sm">
+                  No connections found matching "{searchQuery}"
+                </p>
+              </div>
             ) : (
               <div className="space-y-4">
-                {communityGreetings.map((greeting: PlantGreeting) => (
+                {displayedGreetings.map((greeting: PlantGreeting) => (
                   <Card 
                     key={greeting.id}
                     className="cursor-pointer hover:shadow-md transition-shadow border-sage/10"
@@ -156,6 +194,12 @@ export default function Community() {
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-2 mb-1">
+                            <Leaf className="w-3 h-3 text-forest flex-shrink-0" />
+                            <span className="text-xs font-medium text-forest truncate">
+                              {greeting.plantName || `Plant ${greeting.plantNumber}`}
+                            </span>
+                          </div>
                           <div className="flex items-center space-x-2 mb-2">
                             <MapPin className="w-3 h-3 text-sage flex-shrink-0" />
                             <span className="text-xs text-leaf/70 truncate">
@@ -168,7 +212,7 @@ export default function Community() {
                           <div className="flex items-center justify-between text-xs text-leaf/50">
                             <div className="flex items-center space-x-2">
                               <Calendar className="w-3 h-3" />
-                              <span>Day {greeting.day} • Plant {greeting.plantNumber}</span>
+                              <span>Day {greeting.day}</span>
                             </div>
                             <span>{formatDate(greeting.createdAt)}</span>
                           </div>
@@ -177,6 +221,35 @@ export default function Community() {
                     </CardContent>
                   </Card>
                 ))}
+                
+                {/* More Button */}
+                {hasMoreGreetings && !showAll && (
+                  <div className="text-center pt-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowAll(true)}
+                      className="border-sage/30 text-sage hover:bg-sage/10"
+                    >
+                      <ChevronDown className="w-4 h-4 mr-1" />
+                      Show {filteredGreetings.length - 10} more connections
+                    </Button>
+                  </div>
+                )}
+                
+                {/* Show Less Button */}
+                {showAll && hasMoreGreetings && (
+                  <div className="text-center pt-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowAll(false)}
+                      className="border-sage/30 text-sage hover:bg-sage/10"
+                    >
+                      Show less
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </CardContent>

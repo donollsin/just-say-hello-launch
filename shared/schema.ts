@@ -7,6 +7,7 @@ export const plantGreetings = pgTable("plant_greetings", {
   userId: integer("user_id").references(() => users.id), // Add user reference
   day: integer("day").notNull(),
   plantNumber: integer("plant_number").notNull(),
+  plantName: text("plant_name"), // Name/type of plant user is working with
   photoPath: text("photo_path"),
   reflection: text("reflection"),
   latitude: decimal("latitude", { precision: 10, scale: 8 }),
