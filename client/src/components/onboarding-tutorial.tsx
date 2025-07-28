@@ -163,56 +163,57 @@ export function OnboardingTutorial({ isOpen, onClose, onComplete, startStep = "w
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md mx-4 rounded-lg">
-        <DialogHeader>
+      <DialogContent className="w-[95vw] max-w-sm mx-2 max-h-[85vh] overflow-y-auto">
+        <div className="space-y-3">
+          {/* Header */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Badge variant="outline" className="text-xs">
-                Step {currentStepIndex + 1} of {tutorialSteps.length}
-              </Badge>
-            </div>
-            <Button variant="ghost" size="sm" onClick={onClose}>
+            <Badge variant="outline" className="text-xs">
+              Step {currentStepIndex + 1} of {tutorialSteps.length}
+            </Badge>
+            <Button variant="ghost" size="sm" onClick={onClose} className="h-6 w-6 p-0">
               <X className="w-4 h-4" />
             </Button>
           </div>
-          <Progress value={progress} className="h-2 my-3" />
-          <DialogTitle className="text-xl font-bold text-forest flex items-center space-x-3">
+          
+          <Progress value={progress} className="h-2" />
+          
+          {/* Title */}
+          <div className="flex items-center space-x-2">
             {currentStep.icon}
-            <span>{currentStep.title}</span>
-          </DialogTitle>
-          <DialogDescription className="text-leaf/70">
-            {currentStep.description}
-          </DialogDescription>
-        </DialogHeader>
+            <h2 className="text-lg font-bold text-forest">{currentStep.title}</h2>
+          </div>
+          
+          <p className="text-sm text-leaf/70">{currentStep.description}</p>
 
-        <div className="space-y-4">
+          {/* Content */}
           <Card className="border-sage/20 bg-sage/5">
-            <CardContent className="p-4">
+            <CardContent className="p-3">
               <p className="text-sm text-leaf leading-relaxed">
                 {currentStep.content}
               </p>
             </CardContent>
           </Card>
 
-          <div className="flex items-center justify-between space-x-3">
-            <div className="flex space-x-2">
+          {/* Actions */}
+          <div className="flex justify-between items-center pt-2">
+            <div className="flex space-x-1">
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={handleSkip}
-                className="text-leaf/60 hover:text-leaf"
+                className="text-leaf/60 hover:text-leaf text-xs px-2"
               >
-                Skip Tutorial
+                Skip
               </Button>
               {currentStepIndex > 0 && (
                 <Button 
                   variant="outline" 
                   size="sm"
                   onClick={handlePrevious}
-                  className="border-sage text-sage hover:bg-sage hover:text-white"
+                  className="border-sage text-sage hover:bg-sage hover:text-white text-xs px-2"
                 >
-                  <ArrowLeft className="w-4 h-4 mr-1" />
-                  Previous
+                  <ArrowLeft className="w-3 h-3 mr-1" />
+                  Back
                 </Button>
               )}
             </div>
@@ -220,6 +221,7 @@ export function OnboardingTutorial({ isOpen, onClose, onComplete, startStep = "w
             <Button 
               onClick={handleActionClick}
               className="bg-forest hover:bg-forest/90 text-white"
+              size="sm"
             >
               {currentStep.actionText || "Next"}
               {!currentStep.actionPath && (
@@ -229,7 +231,7 @@ export function OnboardingTutorial({ isOpen, onClose, onComplete, startStep = "w
           </div>
 
           {/* Step indicators */}
-          <div className="flex justify-center space-x-2 pt-2">
+          <div className="flex justify-center space-x-2">
             {tutorialSteps.map((step, index) => (
               <div
                 key={step.id}
