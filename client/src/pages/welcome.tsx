@@ -65,33 +65,35 @@ export default function Welcome() {
                   "Since its founding in 1994 by visionary herbalist Rosemary Gladstar and a dedicated circle of plant lovers, United Plant Savers has spent over 30 years safeguarding North America's native medicinal plants."
                 </p>
               </div>
+              
+              {/* Sacred Reminder moved here, below the United Plant Savers section */}
+              <div className="mt-6">
+                <div className="prose prose-sm max-w-none text-left space-y-3">
+                  <h3 className="text-forest text-lg mb-2 text-center font-bold">A Sacred Reminder</h3>
+                  
+                  <p className="text-base text-leaf/80 leading-relaxed">
+                    Plants are beings, not background.<br/>
+                    Start with one plant. One moment of presence. One simple greeting.
+                  </p>
+                  
+                  <p className="text-base text-leaf/80 leading-relaxed">
+                    We've forgotten that plants are not a backdrop to our lives—they are living beings, listening and feeling, part of a deeper communion we've drifted from.
+                  </p>
+                  
+                  <p className="text-base text-leaf/80 leading-relaxed">
+                    Even those of us who love them can forget to speak. To see. To greet.
+                  </p>
+                  
+                  <p className="text-base text-leaf/80 leading-relaxed">As Dorothy MacLean once shared, the trees feel sadness—not only when people harm them, but because we have stopped talking to them. They do not understand why.</p>
+                </div>
+              </div>
             </div>
           </div>
         </>
       ),
       content: (
         <div className="text-center space-y-4">
-          <div className="prose prose-sm max-w-none text-left space-y-3">
-            <h3 className="text-forest text-lg mb-2 text-center font-bold">A Sacred Reminder</h3>
-            
-            <p className="text-base text-leaf/80 leading-relaxed">
-              Plants are beings, not background.<br/>
-              Start with one plant. One moment of presence. One simple greeting.
-            </p>
-            
-            <p className="text-base text-leaf/80 leading-relaxed">
-              We've forgotten that plants are not a backdrop to our lives—they are living beings, listening and feeling, part of a deeper communion we've drifted from.
-            </p>
-            
-            <p className="text-base text-leaf/80 leading-relaxed">
-              Even those of us who love them can forget to speak. To see. To greet.
-            </p>
-            
-            <p className="text-base text-leaf/80 leading-relaxed">As Dorothy MacLean once shared, the trees feel sadness—not only when people harm them, but because we have stopped talking to them. They do not understand why.</p>
-            
-            
-
-          </div>
+          {/* Sacred Reminder content moved to description section above */}
         </div>
       ),
     },
