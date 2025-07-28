@@ -40,6 +40,15 @@ export default function Welcome() {
             <p className="text-base text-leaf/80 leading-relaxed">
               As Dorothy MacLean once shared, the trees feel sadness—not only when people harm them, but because we have stopped talking to them. They do not understand why.
             </p>
+            
+            {/* Start Experience button moved here after Sacred Reminder */}
+            <div className="mt-6 text-center">
+              <Link href="/challenge">
+                <Button className="bg-forest hover:bg-forest/90 text-lg px-8 py-3">
+                  Start the Experience
+                </Button>
+              </Link>
+            </div>
           </div>
         </>
       ),
@@ -290,7 +299,7 @@ export default function Welcome() {
                   onClick={() => setCurrentStep(currentStep + 1)}
                   className="bg-forest hover:bg-forest/90"
                 >
-                  {currentStep === 0 ? "Start the Experience" : "Next"}
+                  Next
                 </Button>
               ) : (
                 <Link href="/challenge">
