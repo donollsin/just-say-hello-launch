@@ -323,15 +323,7 @@ export default function Community() {
                   >
                     <CardContent className="p-4">
                       <div className="flex space-x-3">
-                        {greeting.photoPath && (
-                          <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                            <img
-                              src={greeting.photoPath}
-                              alt={`Plant connection`}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        )}
+                        {/* Photo thumbnails removed from community area */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center space-x-2 mb-1">
                             <Leaf className="w-3 h-3 text-forest flex-shrink-0" />
@@ -463,15 +455,7 @@ export default function Community() {
                 </div>
               </div>
               
-              {selectedGreeting.photoPath && (
-                <div className="aspect-square rounded-lg overflow-hidden">
-                  <img
-                    src={selectedGreeting.photoPath}
-                    alt={`Plant ${selectedGreeting.plantNumber} from day ${selectedGreeting.day}`}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              )}
+              {/* Photos removed from community area - stored locally for free users */}
               
               {selectedGreeting.reflection && (
                 <ReflectionComments 

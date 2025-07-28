@@ -193,7 +193,7 @@ export default function DailyGreeting() {
               {/* Privacy Notice */}
               <div className="bg-earth/10 rounded-lg p-3 mb-4">
                 <p className="text-xs text-leaf/70 text-center leading-relaxed">
-                  Please take both a photo and write a reflection to complete your plant connection. All photos are stored privately on your device.
+                  Please take both a photo and write a reflection to complete your plant connection. Photos are stored privately on your device - only your reflection and plant name are shared with the community.
                 </p>
               </div>
 
