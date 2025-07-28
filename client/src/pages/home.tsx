@@ -252,10 +252,10 @@ export default function Home() {
                 A movement rooted in attunement, reverence, and the sacred presence of the living world. 
                 Through simple practices of connection, we remember our kinship with the plant kingdom.
               </p>
-              <p className="text-sm text-leaf/60 italic">
+              <h3 className="font-nature text-lg font-semibold text-forest">
                 Offered in service by Don Ollsin<br />
-                Herbal Elder · Tree Whisperer · M.A. Environmental Education & Communication
-              </p>
+                <span className="text-sm font-normal">Herbal Elder · Tree Whisperer · M.A. Environmental Education & Communication</span>
+              </h3>
             </CardContent>
           </Card>
         </div>
