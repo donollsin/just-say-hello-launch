@@ -218,21 +218,13 @@ export default function DailyGreeting() {
 
                 
                 {capturedPhoto && (
-                  <div className="flex space-x-3">
+                  <div className="flex justify-center">
                     <Button 
                       variant="outline"
                       onClick={() => setCapturedPhoto(null)}
-                      className="flex-1 border-sage/30"
+                      className="border-sage/30"
                     >
                       Retake Photo
-                    </Button>
-                    <Button 
-                      onClick={handleSaveGreeting}
-                      disabled={!canCompleteDay}
-                      className="flex-1 bg-forest text-white hover:bg-forest/90 disabled:opacity-50"
-                    >
-                      <Heart className="w-4 h-4 mr-2" />
-                      Complete Connection
                     </Button>
                   </div>
                 )}
@@ -299,6 +291,19 @@ export default function DailyGreeting() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Complete Connection Button - moved here above completion message */}
+        {capturedPhoto && canCompleteDay && !hasCompletedToday && (
+          <div className="text-center mb-6">
+            <Button 
+              onClick={handleSaveGreeting}
+              className="bg-forest text-white hover:bg-forest/90 px-8 py-3 text-lg font-semibold shadow-lg"
+            >
+              <Heart className="w-4 h-4 mr-2" />
+              Complete Connection
+            </Button>
+          </div>
+        )}
 
         {/* Completion Status */}
         {hasCompletedToday && (
