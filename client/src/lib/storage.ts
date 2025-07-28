@@ -3,13 +3,13 @@ import { PlantGreeting, ChallengeProgress, AppState } from "@/types";
 const STORAGE_KEY = "plantGreetingApp";
 
 const defaultProgress: ChallengeProgress = {
-  id: 1,
   currentDay: 1,
   plantsGreeted: 0,
+  totalPlants: 1, // One plant experience
   isCompleted: false,
   remindersEnabled: true,
   soundsEnabled: false,
-  updatedAt: new Date().toISOString(),
+  startDate: new Date(),
 };
 
 export class LocalStorage {
@@ -31,6 +31,7 @@ export class LocalStorage {
         return {
           progress: { ...defaultProgress, ...parsed.progress },
           greetings: parsed.greetings || [],
+          currentGreeting: parsed.currentGreeting,
         };
       }
     } catch (error) {
@@ -104,7 +105,8 @@ export class LocalStorage {
     console.log('Resetting challenge - clearing all data');
     const freshState: AppState = {
       progress: { ...defaultProgress },
-      greetings: []
+      greetings: [],
+      currentGreeting: undefined
     };
     this.saveAppState(freshState);
   }

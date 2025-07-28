@@ -4,7 +4,7 @@ export interface PlantGreeting {
   day: number;
   plantNumber: number;
   plantName?: string | null;
-
+  photoPath?: string | null;
   reflection?: string | null;
   latitude?: string | null;
   longitude?: string | null;

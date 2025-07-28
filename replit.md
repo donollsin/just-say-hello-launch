@@ -124,13 +124,6 @@ Core entities:
 
 ```
 Changelog:
-- July 28, 2025. Removed all photo functionality from plant connections - COMPLETED
-  * Updated daily greeting page to focus exclusively on written reflections
-  * Removed camera functionality and photo capture from plant connection experience
-  * Updated gallery to display reflection-only plant connections with new visual design
-  * Fixed onboarding tutorial to reflect reflection-only approach instead of photo capture
-  * Updated all types and storage interfaces to remove photo path references
-  * Focus now exclusively on mindful observation and written reflection experience
 - July 26, 2025. Created Interactive Onboarding Tutorial System
   * Built comprehensive 7-step tutorial guiding new users through EarthSong features
   * Auto-shows for new users after 1 second delay, skippable at any time

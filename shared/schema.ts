@@ -116,6 +116,7 @@ export const insertCommentSchema = createInsertSchema(comments).omit({
 export const insertEarthSongCircleSchema = createInsertSchema(earthSongCircles).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export const insertCircleConnectionSchema = createInsertSchema(circleConnections).omit({

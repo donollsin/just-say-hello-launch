@@ -51,10 +51,10 @@ const tutorialSteps: TutorialStep[] = [
   },
   {
     id: "daily-greeting",
-    title: "Daily Plant Reflections", 
-    description: "How to connect with plants through mindful observation",
-    icon: <Leaf className="w-8 h-8 text-sage" />,
-    content: "Each day, find a plant that calls to you. Spend 2-3 minutes mindfully observing it and write about your experience. What did you notice? How did the plant make you feel? Include the plant's name if you know it. This builds your plant communication skills.",
+    title: "Daily Plant Greetings",
+    description: "How to connect with plants mindfully",
+    icon: <Camera className="w-8 h-8 text-sage" />,
+    content: "Each day, find a plant that calls to you. Take a moment to truly see it, capture a photo, and write about your experience. What did you notice? How did the plant make you feel? This builds your plant communication skills.",
     actionText: "Start Daily Greeting",
     actionPath: "/daily-greeting",
     highlight: "Daily Greeting"

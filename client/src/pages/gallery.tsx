@@ -122,7 +122,7 @@ export default function Gallery() {
     greetings: greetings.map(g => ({
       day: g.day,
       plantNumber: g.plantNumber,
-      hasPhoto: false,
+      hasPhoto: !!g.photoPath,
       hasReflection: !!g.reflection
     })),
     rawGreetings: greetings
@@ -376,7 +376,7 @@ export default function Gallery() {
                   <div>
                     <h3 className="font-medium text-forest mb-1">Your Personal Garden</h3>
                     <p className="text-xs text-leaf/70 leading-relaxed">
-                      Your plant reflections are stored privately on your device. They will remain here until you choose to "Start New Journey" from the completion page. You can revisit this gallery anytime to remember your plant connections.
+                      Your photos and reflections are stored privately on your device. They will remain here until you choose to "Start New Journey" from the completion page. You can revisit this gallery anytime to remember your plant connections.
                     </p>
                   </div>
                 </div>
@@ -408,9 +408,17 @@ export default function Gallery() {
                           >
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
                               <div className="relative aspect-square md:aspect-auto">
-                                <div className="w-full h-full bg-gradient-to-br from-sage/20 to-earth/20 flex items-center justify-center rounded-lg border border-sage/30">
-                                  <Heart className="w-8 h-8 text-sage/60" />
-                                </div>
+                                {greeting.photoPath ? (
+                                  <img
+                                    src={greeting.photoPath}
+                                    alt={`Plant ${greeting.plantNumber} from day ${greeting.day}`}
+                                    className="w-full h-full object-cover rounded-lg"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full bg-sage/10 flex items-center justify-center rounded-lg">
+                                    <Heart className="w-8 h-8 text-sage/50" />
+                                  </div>
+                                )}
                                 <div className="absolute top-2 left-2 bg-forest/80 backdrop-blur-sm rounded-full px-2 py-1">
                                   <span className="text-white text-xs font-medium">
                                     Plant {greeting.plantNumber}
@@ -471,12 +479,15 @@ export default function Gallery() {
                 </div>
               )}
               
-              <div className="w-full h-24 bg-gradient-to-br from-sage/20 to-earth/20 rounded-lg flex items-center justify-center border border-sage/30">
-                <div className="text-center">
-                  <Heart className="w-8 h-8 text-sage/60 mx-auto mb-1" />
-                  <p className="text-sage/70 text-sm font-medium">Plant Connection</p>
+              {selectedGreeting.photoPath && (
+                <div className="aspect-square rounded-lg overflow-hidden">
+                  <img
+                    src={selectedGreeting.photoPath}
+                    alt={`Plant ${selectedGreeting.plantNumber} from day ${selectedGreeting.day}`}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-              </div>
+              )}
               
               {selectedGreeting.reflection && selectedGreeting.locationName ? (
                 // Community greeting with comments
