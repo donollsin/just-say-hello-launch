@@ -1,7 +1,20 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPlantGreetingSchema, insertChallengeProgressSchema, registerUserSchema, loginUserSchema, insertEarthSongCircleSchema, insertCircleConnectionSchema, insertPlantCalendarSlotSchema, insertPlantMeetingConfirmationSchema } from "@shared/schema";
+import { 
+  insertPlantGreetingSchema, 
+  insertChallengeProgressSchema, 
+  registerUserSchema, 
+  loginUserSchema, 
+  insertEarthSongCircleSchema, 
+  insertCircleConnectionSchema, 
+  insertPlantCalendarSlotSchema, 
+  insertPlantMeetingConfirmationSchema,
+  insertCourseSchema,
+  insertLessonSchema,
+  insertCourseEnrollmentSchema,
+  insertLessonDiscussionSchema
+} from "@shared/schema";
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import Stripe from "stripe";
 
@@ -618,6 +631,293 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error confirming meeting:', error);
       res.status(500).json({ message: 'Failed to confirm meeting' });
+    }
+  });
+
+  // Course System API Routes
+
+  // Courses
+  app.get("/api/courses", async (req, res) => {
+    try {
+      const courses = await storage.getAllCourses();
+      res.json(courses);
+    } catch (error) {
+      console.error("Error fetching courses:", error);
+      res.status(500).json({ error: "Failed to fetch courses" });
+    }
+  });
+
+  app.get("/api/courses/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid course ID" });
+      }
+      const course = await storage.getCourseById(id);
+      if (!course) {
+        return res.status(404).json({ error: "Course not found" });
+      }
+      res.json(course);
+    } catch (error) {
+      console.error("Error fetching course:", error);
+      res.status(500).json({ error: "Failed to fetch course" });
+    }
+  });
+
+  app.post("/api/courses", requireAuth, async (req, res) => {
+    try {
+      const user = await storage.getUserById(req.session.userId!);
+      if (!user) {
+        return res.status(401).json({ error: "User not found" });
+      }
+
+      const validatedData = insertCourseSchema.parse({
+        ...req.body,
+        instructorId: user.id,
+        instructorName: user.name
+      });
+      
+      const course = await storage.createCourse(validatedData);
+      res.json(course);
+    } catch (error) {
+      console.error("Error creating course:", error);
+      res.status(400).json({ error: "Invalid course data" });
+    }
+  });
+
+  // Lessons
+  app.get("/api/courses/:courseId/lessons", async (req, res) => {
+    try {
+      const courseId = parseInt(req.params.courseId);
+      if (isNaN(courseId)) {
+        return res.status(400).json({ error: "Invalid course ID" });
+      }
+      const lessons = await storage.getLessonsByCourse(courseId);
+      res.json(lessons);
+    } catch (error) {
+      console.error("Error fetching lessons:", error);
+      res.status(500).json({ error: "Failed to fetch lessons" });
+    }
+  });
+
+  app.get("/api/lessons/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid lesson ID" });
+      }
+      const lesson = await storage.getLessonById(id);
+      if (!lesson) {
+        return res.status(404).json({ error: "Lesson not found" });
+      }
+      res.json(lesson);
+    } catch (error) {
+      console.error("Error fetching lesson:", error);
+      res.status(500).json({ error: "Failed to fetch lesson" });
+    }
+  });
+
+  app.post("/api/courses/:courseId/lessons", requireAuth, async (req, res) => {
+    try {
+      const courseId = parseInt(req.params.courseId);
+      if (isNaN(courseId)) {
+        return res.status(400).json({ error: "Invalid course ID" });
+      }
+
+      const validatedData = insertLessonSchema.parse({
+        ...req.body,
+        courseId
+      });
+      
+      const lesson = await storage.createLesson(validatedData);
+      res.json(lesson);
+    } catch (error) {
+      console.error("Error creating lesson:", error);
+      res.status(400).json({ error: "Invalid lesson data" });
+    }
+  });
+
+  // Enrollments
+  app.post("/api/courses/:courseId/enroll", requireAuth, async (req, res) => {
+    try {
+      const courseId = parseInt(req.params.courseId);
+      const userId = req.session.userId!;
+      
+      if (isNaN(courseId)) {
+        return res.status(400).json({ error: "Invalid course ID" });
+      }
+
+      // Check if already enrolled
+      const existingEnrollment = await storage.getCourseEnrollment(userId, courseId);
+      if (existingEnrollment) {
+        return res.status(400).json({ error: "Already enrolled in this course" });
+      }
+
+      const enrollment = await storage.enrollStudent({
+        userId,
+        courseId
+      });
+      
+      res.json(enrollment);
+    } catch (error) {
+      console.error("Error enrolling in course:", error);
+      res.status(500).json({ error: "Failed to enroll in course" });
+    }
+  });
+
+  app.get("/api/my-enrollments", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      const enrollments = await storage.getStudentEnrollments(userId);
+      res.json(enrollments);
+    } catch (error) {
+      console.error("Error fetching enrollments:", error);
+      res.status(500).json({ error: "Failed to fetch enrollments" });
+    }
+  });
+
+  // Student Progress - Weekly lesson unlocking
+  app.get("/api/enrollments/:enrollmentId/available-lessons", requireAuth, async (req, res) => {
+    try {
+      const enrollmentId = parseInt(req.params.enrollmentId);
+      if (isNaN(enrollmentId)) {
+        return res.status(400).json({ error: "Invalid enrollment ID" });
+      }
+
+      const lessons = await storage.getAvailableLessons(enrollmentId);
+      res.json(lessons);
+    } catch (error) {
+      console.error("Error fetching available lessons:", error);
+      res.status(500).json({ error: "Failed to fetch available lessons" });
+    }
+  });
+
+  app.get("/api/enrollments/:enrollmentId/progress", requireAuth, async (req, res) => {
+    try {
+      const enrollmentId = parseInt(req.params.enrollmentId);
+      if (isNaN(enrollmentId)) {
+        return res.status(400).json({ error: "Invalid enrollment ID" });
+      }
+
+      const progress = await storage.getStudentProgress(enrollmentId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching progress:", error);
+      res.status(500).json({ error: "Failed to fetch progress" });
+    }
+  });
+
+  app.post("/api/enrollments/:enrollmentId/unlock-next", requireAuth, async (req, res) => {
+    try {
+      const enrollmentId = parseInt(req.params.enrollmentId);
+      if (isNaN(enrollmentId)) {
+        return res.status(400).json({ error: "Invalid enrollment ID" });
+      }
+
+      const unlockedLesson = await storage.unlockNextLesson(enrollmentId);
+      if (!unlockedLesson) {
+        return res.status(400).json({ error: "No more lessons to unlock" });
+      }
+      
+      res.json(unlockedLesson);
+    } catch (error) {
+      console.error("Error unlocking lesson:", error);
+      res.status(500).json({ error: "Failed to unlock lesson" });
+    }
+  });
+
+  app.post("/api/enrollments/:enrollmentId/lessons/:lessonId/view", requireAuth, async (req, res) => {
+    try {
+      const enrollmentId = parseInt(req.params.enrollmentId);
+      const lessonId = parseInt(req.params.lessonId);
+      
+      if (isNaN(enrollmentId) || isNaN(lessonId)) {
+        return res.status(400).json({ error: "Invalid IDs" });
+      }
+
+      await storage.markLessonViewed(enrollmentId, lessonId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking lesson viewed:", error);
+      res.status(500).json({ error: "Failed to mark lesson viewed" });
+    }
+  });
+
+  app.post("/api/enrollments/:enrollmentId/lessons/:lessonId/complete", requireAuth, async (req, res) => {
+    try {
+      const enrollmentId = parseInt(req.params.enrollmentId);
+      const lessonId = parseInt(req.params.lessonId);
+      
+      if (isNaN(enrollmentId) || isNaN(lessonId)) {
+        return res.status(400).json({ error: "Invalid IDs" });
+      }
+
+      await storage.markLessonCompleted(enrollmentId, lessonId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking lesson completed:", error);
+      res.status(500).json({ error: "Failed to mark lesson completed" });
+    }
+  });
+
+  // Discussion Threads
+  app.get("/api/lessons/:lessonId/discussions", async (req, res) => {
+    try {
+      const lessonId = parseInt(req.params.lessonId);
+      if (isNaN(lessonId)) {
+        return res.status(400).json({ error: "Invalid lesson ID" });
+      }
+
+      const discussions = await storage.getLessonDiscussions(lessonId);
+      res.json(discussions);
+    } catch (error) {
+      console.error("Error fetching discussions:", error);
+      res.status(500).json({ error: "Failed to fetch discussions" });
+    }
+  });
+
+  app.get("/api/discussions/:parentId/replies", async (req, res) => {
+    try {
+      const parentId = parseInt(req.params.parentId);
+      if (isNaN(parentId)) {
+        return res.status(400).json({ error: "Invalid parent ID" });
+      }
+
+      const replies = await storage.getDiscussionReplies(parentId);
+      res.json(replies);
+    } catch (error) {
+      console.error("Error fetching replies:", error);
+      res.status(500).json({ error: "Failed to fetch replies" });
+    }
+  });
+
+  app.post("/api/lessons/:lessonId/discussions", requireAuth, async (req, res) => {
+    try {
+      const lessonId = parseInt(req.params.lessonId);
+      const userId = req.session.userId!;
+      
+      if (isNaN(lessonId)) {
+        return res.status(400).json({ error: "Invalid lesson ID" });
+      }
+
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return res.status(401).json({ error: "User not found" });
+      }
+
+      const validatedData = insertLessonDiscussionSchema.parse({
+        ...req.body,
+        lessonId,
+        userId,
+        userName: user.name,
+        isInstructorPost: false // TODO: Check if user is course instructor
+      });
+      
+      const discussion = await storage.createDiscussionPost(validatedData);
+      res.json(discussion);
+    } catch (error) {
+      console.error("Error creating discussion post:", error);
+      res.status(400).json({ error: "Invalid discussion data" });
     }
   });
 

@@ -116,7 +116,6 @@ export const insertCommentSchema = createInsertSchema(comments).omit({
 export const insertEarthSongCircleSchema = createInsertSchema(earthSongCircles).omit({
   id: true,
   createdAt: true,
-  updatedAt: true,
 });
 
 export const insertCircleConnectionSchema = createInsertSchema(circleConnections).omit({
@@ -168,6 +167,93 @@ export const insertPlantMeetingConfirmationSchema = createInsertSchema(plantMeet
   createdAt: true
 });
 
+// Course System Tables
+export const courses = pgTable("courses", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  instructorId: integer("instructor_id").references(() => users.id).notNull(),
+  instructorName: varchar("instructor_name", { length: 255 }).notNull(),
+  totalWeeks: integer("total_weeks").notNull().default(12), // Default 12-week course
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const lessons = pgTable("lessons", {
+  id: serial("id").primaryKey(),
+  courseId: integer("course_id").references(() => courses.id).notNull(),
+  weekNumber: integer("week_number").notNull(), // 1, 2, 3, etc.
+  title: varchar("title", { length: 255 }).notNull(),
+  content: text("content").notNull(), // Rich text content
+  videoUrl: varchar("video_url", { length: 500 }), // Optional video
+  resources: text("resources"), // JSON string of additional resources
+  isPublished: boolean("is_published").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const courseEnrollments = pgTable("course_enrollments", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  courseId: integer("course_id").references(() => courses.id).notNull(),
+  enrolledAt: timestamp("enrolled_at").defaultNow().notNull(),
+  currentWeek: integer("current_week").default(1), // Track student's progress
+  isActive: boolean("is_active").default(true),
+});
+
+export const lessonDiscussions = pgTable("lesson_discussions", {
+  id: serial("id").primaryKey(),
+  lessonId: integer("lesson_id").references(() => lessons.id).notNull(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  userName: varchar("user_name", { length: 255 }).notNull(),
+  content: text("content").notNull(),
+  parentId: integer("parent_id"), // For threaded replies - self-reference
+  isInstructorPost: boolean("is_instructor_post").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const studentProgress = pgTable("student_progress", {
+  id: serial("id").primaryKey(),
+  enrollmentId: integer("enrollment_id").references(() => courseEnrollments.id).notNull(),
+  lessonId: integer("lesson_id").references(() => lessons.id).notNull(),
+  weekNumber: integer("week_number").notNull(),
+  unlockedAt: timestamp("unlocked_at").defaultNow().notNull(), // When lesson became available
+  viewedAt: timestamp("viewed_at"), // When student first viewed
+  completedAt: timestamp("completed_at"), // When marked complete
+  notes: text("notes"), // Student's personal notes
+});
+
+// Insert schemas for course system
+export const insertCourseSchema = createInsertSchema(courses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertLessonSchema = createInsertSchema(lessons).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCourseEnrollmentSchema = createInsertSchema(courseEnrollments).omit({
+  id: true,
+  enrolledAt: true,
+});
+
+export const insertLessonDiscussionSchema = createInsertSchema(lessonDiscussions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertStudentProgressSchema = createInsertSchema(studentProgress).omit({
+  id: true,
+  unlockedAt: true,
+});
+
 export const registerUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Valid email is required"),
@@ -198,3 +284,15 @@ export type PlantCalendarSlot = typeof plantCalendarSlots.$inferSelect;
 export type InsertPlantCalendarSlot = z.infer<typeof insertPlantCalendarSlotSchema>;
 export type PlantMeetingConfirmation = typeof plantMeetingConfirmations.$inferSelect;
 export type InsertPlantMeetingConfirmation = z.infer<typeof insertPlantMeetingConfirmationSchema>;
+
+// Course system types
+export type Course = typeof courses.$inferSelect;
+export type InsertCourse = z.infer<typeof insertCourseSchema>;
+export type Lesson = typeof lessons.$inferSelect;
+export type InsertLesson = z.infer<typeof insertLessonSchema>;
+export type CourseEnrollment = typeof courseEnrollments.$inferSelect;
+export type InsertCourseEnrollment = z.infer<typeof insertCourseEnrollmentSchema>;
+export type LessonDiscussion = typeof lessonDiscussions.$inferSelect;
+export type InsertLessonDiscussion = z.infer<typeof insertLessonDiscussionSchema>;
+export type StudentProgress = typeof studentProgress.$inferSelect;
+export type InsertStudentProgress = z.infer<typeof insertStudentProgressSchema>;

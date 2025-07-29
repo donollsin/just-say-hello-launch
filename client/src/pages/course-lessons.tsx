@@ -1,0 +1,428 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRoute } from "wouter";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+import { 
+  Clock, 
+  Lock, 
+  CheckCircle, 
+  Play, 
+  MessageSquare, 
+  Calendar,
+  ArrowLeft 
+} from "lucide-react";
+import { Link } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
+import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { useState } from "react";
+
+interface Lesson {
+  id: number;
+  courseId: number;
+  weekNumber: number;
+  title: string;
+  content: string;
+  videoUrl?: string;
+  resources?: string;
+  isPublished: boolean;
+}
+
+interface Progress {
+  id: number;
+  enrollmentId: number;
+  lessonId: number;
+  weekNumber: number;
+  unlockedAt: string | null;
+  viewedAt: string | null;
+  completedAt: string | null;
+  notes?: string;
+}
+
+interface Course {
+  id: number;
+  title: string;
+  description: string;
+  instructorName: string;
+  totalWeeks: number;
+}
+
+interface Enrollment {
+  id: number;
+  userId: number;
+  courseId: number;
+  currentWeek: number;
+}
+
+export default function CourseLessonsPage() {
+  const [, params] = useRoute("/courses/:courseId/lessons");
+  const courseId = params?.courseId ? parseInt(params.courseId) : null;
+  const { user, isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
+  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+
+  const { data: course } = useQuery({
+    queryKey: ["/api/courses", courseId],
+    queryFn: () => apiRequest(`/api/courses/${courseId}`),
+    enabled: !!courseId,
+  });
+
+  const { data: lessons } = useQuery({
+    queryKey: ["/api/courses", courseId, "lessons"],
+    queryFn: () => apiRequest(`/api/courses/${courseId}/lessons`),
+    enabled: !!courseId,
+  });
+
+  const { data: enrollments } = useQuery({
+    queryKey: ["/api/my-enrollments"],
+    enabled: isAuthenticated,
+  });
+
+  const enrollment = enrollments?.find((e: Enrollment) => e.courseId === courseId);
+
+  const { data: availableLessons } = useQuery({
+    queryKey: ["/api/enrollments", enrollment?.id, "available-lessons"],
+    queryFn: () => apiRequest(`/api/enrollments/${enrollment?.id}/available-lessons`),
+    enabled: !!enrollment?.id,
+  });
+
+  const { data: progress } = useQuery({
+    queryKey: ["/api/enrollments", enrollment?.id, "progress"],
+    queryFn: () => apiRequest(`/api/enrollments/${enrollment?.id}/progress`),
+    enabled: !!enrollment?.id,
+  });
+
+  const unlockMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest(`/api/enrollments/${enrollment?.id}/unlock-next`, {
+        method: "POST",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/enrollments", enrollment?.id] });
+      toast({
+        title: "Next Lesson Unlocked!",
+        description: "Your next weekly lesson is now available.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Cannot Unlock",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const markViewedMutation = useMutation({
+    mutationFn: async (lessonId: number) => {
+      return apiRequest(`/api/enrollments/${enrollment?.id}/lessons/${lessonId}/view`, {
+        method: "POST",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/enrollments", enrollment?.id] });
+    },
+  });
+
+  const markCompletedMutation = useMutation({
+    mutationFn: async (lessonId: number) => {
+      return apiRequest(`/api/enrollments/${enrollment?.id}/lessons/${lessonId}/complete`, {
+        method: "POST",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/enrollments", enrollment?.id] });
+      toast({
+        title: "Lesson Completed!",
+        description: "Great work! Your progress has been saved.",
+      });
+    },
+  });
+
+  const isLessonAvailable = (lessonId: number) => {
+    return availableLessons?.some((lesson: Lesson) => lesson.id === lessonId);
+  };
+
+  const getLessonProgress = (lessonId: number) => {
+    return progress?.find((p: Progress) => p.lessonId === lessonId);
+  };
+
+  const getProgressPercentage = () => {
+    if (!progress || !lessons) return 0;
+    const completedLessons = progress.filter((p: Progress) => p.completedAt).length;
+    return Math.round((completedLessons / lessons.length) * 100);
+  };
+
+  const getNextWeekUnlockDate = () => {
+    if (!enrollment) return null;
+    const enrolledDate = new Date(enrollment.enrolledAt || Date.now());
+    const nextWeekDate = new Date(enrolledDate);
+    nextWeekDate.setDate(nextWeekDate.getDate() + (enrollment.currentWeek * 7));
+    return nextWeekDate;
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="container mx-auto px-4 py-8 text-center">
+        <h1 className="text-2xl font-bold mb-4">Access Required</h1>
+        <p className="mb-4">Please log in to access course content.</p>
+        <Link href="/login">
+          <Button>Login</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  if (!enrollment) {
+    return (
+      <div className="container mx-auto px-4 py-8 text-center">
+        <h1 className="text-2xl font-bold mb-4">Not Enrolled</h1>
+        <p className="mb-4">You need to enroll in this course to access lessons.</p>
+        <Link href="/courses">
+          <Button>Browse Courses</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="mb-8">
+        <Link href="/courses">
+          <Button variant="ghost" className="mb-4">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Courses
+          </Button>
+        </Link>
+        
+        <div className="flex justify-between items-start mb-4">
+          <div>
+            <h1 className="text-3xl font-bold text-green-800">{course?.title}</h1>
+            <p className="text-gray-600">by {course?.instructorName}</p>
+          </div>
+          <Badge variant="secondary" className="bg-green-100 text-green-800">
+            Week {enrollment.currentWeek} of {course?.totalWeeks}
+          </Badge>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="mb-4">
+          <div className="flex justify-between text-sm text-gray-600 mb-2">
+            <span>Course Progress</span>
+            <span>{getProgressPercentage()}% Complete</span>
+          </div>
+          <Progress value={getProgressPercentage()} className="h-2" />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Lessons List */}
+        <div className="lg:col-span-2">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-2xl font-semibold text-green-700">Weekly Lessons</h2>
+            <Button 
+              onClick={() => unlockMutation.mutate()}
+              disabled={unlockMutation.isPending}
+              variant="outline"
+              size="sm"
+            >
+              {unlockMutation.isPending ? "Unlocking..." : "Unlock Next"}
+            </Button>
+          </div>
+
+          <div className="space-y-4">
+            {lessons?.map((lesson: Lesson) => {
+              const isAvailable = isLessonAvailable(lesson.id);
+              const lessonProgress = getLessonProgress(lesson.id);
+              const isViewed = !!lessonProgress?.viewedAt;
+              const isCompleted = !!lessonProgress?.completedAt;
+
+              return (
+                <Card 
+                  key={lesson.id} 
+                  className={`cursor-pointer transition-all ${
+                    selectedLesson?.id === lesson.id ? 'ring-2 ring-green-500' : ''
+                  } ${!isAvailable ? 'opacity-60' : ''}`}
+                  onClick={() => {
+                    if (isAvailable) {
+                      setSelectedLesson(lesson);
+                      if (!isViewed) {
+                        markViewedMutation.mutate(lesson.id);
+                      }
+                    }
+                  }}
+                >
+                  <CardHeader className="pb-3">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle className="flex items-center gap-2">
+                          {!isAvailable ? (
+                            <Lock className="h-4 w-4 text-gray-400" />
+                          ) : isCompleted ? (
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                          ) : isViewed ? (
+                            <Play className="h-4 w-4 text-blue-500" />
+                          ) : (
+                            <Play className="h-4 w-4 text-gray-400" />
+                          )}
+                          Week {lesson.weekNumber}: {lesson.title}
+                        </CardTitle>
+                      </div>
+                      {isCompleted && (
+                        <Badge variant="secondary" className="bg-green-100 text-green-800">
+                          Completed
+                        </Badge>
+                      )}
+                      {isViewed && !isCompleted && (
+                        <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+                          In Progress
+                        </Badge>
+                      )}
+                      {!isAvailable && (
+                        <Badge variant="secondary" className="bg-gray-100 text-gray-600">
+                          <Lock className="h-3 w-3 mr-1" />
+                          Locked
+                        </Badge>
+                      )}
+                    </div>
+                  </CardHeader>
+                  
+                  {isAvailable && (
+                    <CardContent className="pt-0">
+                      <p className="text-gray-600 text-sm line-clamp-2">
+                        {lesson.content.substring(0, 150)}...
+                      </p>
+                      
+                      {lesson.videoUrl && (
+                        <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
+                          <Play className="h-3 w-3" />
+                          Video content available
+                        </div>
+                      )}
+                    </CardContent>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Lesson Content & Info */}
+        <div className="space-y-6">
+          {/* Selected Lesson Content */}
+          {selectedLesson && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-green-800">
+                  Week {selectedLesson.weekNumber}: {selectedLesson.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="prose prose-sm max-w-none">
+                  {selectedLesson.content.split('\n').map((paragraph, index) => (
+                    <p key={index} className="mb-3 text-gray-700">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+
+                {selectedLesson.videoUrl && (
+                  <div className="space-y-2">
+                    <h4 className="font-medium">Video Lesson</h4>
+                    <div className="aspect-video bg-gray-100 rounded-lg flex items-center justify-center">
+                      <Play className="h-8 w-8 text-gray-400" />
+                    </div>
+                  </div>
+                )}
+
+                <Separator />
+
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => markCompletedMutation.mutate(selectedLesson.id)}
+                    disabled={markCompletedMutation.isPending || !!getLessonProgress(selectedLesson.id)?.completedAt}
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                  >
+                    {!!getLessonProgress(selectedLesson.id)?.completedAt ? (
+                      <>
+                        <CheckCircle className="mr-2 h-4 w-4" />
+                        Completed
+                      </>
+                    ) : (
+                      'Mark Complete'
+                    )}
+                  </Button>
+                  
+                  <Link href={`/lessons/${selectedLesson.id}/discussions`}>
+                    <Button variant="outline">
+                      <MessageSquare className="mr-2 h-4 w-4" />
+                      Discuss
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Weekly Unlock Schedule */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-green-800">
+                <Calendar className="h-5 w-5" />
+                Weekly Schedule
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <span>Current Week:</span>
+                  <Badge variant="secondary">{enrollment.currentWeek}</Badge>
+                </div>
+                <div className="flex justify-between">
+                  <span>Total Weeks:</span>
+                  <span>{course?.totalWeeks}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Next Unlock:</span>
+                  <span>{getNextWeekUnlockDate()?.toLocaleDateString() || 'N/A'}</span>
+                </div>
+                
+                <Separator />
+                
+                <div className="text-xs text-gray-600">
+                  New lessons unlock automatically each week from your enrollment date. 
+                  You can also manually unlock the next lesson if you've completed the current week.
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Course Info */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-green-800">About This Course</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">{course?.description}</p>
+              <div className="space-y-2 text-xs text-gray-500">
+                <div className="flex justify-between">
+                  <span>Instructor:</span>
+                  <span>{course?.instructorName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Duration:</span>
+                  <span>{course?.totalWeeks} weeks</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
