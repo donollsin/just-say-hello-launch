@@ -31,20 +31,18 @@ export default function CoursesPage() {
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: courses, isLoading: coursesLoading } = useQuery({
+  const { data: courses, isLoading: coursesLoading } = useQuery<Course[]>({
     queryKey: ["/api/courses"],
   });
 
-  const { data: enrollments, isLoading: enrollmentsLoading } = useQuery({
+  const { data: enrollments, isLoading: enrollmentsLoading } = useQuery<Enrollment[]>({
     queryKey: ["/api/my-enrollments"],
     enabled: isAuthenticated,
   });
 
   const enrollMutation = useMutation({
     mutationFn: async (courseId: number) => {
-      return apiRequest(`/api/courses/${courseId}/enroll`, {
-        method: "POST",
-      });
+      return apiRequest(`/api/courses/${courseId}/enroll`, "POST");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/my-enrollments"] });
