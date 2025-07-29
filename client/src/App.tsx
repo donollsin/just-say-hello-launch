@@ -20,6 +20,7 @@ import Community from "@/pages/community";
 import PlantAttunementCircles from "@/pages/plant-attunement-circles";
 import PlantCalendar from "@/pages/plant-calendar";
 import Courses from "@/pages/courses";
+import CourseInvitation from "@/pages/course-invitation";
 import CourseLessons from "@/pages/course-lessons";
 import LessonDiscussions from "@/pages/lesson-discussions";
 import NotFound from "@/pages/not-found";
@@ -44,6 +45,7 @@ function Router() {
       <Route path="/community" component={Community} />
       <Route path="/earthsong-circles" component={PlantAttunementCircles} />
       <Route path="/plant-calendar" component={PlantCalendar} />
+      <Route path="/course-invitation" component={CourseInvitation} />
       <Route path="/courses" component={Courses} />
       <Route path="/courses/:courseId/lessons" component={CourseLessons} />
       <Route path="/lessons/:lessonId/discussions" component={LessonDiscussions} />

@@ -124,6 +124,13 @@ Core entities:
 
 ```
 Changelog:
+- July 29, 2025. Built Course Invitation Infrastructure  
+  * Created beautiful `/course-invitation` page with gradient design and compelling copy
+  * Added prominent "Discover Plant Wisdom Courses" button on home page with graduation cap icon
+  * Built responsive invitation page with benefits, features, testimonials, and call-to-action
+  * Infrastructure ready for custom course details and information
+  * Added smooth hover animations and professional styling
+  * Direct navigation from home → course invitation → courses → enrollment
 - July 26, 2025. Created Interactive Onboarding Tutorial System
   * Built comprehensive 7-step tutorial guiding new users through EarthSong features
   * Auto-shows for new users after 1 second delay, skippable at any time

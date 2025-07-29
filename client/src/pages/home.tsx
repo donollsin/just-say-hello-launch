@@ -3,7 +3,7 @@ import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
-import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle } from "lucide-react";
+import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap } from "lucide-react";
 import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
 import logoImagePath from "@assets/A6FDE0F0-7E76-4AE5-B215-88F13F6113AC_1752185938825.png";
 
@@ -49,6 +49,14 @@ export default function Home() {
             <Link href="/membership">
               <Button variant="outline" className="border-forest text-forest hover:bg-forest hover:text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
                 Join the Community
+              </Button>
+            </Link>
+
+            {/* Course Invitation Button */}
+            <Link href="/course-invitation">
+              <Button className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white px-8 py-3 text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
+                <GraduationCap className="w-5 h-5 mr-2" />
+                Discover Plant Wisdom Courses
               </Button>
             </Link>
 
