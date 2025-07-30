@@ -81,7 +81,7 @@ export default function CourseLessonsPage() {
     enabled: !!courseId,
   });
 
-  const { data: lessons } = useQuery<Lesson[]>({
+  const { data: lessons, error: lessonsError } = useQuery<Lesson[]>({
     queryKey: ["/api/courses", courseId, "lessons"],
     queryFn: () => apiRequest(`/api/courses/${courseId}/lessons`),
     enabled: !!courseId,
@@ -284,6 +284,9 @@ export default function CourseLessonsPage() {
                   <p>First lesson: {lessons[0].title}</p>
                 )}
                 <p>URL params: {window.location.search}</p>
+                {lessonsError && (
+                  <p className="text-red-600">Lessons error: {lessonsError.message}</p>
+                )}
               </div>
             )}
             {lessons?.filter(lesson => 
