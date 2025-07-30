@@ -89,22 +89,32 @@ export default function CourseLessonsPage() {
     enabled: !!courseId,
   });
 
-  // Auto-select lesson 1 for demo access when lessons load
-  useEffect(() => {
-    if (hasDemoAccess && lessons && lessons.length > 0 && !selectedLesson) {
-      const lesson1 = lessons.find(lesson => lesson.weekNumber === 1);
-      if (lesson1) {
-        setSelectedLesson(lesson1);
-      }
-    }
-  }, [hasDemoAccess, lessons, selectedLesson]);
-
   const { data: enrollments } = useQuery<Enrollment[]>({
     queryKey: ["/api/my-enrollments"],
     enabled: isAuthenticated,
   });
 
   const enrollment = enrollments?.find((e: Enrollment) => e.courseId === courseId);
+
+  // Auto-select lesson 1 for demo access when lessons load
+  useEffect(() => {
+    if (hasDemoAccess && lessons && lessons.length > 0) {
+      const lesson1 = lessons.find(lesson => lesson.weekNumber === 1);
+      if (lesson1 && !selectedLesson) {
+        setSelectedLesson(lesson1);
+      }
+    }
+  }, [hasDemoAccess, lessons, selectedLesson]);
+
+  // For enrolled users, auto-select the first available lesson
+  useEffect(() => {
+    if (isAuthenticated && enrollment && lessons && lessons.length > 0 && !selectedLesson) {
+      const firstLesson = lessons.find(lesson => lesson.weekNumber === 1);
+      if (firstLesson) {
+        setSelectedLesson(firstLesson);
+      }
+    }
+  }, [isAuthenticated, enrollment, lessons, selectedLesson]);
 
   const { data: availableLessons } = useQuery<Lesson[]>({
     queryKey: ["/api/enrollments", enrollment?.id, "available-lessons"],
@@ -382,9 +392,16 @@ export default function CourseLessonsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {hasDemoAccess && (
+                  <div className="bg-orange-50 border border-orange-200 rounded-md p-3 mb-4">
+                    <p className="text-sm text-orange-700">
+                      🌱 <strong>Demo Access:</strong> You're viewing the complete Lesson 1 content. This full lesson gives you a taste of the transformative journey ahead.
+                    </p>
+                  </div>
+                )}
                 <div className="prose prose-sm max-w-none">
                   {selectedLesson.content.split('\n').map((paragraph, index) => (
-                    <p key={index} className="mb-3 text-gray-700">
+                    <p key={index} className="mb-3 text-gray-700 leading-relaxed">
                       {paragraph}
                     </p>
                   ))}
