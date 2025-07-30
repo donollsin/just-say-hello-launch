@@ -171,7 +171,7 @@ export default function CourseLessonsPage() {
     if (!enrollment) return null;
     const enrolledDate = new Date(enrollment.enrolledAt || Date.now());
     const nextWeekDate = new Date(enrolledDate);
-    nextWeekDate.setDate(nextWeekDate.getDate() + (enrollment.currentWeek * 7));
+    nextWeekDate.setDate(nextWeekDate.getDate() + ((enrollment.currentWeek || 1) * 7));
     return nextWeekDate;
   };
 
@@ -229,7 +229,7 @@ export default function CourseLessonsPage() {
           </div>
           {enrollment && (
             <Badge variant="secondary" className="bg-green-100 text-green-800">
-              Week {enrollment.currentWeek} of {course?.totalWeeks}
+              Week {enrollment.currentWeek || 1} of {course?.totalWeeks}
             </Badge>
           )}
         </div>
@@ -384,20 +384,30 @@ export default function CourseLessonsPage() {
                 <Separator />
 
                 <div className="flex gap-2">
-                  <Button
-                    onClick={() => markCompletedMutation.mutate(selectedLesson.id)}
-                    disabled={markCompletedMutation.isPending || !!getLessonProgress(selectedLesson.id)?.completedAt}
-                    className="flex-1 bg-green-600 hover:bg-green-700"
-                  >
-                    {!!getLessonProgress(selectedLesson.id)?.completedAt ? (
-                      <>
-                        <CheckCircle className="mr-2 h-4 w-4" />
-                        Completed
-                      </>
-                    ) : (
-                      'Mark Complete'
-                    )}
-                  </Button>
+                  {enrollment && (
+                    <Button
+                      onClick={() => markCompletedMutation.mutate(selectedLesson.id)}
+                      disabled={markCompletedMutation.isPending || !!getLessonProgress(selectedLesson.id)?.completedAt}
+                      className="flex-1 bg-green-600 hover:bg-green-700"
+                    >
+                      {!!getLessonProgress(selectedLesson.id)?.completedAt ? (
+                        <>
+                          <CheckCircle className="mr-2 h-4 w-4" />
+                          Completed
+                        </>
+                      ) : (
+                        'Mark Complete'
+                      )}
+                    </Button>
+                  )}
+                  
+                  {hasDemoAccess && (
+                    <div className="flex-1 p-3 bg-orange-50 border border-orange-200 rounded-md text-center">
+                      <p className="text-sm text-orange-700">
+                        <Link href="/courses" className="underline">Enroll in the course</Link> to track progress and access all lessons
+                      </p>
+                    </div>
+                  )}
                   
                   <Link href={`/lessons/${selectedLesson.id}/discussions`}>
                     <Button variant="outline">
@@ -410,38 +420,64 @@ export default function CourseLessonsPage() {
             </Card>
           )}
 
-          {/* Weekly Unlock Schedule */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-green-800">
-                <Calendar className="h-5 w-5" />
-                Weekly Schedule
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span>Current Week:</span>
-                  <Badge variant="secondary">{enrollment.currentWeek}</Badge>
+          {/* Weekly Unlock Schedule - Only for enrolled users */}
+          {enrollment && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-green-800">
+                  <Calendar className="h-5 w-5" />
+                  Weekly Schedule
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between">
+                    <span>Current Week:</span>
+                    <Badge variant="secondary">{enrollment.currentWeek || 1}</Badge>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Total Weeks:</span>
+                    <span>{course?.totalWeeks}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Next Unlock:</span>
+                    <span>{getNextWeekUnlockDate()?.toLocaleDateString() || 'N/A'}</span>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="text-xs text-gray-600">
+                    New lessons unlock automatically each week from your enrollment date. 
+                    You can also manually unlock the next lesson if you've completed the current week.
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span>Total Weeks:</span>
-                  <span>{course?.totalWeeks}</span>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Demo Access Notice */}
+          {hasDemoAccess && (
+            <Card className="border-orange-200 bg-orange-50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-orange-800">
+                  <Calendar className="h-5 w-5" />
+                  Demo Access
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3 text-sm">
+                  <p className="text-orange-700">
+                    You're viewing lesson 1 as a demo. To access all 12 weeks of The EarthSong Course:
+                  </p>
+                  <Link href="/courses">
+                    <Button className="w-full bg-orange-600 hover:bg-orange-700">
+                      Enroll in Full Course
+                    </Button>
+                  </Link>
                 </div>
-                <div className="flex justify-between">
-                  <span>Next Unlock:</span>
-                  <span>{getNextWeekUnlockDate()?.toLocaleDateString() || 'N/A'}</span>
-                </div>
-                
-                <Separator />
-                
-                <div className="text-xs text-gray-600">
-                  New lessons unlock automatically each week from your enrollment date. 
-                  You can also manually unlock the next lesson if you've completed the current week.
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Course Info */}
           <Card>

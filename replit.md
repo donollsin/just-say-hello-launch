@@ -124,6 +124,15 @@ Core entities:
 
 ```
 Changelog:
+- July 30, 2025. Implemented Demo Access System for The EarthSong Course
+  * Built single course system - "The EarthSong Course" with 12 weekly lessons
+  * Added guided plant meditation video to lesson 1 with full video playback functionality  
+  * Created demo access system allowing users to preview lesson 1 without enrollment
+  * Added "Try Demo Access" buttons on courses page for instant course preview
+  * Demo access uses localStorage and URL parameters (/course-lessons?courseId=X&demo=true)
+  * Demo users can watch the complete guided meditation video and read lesson content
+  * Added clear demo access indicators and enrollment encouragement
+  * Fixed all enrollment null checks to prevent errors in demo mode
 - July 29, 2025. Built Course Invitation Infrastructure  
   * Created beautiful `/course-invitation` page with gradient design and compelling copy
   * Added prominent "Discover Plant Wisdom Courses" button on home page with graduation cap icon
