@@ -279,10 +279,11 @@ export default function CourseLessonsPage() {
             {/* Debug info */}
             {hasDemoAccess && (
               <div className="bg-blue-50 p-3 rounded text-sm">
-                <p>Debug: hasDemoAccess={String(hasDemoAccess)}, lessons count={lessons?.length || 0}</p>
+                <p>Debug: hasDemoAccess={String(hasDemoAccess)}, courseId={courseId}, lessons count={lessons?.length || 0}</p>
                 {lessons && lessons.length > 0 && (
                   <p>First lesson: {lessons[0].title}</p>
                 )}
+                <p>URL params: {window.location.search}</p>
               </div>
             )}
             {lessons?.filter(lesson => 
