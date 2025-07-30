@@ -16,7 +16,7 @@ export function useAuth() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  const user = data?.user as User | undefined;
+  const user = (data as any)?.user as User | undefined;
 
   return {
     user,
@@ -31,7 +31,7 @@ export function useRegister() {
   
   return useMutation({
     mutationFn: async (userData: { name: string; email: string; password: string; bio?: string }) => {
-      return await apiRequest("POST", "/api/register", userData);
+      return await apiRequest("/api/register", "POST", userData);
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["/api/me"], data);
@@ -44,7 +44,7 @@ export function useLogin() {
   
   return useMutation({
     mutationFn: async (credentials: { email: string; password: string }) => {
-      return await apiRequest("POST", "/api/login", credentials);
+      return await apiRequest("/api/login", "POST", credentials);
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["/api/me"], data);
@@ -57,7 +57,7 @@ export function useLogout() {
   
   return useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", "/api/logout", {});
+      return await apiRequest("/api/logout", "POST", {});
     },
     onSuccess: () => {
       queryClient.setQueryData(["/api/me"], null);
