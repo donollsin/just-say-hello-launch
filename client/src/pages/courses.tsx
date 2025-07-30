@@ -72,6 +72,18 @@ export default function CoursesPage() {
     );
   };
 
+  const handleDemoAccess = (courseId: number) => {
+    // Store demo access in localStorage
+    localStorage.setItem('demoAccess', JSON.stringify({
+      courseId,
+      accessGranted: true,
+      timestamp: Date.now()
+    }));
+    
+    // Navigate to course lessons
+    window.location.href = `/course-lessons?courseId=${courseId}&demo=true`;
+  };
+
   if (coursesLoading) {
     return (
       <div className="container mx-auto px-4 py-8">
@@ -188,26 +200,45 @@ export default function CoursesPage() {
                 </div>
 
                 {!isAuthenticated ? (
-                  <Link href="/login">
-                    <Button className="w-full bg-green-600 hover:bg-green-700">
-                      Login to Enroll
+                  <div className="space-y-2">
+                    <Button 
+                      onClick={() => handleDemoAccess(course.id)}
+                      variant="outline" 
+                      className="w-full border-green-600 text-green-600 hover:bg-green-50"
+                    >
+                      Try Demo Access
+                      <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
-                  </Link>
+                    <Link href="/login">
+                      <Button className="w-full bg-green-600 hover:bg-green-700">
+                        Login to Enroll
+                      </Button>
+                    </Link>
+                  </div>
                 ) : isEnrolled(course.id) ? (
-                  <Link href={`/courses/${course.id}/lessons`}>
+                  <Link href={`/course-lessons?courseId=${course.id}`}>
                     <Button variant="outline" className="w-full">
                       View Course
                       <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
                   </Link>
                 ) : (
-                  <Button 
-                    onClick={() => enrollMutation.mutate(course.id)}
-                    disabled={enrollMutation.isPending}
-                    className="w-full bg-green-600 hover:bg-green-700"
-                  >
-                    {enrollMutation.isPending ? "Enrolling..." : "Enroll Now"}
-                  </Button>
+                  <div className="space-y-2">
+                    <Button 
+                      onClick={() => enrollMutation.mutate(course.id)}
+                      disabled={enrollMutation.isPending}
+                      className="w-full bg-green-600 hover:bg-green-700"
+                    >
+                      {enrollMutation.isPending ? "Enrolling..." : "Enroll Now"}
+                    </Button>
+                    <Button 
+                      onClick={() => handleDemoAccess(course.id)}
+                      variant="outline" 
+                      className="w-full border-green-600 text-green-600 hover:bg-green-50"
+                    >
+                      Try Demo Access
+                    </Button>
+                  </div>
                 )}
               </CardContent>
             </Card>

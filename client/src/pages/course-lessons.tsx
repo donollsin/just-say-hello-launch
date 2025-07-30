@@ -58,8 +58,19 @@ interface Enrollment {
 }
 
 export default function CourseLessonsPage() {
-  const [, params] = useRoute("/courses/:courseId/lessons");
-  const courseId = params?.courseId ? parseInt(params.courseId) : null;
+  // Get courseId from URL params (both /courses/:courseId/lessons and /course-lessons?courseId=X)
+  const [, routeParams] = useRoute("/courses/:courseId/lessons");
+  const urlParams = new URLSearchParams(window.location.search);
+  const courseId = routeParams?.courseId ? parseInt(routeParams.courseId) : 
+                   urlParams.get('courseId') ? parseInt(urlParams.get('courseId')!) : null;
+  
+  // Check for demo access
+  const isDemoAccess = urlParams.get('demo') === 'true';
+  const demoData = localStorage.getItem('demoAccess');
+  const hasDemoAccess = isDemoAccess && demoData && 
+    JSON.parse(demoData).courseId === courseId && 
+    JSON.parse(demoData).accessGranted;
+  
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
@@ -137,8 +148,13 @@ export default function CourseLessonsPage() {
     },
   });
 
-  const isLessonAvailable = (lessonId: number) => {
-    return availableLessons?.some((lesson: Lesson) => lesson.id === lessonId);
+  const isLessonAvailable = (lesson: Lesson) => {
+    // For demo access, only lesson 1 is available
+    if (hasDemoAccess) {
+      return lesson.weekNumber === 1;
+    }
+    // For enrolled users, check normal availability
+    return availableLessons?.some((l: Lesson) => l.id === lesson.id);
   };
 
   const getLessonProgress = (lessonId: number) => {
@@ -159,19 +175,26 @@ export default function CourseLessonsPage() {
     return nextWeekDate;
   };
 
-  if (!isAuthenticated) {
+  // Demo access or authentication check
+  if (!isAuthenticated && !hasDemoAccess) {
     return (
       <div className="container mx-auto px-4 py-8 text-center">
         <h1 className="text-2xl font-bold mb-4">Access Required</h1>
-        <p className="mb-4">Please log in to access course content.</p>
-        <Link href="/login">
-          <Button>Login</Button>
-        </Link>
+        <p className="mb-4">Please log in to access course content or try demo access.</p>
+        <div className="space-x-4">
+          <Link href="/login">
+            <Button>Login</Button>
+          </Link>
+          <Link href="/courses">
+            <Button variant="outline">Try Demo Access</Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
-  if (!enrollment) {
+  // For authenticated users, check enrollment  
+  if (isAuthenticated && !enrollment) {
     return (
       <div className="container mx-auto px-4 py-8 text-center">
         <h1 className="text-2xl font-bold mb-4">Not Enrolled</h1>
@@ -198,40 +221,53 @@ export default function CourseLessonsPage() {
           <div>
             <h1 className="text-3xl font-bold text-green-800">{course?.title}</h1>
             <p className="text-gray-600">by {course?.instructorName}</p>
+            {hasDemoAccess && (
+              <Badge variant="outline" className="mt-2 border-orange-500 text-orange-700">
+                Demo Access - Lesson 1 Only
+              </Badge>
+            )}
           </div>
-          <Badge variant="secondary" className="bg-green-100 text-green-800">
-            Week {enrollment.currentWeek} of {course?.totalWeeks}
-          </Badge>
+          {enrollment && (
+            <Badge variant="secondary" className="bg-green-100 text-green-800">
+              Week {enrollment.currentWeek} of {course?.totalWeeks}
+            </Badge>
+          )}
         </div>
 
-        {/* Progress Bar */}
-        <div className="mb-4">
-          <div className="flex justify-between text-sm text-gray-600 mb-2">
-            <span>Course Progress</span>
-            <span>{getProgressPercentage()}% Complete</span>
+        {/* Progress Bar - Only for enrolled users */}
+        {enrollment && (
+          <div className="mb-4">
+            <div className="flex justify-between text-sm text-gray-600 mb-2">
+              <span>Course Progress</span>
+              <span>{getProgressPercentage()}% Complete</span>
+            </div>
+            <Progress value={getProgressPercentage()} className="h-2" />
           </div>
-          <Progress value={getProgressPercentage()} className="h-2" />
-        </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Lessons List */}
         <div className="lg:col-span-2">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-semibold text-green-700">Weekly Lessons</h2>
-            <Button 
-              onClick={() => unlockMutation.mutate()}
-              disabled={unlockMutation.isPending}
-              variant="outline"
-              size="sm"
-            >
-              {unlockMutation.isPending ? "Unlocking..." : "Unlock Next"}
-            </Button>
+            <h2 className="text-2xl font-semibold text-green-700">
+              {hasDemoAccess ? "Demo Lesson" : "Weekly Lessons"}
+            </h2>
+            {enrollment && (
+              <Button 
+                onClick={() => unlockMutation.mutate()}
+                disabled={unlockMutation.isPending}
+                variant="outline"
+                size="sm"
+              >
+                {unlockMutation.isPending ? "Unlocking..." : "Unlock Next"}
+              </Button>
+            )}
           </div>
 
           <div className="space-y-4">
             {lessons?.map((lesson: Lesson) => {
-              const isAvailable = isLessonAvailable(lesson.id);
+              const isAvailable = isLessonAvailable(lesson);
               const lessonProgress = getLessonProgress(lesson.id);
               const isViewed = !!lessonProgress?.viewedAt;
               const isCompleted = !!lessonProgress?.completedAt;
@@ -245,7 +281,8 @@ export default function CourseLessonsPage() {
                   onClick={() => {
                     if (isAvailable) {
                       setSelectedLesson(lesson);
-                      if (!isViewed) {
+                      // Only mark as viewed if user is enrolled (not demo)
+                      if (!isViewed && enrollment) {
                         markViewedMutation.mutate(lesson.id);
                       }
                     }

@@ -48,6 +48,7 @@ function Router() {
       <Route path="/course-invitation" component={CourseInvitation} />
       <Route path="/courses" component={Courses} />
       <Route path="/courses/:courseId/lessons" component={CourseLessons} />
+      <Route path="/course-lessons" component={CourseLessons} />
       <Route path="/lessons/:lessonId/discussions" component={LessonDiscussions} />
       <Route component={NotFound} />
     </Switch>
