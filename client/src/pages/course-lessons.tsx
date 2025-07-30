@@ -18,7 +18,7 @@ import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface Lesson {
   id: number;
@@ -74,6 +74,16 @@ export default function CourseLessonsPage() {
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+
+  // Auto-select lesson 1 for demo access when lessons load
+  useEffect(() => {
+    if (hasDemoAccess && lessons && lessons.length > 0 && !selectedLesson) {
+      const lesson1 = lessons.find(lesson => lesson.weekNumber === 1);
+      if (lesson1) {
+        setSelectedLesson(lesson1);
+      }
+    }
+  }, [hasDemoAccess, lessons, selectedLesson]);
 
   const { data: course } = useQuery<Course>({
     queryKey: ["/api/courses", courseId],
