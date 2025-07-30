@@ -36,11 +36,11 @@ export default function CourseInvitation() {
               </div>
               
               <CardTitle className="text-4xl font-bold text-green-800 mb-4">
-                Transform Your Relationship with Nature
+                The EarthSong Course
               </CardTitle>
               
               <CardDescription className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                Join our exclusive Plant Wisdom Courses and discover the profound intelligence that surrounds us in the natural world
+                A transformative 12-week journey into plant consciousness and communication. Discover the profound intelligence that surrounds us in the natural world.
               </CardDescription>
             </CardHeader>
 
@@ -55,11 +55,11 @@ export default function CourseInvitation() {
                   
                   <div className="space-y-4">
                     {[
-                      "Deep plant communication techniques",
-                      "Sacred botanical wisdom traditions",
-                      "Mindful nature connection practices",
-                      "Weekly guided meditation sessions",
-                      "Community of like-minded nature lovers"
+                      "12 weeks of progressive plant communication training",
+                      "Guided meditation to experience plant consciousness",
+                      "Learn telepathic communication with plants",
+                      "Build lasting relationships with plant allies",
+                      "Receive guidance from tree and plant wisdom"
                     ].map((benefit, index) => (
                       <div key={index} className="flex items-start space-x-3">
                         <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
@@ -79,16 +79,16 @@ export default function CourseInvitation() {
                     <div className="flex items-center space-x-3 p-4 bg-green-50 rounded-lg">
                       <Clock className="w-5 h-5 text-green-600" />
                       <div>
-                        <p className="font-medium text-green-800">Self-Paced Learning</p>
-                        <p className="text-sm text-green-600">Study at your own rhythm</p>
+                        <p className="font-medium text-green-800">12-Week Journey</p>
+                        <p className="text-sm text-green-600">Progressive weekly lessons unlock automatically</p>
                       </div>
                     </div>
                     
                     <div className="flex items-center space-x-3 p-4 bg-emerald-50 rounded-lg">
                       <Users className="w-5 h-5 text-emerald-600" />
                       <div>
-                        <p className="font-medium text-emerald-800">Expert Guidance</p>
-                        <p className="text-sm text-emerald-600">Learn from plant wisdom teachers</p>
+                        <p className="font-medium text-emerald-800">Guided by Don</p>
+                        <p className="text-sm text-emerald-600">Expert plant communication teacher</p>
                       </div>
                     </div>
                     
@@ -112,17 +112,17 @@ export default function CourseInvitation() {
                 </div>
                 
                 <h3 className="text-3xl font-bold text-green-800">
-                  Ready to Begin Your Journey?
+                  Ready to Begin Your EarthSong Journey?
                 </h3>
                 
                 <p className="text-lg text-gray-600 max-w-xl mx-auto">
-                  Join thousands of nature enthusiasts who have already transformed their relationship with the plant kingdom
+                  Experience a profound shift in how you perceive and communicate with the plant kingdom through this transformative 12-week course
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6">
                   <Link href="/courses">
                     <Button size="lg" className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-8 py-4 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
-                      Explore Courses
+                      Enroll in The EarthSong Course
                       <Sparkles className="ml-2 w-5 h-5" />
                     </Button>
                   </Link>
@@ -144,9 +144,9 @@ export default function CourseInvitation() {
                     ))}
                   </div>
                   <blockquote className="text-lg italic text-green-800 mb-4 max-w-2xl mx-auto">
-                    "This course completely changed how I connect with nature. I now feel the presence and wisdom of plants in a way I never imagined possible."
+                    "The EarthSong Course opened my heart to the profound intelligence of plants. The guided meditation in lesson one alone transformed my entire understanding of consciousness."
                   </blockquote>
-                  <cite className="text-green-700 font-medium">— Sarah M., Plant Communication Student</cite>
+                  <cite className="text-green-700 font-medium">— Sarah M., EarthSong Graduate</cite>
                 </div>
               </div>
             </CardContent>
