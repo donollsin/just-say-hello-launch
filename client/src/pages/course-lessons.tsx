@@ -55,6 +55,8 @@ interface Enrollment {
   userId: number;
   courseId: number;
   currentWeek: number;
+  enrolledAt: string;
+  isActive: boolean;
 }
 
 export default function CourseLessonsPage() {

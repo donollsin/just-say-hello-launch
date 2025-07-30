@@ -7,11 +7,28 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+// Overloaded function to handle both patterns
+export async function apiRequest(url: string): Promise<any>;
+export async function apiRequest(url: string, method: string, data?: unknown): Promise<any>;
 export async function apiRequest(
-  method: string,
-  url: string,
-  data?: unknown | undefined,
-): Promise<Response> {
+  urlOrMethod: string,
+  methodOrUrl?: string,
+  data?: unknown,
+): Promise<any> {
+  let url: string;
+  let method: string;
+  
+  // Handle both calling patterns
+  if (methodOrUrl === undefined) {
+    // Called with just URL (GET request)
+    url = urlOrMethod;
+    method = "GET";
+  } else {
+    // Called with URL and method
+    url = urlOrMethod;
+    method = methodOrUrl;
+  }
+
   const res = await fetch(url, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
@@ -20,7 +37,7 @@ export async function apiRequest(
   });
 
   await throwIfResNotOk(res);
-  return res;
+  return await res.json();
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
