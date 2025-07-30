@@ -288,19 +288,6 @@ export default function CourseLessonsPage() {
           </div>
 
           <div className="space-y-4">
-            {/* Debug info */}
-            {hasDemoAccess && (
-              <div className="bg-blue-50 p-3 rounded text-sm">
-                <p>Debug: hasDemoAccess={String(hasDemoAccess)}, courseId={courseId}, lessons count={lessons?.length || 0}</p>
-                {lessons && lessons.length > 0 && (
-                  <p>First lesson: {lessons[0].title}</p>
-                )}
-                <p>URL params: {window.location.search}</p>
-                {lessonsError && (
-                  <p className="text-red-600">Lessons error: {lessonsError.message}</p>
-                )}
-              </div>
-            )}
             {lessons?.filter(lesson => 
               // For demo access, only show lesson 1
               hasDemoAccess ? lesson.weekNumber === 1 : true
@@ -364,7 +351,7 @@ export default function CourseLessonsPage() {
                   {isAvailable && (
                     <CardContent className="pt-0">
                       <p className="text-gray-600 text-sm line-clamp-2">
-                        {lesson.content.substring(0, 150)}...
+                        Click to view the complete lesson content and guided meditation...
                       </p>
                       
                       {lesson.videoUrl && (
