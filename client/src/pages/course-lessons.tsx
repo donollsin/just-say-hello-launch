@@ -350,15 +350,15 @@ export default function CourseLessonsPage() {
                   
                   {isAvailable && (
                     <CardContent className="pt-0">
-                      <p className="text-gray-600 text-sm line-clamp-2">
-                        Click to view the complete lesson content and guided meditation...
-                      </p>
-                      
-                      {lesson.videoUrl && (
-                        <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
+                      {lesson.videoUrl ? (
+                        <div className="flex items-center gap-2 text-xs text-gray-500">
                           <Play className="h-3 w-3" />
                           Video content available
                         </div>
+                      ) : (
+                        <p className="text-gray-600 text-sm line-clamp-2">
+                          Click to view the complete lesson content...
+                        </p>
                       )}
                     </CardContent>
                   )}
