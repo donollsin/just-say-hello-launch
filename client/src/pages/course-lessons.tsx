@@ -276,7 +276,19 @@ export default function CourseLessonsPage() {
           </div>
 
           <div className="space-y-4">
-            {lessons?.map((lesson: Lesson) => {
+            {/* Debug info */}
+            {hasDemoAccess && (
+              <div className="bg-blue-50 p-3 rounded text-sm">
+                <p>Debug: hasDemoAccess={String(hasDemoAccess)}, lessons count={lessons?.length || 0}</p>
+                {lessons && lessons.length > 0 && (
+                  <p>First lesson: {lessons[0].title}</p>
+                )}
+              </div>
+            )}
+            {lessons?.filter(lesson => 
+              // For demo access, only show lesson 1
+              hasDemoAccess ? lesson.weekNumber === 1 : true
+            ).map((lesson: Lesson) => {
               const isAvailable = isLessonAvailable(lesson);
               const lessonProgress = getLessonProgress(lesson.id);
               const isViewed = !!lessonProgress?.viewedAt;
