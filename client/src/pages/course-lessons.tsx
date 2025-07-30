@@ -64,32 +64,32 @@ export default function CourseLessonsPage() {
   const queryClient = useQueryClient();
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
 
-  const { data: course } = useQuery({
+  const { data: course } = useQuery<Course>({
     queryKey: ["/api/courses", courseId],
     queryFn: () => apiRequest(`/api/courses/${courseId}`),
     enabled: !!courseId,
   });
 
-  const { data: lessons } = useQuery({
+  const { data: lessons } = useQuery<Lesson[]>({
     queryKey: ["/api/courses", courseId, "lessons"],
     queryFn: () => apiRequest(`/api/courses/${courseId}/lessons`),
     enabled: !!courseId,
   });
 
-  const { data: enrollments } = useQuery({
+  const { data: enrollments } = useQuery<Enrollment[]>({
     queryKey: ["/api/my-enrollments"],
     enabled: isAuthenticated,
   });
 
   const enrollment = enrollments?.find((e: Enrollment) => e.courseId === courseId);
 
-  const { data: availableLessons } = useQuery({
+  const { data: availableLessons } = useQuery<Lesson[]>({
     queryKey: ["/api/enrollments", enrollment?.id, "available-lessons"],
     queryFn: () => apiRequest(`/api/enrollments/${enrollment?.id}/available-lessons`),
     enabled: !!enrollment?.id,
   });
 
-  const { data: progress } = useQuery({
+  const { data: progress } = useQuery<Progress[]>({
     queryKey: ["/api/enrollments", enrollment?.id, "progress"],
     queryFn: () => apiRequest(`/api/enrollments/${enrollment?.id}/progress`),
     enabled: !!enrollment?.id,
@@ -97,9 +97,7 @@ export default function CourseLessonsPage() {
 
   const unlockMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest(`/api/enrollments/${enrollment?.id}/unlock-next`, {
-        method: "POST",
-      });
+      return apiRequest(`/api/enrollments/${enrollment?.id}/unlock-next`, "POST");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/enrollments", enrollment?.id] });
@@ -119,9 +117,7 @@ export default function CourseLessonsPage() {
 
   const markViewedMutation = useMutation({
     mutationFn: async (lessonId: number) => {
-      return apiRequest(`/api/enrollments/${enrollment?.id}/lessons/${lessonId}/view`, {
-        method: "POST",
-      });
+      return apiRequest(`/api/enrollments/${enrollment?.id}/lessons/${lessonId}/view`, "POST");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/enrollments", enrollment?.id] });
@@ -130,9 +126,7 @@ export default function CourseLessonsPage() {
 
   const markCompletedMutation = useMutation({
     mutationFn: async (lessonId: number) => {
-      return apiRequest(`/api/enrollments/${enrollment?.id}/lessons/${lessonId}/complete`, {
-        method: "POST",
-      });
+      return apiRequest(`/api/enrollments/${enrollment?.id}/lessons/${lessonId}/complete`, "POST");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/enrollments", enrollment?.id] });
@@ -333,10 +327,20 @@ export default function CourseLessonsPage() {
 
                 {selectedLesson.videoUrl && (
                   <div className="space-y-2">
-                    <h4 className="font-medium">Video Lesson</h4>
-                    <div className="aspect-video bg-gray-100 rounded-lg flex items-center justify-center">
-                      <Play className="h-8 w-8 text-gray-400" />
+                    <h4 className="font-medium text-green-800">Video Lesson</h4>
+                    <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden">
+                      <video 
+                        controls 
+                        className="w-full h-full"
+                        poster="/api/placeholder/800/450"
+                      >
+                        <source src={selectedLesson.videoUrl} type="video/mp4" />
+                        Your browser does not support the video tag.
+                      </video>
                     </div>
+                    <p className="text-sm text-gray-600">
+                      Find a quiet space and allow 20-30 minutes for this complete meditation experience.
+                    </p>
                   </div>
                 )}
 

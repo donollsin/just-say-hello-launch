@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
@@ -920,6 +921,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(400).json({ error: "Invalid discussion data" });
     }
   });
+
+  // Serve attached assets (videos, images, etc.)
+  app.use('/attached_assets', express.static('attached_assets'));
 
   const httpServer = createServer(app);
   return httpServer;
