@@ -75,16 +75,6 @@ export default function CourseLessonsPage() {
   const queryClient = useQueryClient();
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
 
-  // Auto-select lesson 1 for demo access when lessons load
-  useEffect(() => {
-    if (hasDemoAccess && lessons && lessons.length > 0 && !selectedLesson) {
-      const lesson1 = lessons.find(lesson => lesson.weekNumber === 1);
-      if (lesson1) {
-        setSelectedLesson(lesson1);
-      }
-    }
-  }, [hasDemoAccess, lessons, selectedLesson]);
-
   const { data: course } = useQuery<Course>({
     queryKey: ["/api/courses", courseId],
     queryFn: () => apiRequest(`/api/courses/${courseId}`),
@@ -96,6 +86,16 @@ export default function CourseLessonsPage() {
     queryFn: () => apiRequest(`/api/courses/${courseId}/lessons`),
     enabled: !!courseId,
   });
+
+  // Auto-select lesson 1 for demo access when lessons load
+  useEffect(() => {
+    if (hasDemoAccess && lessons && lessons.length > 0 && !selectedLesson) {
+      const lesson1 = lessons.find(lesson => lesson.weekNumber === 1);
+      if (lesson1) {
+        setSelectedLesson(lesson1);
+      }
+    }
+  }, [hasDemoAccess, lessons, selectedLesson]);
 
   const { data: enrollments } = useQuery<Enrollment[]>({
     queryKey: ["/api/my-enrollments"],
