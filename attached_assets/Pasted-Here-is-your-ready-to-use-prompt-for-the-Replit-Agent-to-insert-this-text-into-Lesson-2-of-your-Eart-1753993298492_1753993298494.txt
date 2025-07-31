@@ -1,0 +1,42 @@
+Here is your ready-to-use prompt for the Replit Agent to insert this text into Lesson 2 of your EarthSong course:
+
+⸻
+
+🟢 Prompt for Replit Agent
+Task: Insert the following Living Praxis teaching into Lesson 2 of the EarthSong Movement course.
+Location in Lesson 2: After any introductory practice instructions, but before the reflection questions or journal prompt. Label this section clearly as: 🌿 Living Praxis: Attunement as a Relational Gesture
+
+Text to Insert:
+
+⸻
+
+🌿 Living Praxis: Attunement as a Relational Gesture
+
+In the EarthSong Movement, we are not learning about nature—we are learning to be with nature in a new way.
+Each attunement is not a technique but a living praxis: a relational gesture that unfolds in the moment.
+
+This practice is grounded in what Francisco Varela called the three gestures of becoming aware:
+	•	Suspension – releasing our usual agendas and cognitive habits
+	•	Redirection – turning our awareness toward the subtle, the emergent, the relational
+	•	Letting Go – relaxing control so that life can come toward us as it is
+
+In EarthSong attunements, we are not trying to make something happen.
+We are cultivating the ability to co-presence with the living world.
+That means the plant, the wind, the tree, the moss—they are not objects of observation, but partners in a shared field.
+
+This is not a solipsistic inward gaze.
+It is a second-person practice: you and the plant.
+It is also a third-person unfolding: you and the world, perceived through a softened lens.
+And beneath it all, it is a first-person transformation—the self becoming porous to life.
+
+🌱 Attunement is not performance. It is participation.
+We are not sending out energy—we are entering into relationship.
+This is not information—it is presence.
+This is not teaching—it is remembering.
+
+The EarthSong Movement is not about techniques—it is about tuning the instrument of your being to resonate with the great symphony of the living Earth.
+And that tuning happens, again and again, through these gestures of suspending, redirecting, and letting come.
+
+⸻
+
+Let me know if you’d like this structured differently for Markdown, HTML, or in-app mobile formatting.

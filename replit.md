@@ -124,6 +124,13 @@ Core entities:
 
 ```
 Changelog:
+- July 31, 2025. Added Living Praxis Teaching to Lesson 2
+  * Inserted Francisco Varela-inspired Living Praxis section into "Opening Your Plant Perception" lesson
+  * Added comprehensive content about attunement as relational gesture with three core practices:
+    - Suspension (releasing cognitive habits), Redirection (toward subtle/emergent), Letting Go (allowing life to approach)
+  * Enhanced lesson structure with practice instructions, reflection questions, and journal prompts
+  * Positioned Living Praxis teaching after introductory content but before reflection exercises
+  * Content emphasizes participation over performance and co-presence over observation
 - July 30, 2025. Successfully debugged and fixed critical application issues
   * Fixed TypeScript errors in course-lessons.tsx component causing app crashes
   * Updated apiRequest function to handle both GET and POST/PUT/DELETE patterns properly
