@@ -66,13 +66,7 @@ export default function CourseLessonsPage() {
   const courseId = routeParams?.courseId ? parseInt(routeParams.courseId) : 
                    urlParams.get('courseId') ? parseInt(urlParams.get('courseId')!) : null;
   
-  // Debug logging
-  console.log('CourseLessonsPage loaded:', {
-    routeParams,
-    urlSearchParams: urlParams.toString(),
-    courseId,
-    currentURL: window.location.href
-  });
+
   
   // Check for demo access
   const isDemoAccess = urlParams.get('demo') === 'true';
@@ -118,13 +112,10 @@ export default function CourseLessonsPage() {
 
   // For enrolled users, auto-select Week 1 when lessons load
   useEffect(() => {
-    console.log('Auto-selection check:', { isAuthenticated, enrollment: !!enrollment, lessons: lessons?.length, selectedLesson: !!selectedLesson });
     if (isAuthenticated && enrollment && lessons && lessons.length > 0 && !selectedLesson) {
       const firstLesson = lessons.find(lesson => lesson.weekNumber === 1);
-      console.log('Found first lesson:', firstLesson);
       if (firstLesson) {
         setSelectedLesson(firstLesson);
-        console.log('Auto-selected lesson:', firstLesson.title);
       }
     }
   }, [isAuthenticated, enrollment, lessons]);
@@ -199,8 +190,9 @@ export default function CourseLessonsPage() {
 
   const getProgressPercentage = () => {
     if (!progress || !lessons) return 0;
-    const completedLessons = progress.filter((p: Progress) => p.completedAt).length;
-    return Math.round((completedLessons / lessons.length) * 100);
+    // Count both viewed and completed lessons as progress
+    const progressedLessons = progress.filter((p: Progress) => p.viewedAt || p.completedAt).length;
+    return Math.round((progressedLessons / lessons.length) * 100);
   };
 
   const getNextWeekUnlockDate = () => {
