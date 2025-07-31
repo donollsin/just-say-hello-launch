@@ -164,23 +164,25 @@ export default function CoursesPage() {
         </div>
       )}
 
-      {/* Free Access Notice */}
-      <div className="mb-8 p-4 md:p-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="bg-green-100 p-2 rounded-full">
-            <BookOpen className="h-5 w-5 text-green-600" />
+      {/* Free Access Notice - Very Prominent */}
+      <div className="mb-6 md:mb-8 p-4 md:p-6 bg-gradient-to-r from-emerald-100 to-green-100 border-2 border-emerald-300 rounded-xl shadow-lg">
+        <div className="text-center mb-4">
+          <div className="inline-flex items-center justify-center bg-emerald-600 text-white px-4 py-2 rounded-full text-sm font-bold mb-3">
+            🎁 FREE TRIAL AVAILABLE
           </div>
-          <h3 className="text-lg md:text-xl font-semibold text-green-800">
-            Try Before You Enroll - Free!
+          <h3 className="text-xl md:text-2xl font-bold text-emerald-800 mb-2">
+            Try Lesson 1 Completely Free!
           </h3>
+          <p className="text-emerald-700 text-base md:text-lg font-medium">
+            Experience the full guided plant meditation and plant awareness content before you decide to enroll.
+          </p>
         </div>
-        <p className="text-green-700 mb-3 text-sm md:text-base">
-          <strong>Experience Lesson 1 completely free</strong> before deciding to enroll. Get the full guided plant meditation video and plant awareness content with no signup required.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-2 text-xs md:text-sm text-green-600">
-          <span>✓ No credit card needed</span>
-          <span>✓ Full lesson content</span>
-          <span>✓ Complete video meditation</span>
+        <div className="bg-white/80 p-3 rounded-lg">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-sm md:text-base text-emerald-700 font-medium">
+            <div>✅ No signup required</div>
+            <div>✅ Complete 20-min video</div>
+            <div>✅ Full lesson content</div>
+          </div>
         </div>
       </div>
 
@@ -233,10 +235,11 @@ export default function CoursesPage() {
                     {/* Primary Action: Try Free First */}
                     <Button 
                       onClick={() => handleDemoAccess(course.id)}
-                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 md:py-3 text-sm md:text-base"
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 md:py-4 text-base md:text-lg shadow-lg hover:shadow-xl transition-all duration-200 min-h-[48px] touch-manipulation"
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
                     >  
-                      Try Lesson 1 Free First
-                      <ChevronRight className="ml-2 h-4 w-4" />
+                      🌱 Try Lesson 1 FREE
+                      <ChevronRight className="ml-2 h-5 w-5" />
                     </Button>
                     
                     {/* Secondary Action: Direct Login */}
@@ -247,7 +250,8 @@ export default function CoursesPage() {
                       <Link href="/login" className="block">
                         <Button 
                           variant="outline" 
-                          className="w-full border-green-600 text-green-600 hover:bg-green-50 py-2.5 md:py-3 text-sm md:text-base"
+                          className="w-full border-green-600 text-green-600 hover:bg-green-50 py-3 md:py-4 text-sm md:text-base font-medium min-h-[48px] touch-manipulation"
+                          style={{ WebkitTapHighlightColor: 'transparent' }}
                         >
                           Login to Enroll in Full Course
                         </Button>
