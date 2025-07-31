@@ -28,6 +28,9 @@ interface Enrollment {
 }
 
 export default function CoursesPage() {
+  // Debug log to verify component is loading
+  console.log('CoursesPage component rendered at:', new Date().toISOString());
+  
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
@@ -107,6 +110,11 @@ export default function CoursesPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      {/* DEBUG BANNER - REMOVE AFTER TESTING */}
+      <div className="mb-4 p-3 bg-yellow-200 border-2 border-yellow-400 rounded text-center text-black font-bold">
+        🔄 UPDATED: {new Date().toLocaleTimeString()} - CoursesPage Component Loaded
+      </div>
+      
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-green-800 mb-2">
           Plant Wisdom Courses
