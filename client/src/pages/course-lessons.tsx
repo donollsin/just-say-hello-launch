@@ -310,8 +310,10 @@ export default function CourseLessonsPage() {
                     selectedLesson?.id === lesson.id ? 'ring-2 ring-green-500' : ''
                   } ${!isAvailable ? 'opacity-60' : ''}`}
                   onClick={() => {
+                    console.log('Lesson clicked:', lesson.title, 'Available:', isAvailable);
                     if (isAvailable) {
                       setSelectedLesson(lesson);
+                      console.log('Set selected lesson to:', lesson);
                       // Mark as viewed if user is enrolled (not demo)
                       if (!isViewed && enrollment) {
                         markViewedMutation.mutate(lesson.id);
@@ -376,8 +378,14 @@ export default function CourseLessonsPage() {
 
         {/* Lesson Content & Info */}
         <div>
+          {/* Debug: Show what's selected */}
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded text-sm">
+            <strong>Debug:</strong> Selected lesson: {selectedLesson ? `"${selectedLesson.title}"` : 'None selected'}
+            {selectedLesson && <div>Week {selectedLesson.weekNumber} | ID: {selectedLesson.id}</div>}
+          </div>
+          
           {/* Selected Lesson Content */}
-          {selectedLesson && (
+          {selectedLesson ? (
             <Card>
               <CardHeader>
                 <CardTitle className="text-green-800">
@@ -462,6 +470,12 @@ export default function CourseLessonsPage() {
                     </Button>
                   </Link>
                 </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardContent className="text-center py-8">
+                <p className="text-gray-500">Select a lesson from the list above to view its content.</p>
               </CardContent>
             </Card>
           )}
