@@ -376,6 +376,11 @@ export default function CourseLessonsPage() {
 
         {/* Lesson Content & Info */}
         <div>
+          {/* Debug: Show current selected lesson state */}
+          <div className="mb-4 p-2 bg-gray-100 text-xs">
+            Debug: Selected lesson = {selectedLesson ? `${selectedLesson.title} (Week ${selectedLesson.weekNumber})` : 'None'}
+          </div>
+          
           {/* Selected Lesson Content */}
           {selectedLesson && (
             <Card>
