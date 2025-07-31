@@ -164,6 +164,24 @@ export default function CoursesPage() {
         </div>
       )}
 
+      {/* Free Access Notice */}
+      <div className="mb-8 p-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="bg-green-100 p-2 rounded-full">
+            <BookOpen className="h-5 w-5 text-green-600" />
+          </div>
+          <h3 className="text-lg font-semibold text-green-800">
+            Free Access Available
+          </h3>
+        </div>
+        <p className="text-green-700 mb-3">
+          <strong>Try Lesson 1 completely free!</strong> Experience the full guided plant meditation and plant awareness content without any enrollment required.
+        </p>
+        <p className="text-sm text-green-600">
+          No credit card needed • Full lesson content • Complete video meditation
+        </p>
+      </div>
+
       {/* Available Courses */}
       <div>
         <h2 className="text-2xl font-semibold text-green-700 mb-6">Available Courses</h2>
@@ -200,18 +218,26 @@ export default function CoursesPage() {
                 </div>
 
                 {!isAuthenticated ? (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
+                    <div className="bg-green-50 border border-green-200 rounded-md p-3">
+                      <p className="text-sm text-green-700 font-medium mb-1">
+                        🌱 Free Lesson 1 Available
+                      </p>
+                      <p className="text-xs text-green-600">
+                        Full guided meditation + plant awareness content
+                      </p>
+                    </div>
                     <Button 
                       onClick={() => handleDemoAccess(course.id)}
                       variant="outline" 
-                      className="w-full border-green-600 text-green-600 hover:bg-green-50"
-                    >
-                      Try Demo Access
+                      className="w-full border-green-600 text-green-600 hover:bg-green-50 font-medium"
+                    >  
+                      Try Lesson 1 Free
                       <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
                     <Link href="/login">
                       <Button className="w-full bg-green-600 hover:bg-green-700">
-                        Login to Enroll
+                        Login to Enroll for Full Course
                       </Button>
                     </Link>
                   </div>
