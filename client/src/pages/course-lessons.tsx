@@ -387,31 +387,39 @@ export default function CourseLessonsPage() {
                   </div>
                 )}
                 <div className="prose prose-sm max-w-none">
-                  {selectedLesson.content.split('\n').map((paragraph, index) => (
-                    <p key={index} className="mb-3 text-gray-700 leading-relaxed">
-                      {paragraph}
-                    </p>
+                  {selectedLesson.content.split('[VIDEO_BREAK]').map((section, sectionIndex) => (
+                    <div key={sectionIndex}>
+                      {/* Render content section */}
+                      {section.split('\n').map((paragraph, paragraphIndex) => (
+                        paragraph.trim() && (
+                          <p key={`${sectionIndex}-${paragraphIndex}`} className="mb-3 text-gray-700 leading-relaxed">
+                            {paragraph}
+                          </p>
+                        )
+                      ))}
+                      
+                      {/* Render video after first section if it exists */}
+                      {sectionIndex === 0 && selectedLesson.videoUrl && (
+                        <div className="space-y-2 my-6">
+                          <h4 className="font-medium text-green-800">Guided Plant Meditation</h4>
+                          <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden">
+                            <video 
+                              controls 
+                              className="w-full h-full"
+                              poster="/api/placeholder/800/450"
+                            >
+                              <source src={selectedLesson.videoUrl} type="video/mp4" />
+                              Your browser does not support the video tag.
+                            </video>
+                          </div>
+                          <p className="text-sm text-gray-600">
+                            Find a quiet space and allow 20-30 minutes for this complete meditation experience.
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
-
-                {selectedLesson.videoUrl && (
-                  <div className="space-y-2">
-                    <h4 className="font-medium text-green-800">Video Lesson</h4>
-                    <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden">
-                      <video 
-                        controls 
-                        className="w-full h-full"
-                        poster="/api/placeholder/800/450"
-                      >
-                        <source src={selectedLesson.videoUrl} type="video/mp4" />
-                        Your browser does not support the video tag.
-                      </video>
-                    </div>
-                    <p className="text-sm text-gray-600">
-                      Find a quiet space and allow 20-30 minutes for this complete meditation experience.
-                    </p>
-                  </div>
-                )}
 
                 <Separator />
 
