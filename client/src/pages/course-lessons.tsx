@@ -77,10 +77,7 @@ export default function CourseLessonsPage() {
   const queryClient = useQueryClient();
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   
-  // Debug selected lesson changes
-  useEffect(() => {
-    console.log('Selected lesson changed to:', selectedLesson?.title, selectedLesson?.weekNumber);
-  }, [selectedLesson]);
+
 
   const { data: course } = useQuery<Course>({
     queryKey: ["/api/courses", courseId],
@@ -184,27 +181,11 @@ export default function CourseLessonsPage() {
     }
     // For enrolled users, check if lesson progress exists (indicates it's unlocked)
     const lessonProgress = progress?.find((p: Progress) => p.lessonId === lesson.id);
-    const isAvailable = !!lessonProgress;
-    
-    // Debug logging for lesson 2
-    if (lesson.weekNumber === 2) {
-      console.log('Lesson 2 availability check:', {
-        lessonId: lesson.id,
-        lessonProgress,
-        progressArray: progress,
-        isAvailable
-      });
-    }
-    
-    return isAvailable;
+    return !!lessonProgress;
   };
 
   const getLessonProgress = (lessonId: number) => {
-    const lessonProgress = progress?.find((p: Progress) => p.lessonId === lessonId);
-    if (lessonId === 24) { // Debug for lesson 2
-      console.log('Getting progress for lesson 24 (Week 2):', lessonProgress);
-    }
-    return lessonProgress;
+    return progress?.find((p: Progress) => p.lessonId === lessonId);
   };
 
   const getProgressPercentage = () => {
@@ -328,21 +309,13 @@ export default function CourseLessonsPage() {
                     selectedLesson?.id === lesson.id ? 'ring-2 ring-green-500' : ''
                   } ${!isAvailable ? 'opacity-60' : ''}`}
                   onClick={() => {
-                    // Debug logging for Week 2 clicks
-                    if (lesson.weekNumber === 2) {
-                      console.log('Week 2 clicked:', { isAvailable, lesson, selectedLesson });
-                    }
-                    
                     if (isAvailable) {
-                      console.log('Setting selected lesson to:', lesson.title);
                       setSelectedLesson(lesson);
                       setHasAutoSelected(true); // Prevent auto-selection from overriding user choice
                       // Only mark as viewed if user is enrolled (not demo)
                       if (!isViewed && enrollment) {
                         markViewedMutation.mutate(lesson.id);
                       }
-                    } else {
-                      console.log('Lesson not available, cannot select:', lesson.title);
                     }
                   }}
                 >
@@ -405,7 +378,6 @@ export default function CourseLessonsPage() {
         <div>
           {/* Selected Lesson Content */}
           {selectedLesson && (
-            console.log('Rendering selected lesson:', selectedLesson.title, selectedLesson.weekNumber),
             <Card>
               <CardHeader>
                 <CardTitle className="text-green-800">
