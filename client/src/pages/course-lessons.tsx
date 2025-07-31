@@ -106,15 +106,17 @@ export default function CourseLessonsPage() {
     }
   }, [hasDemoAccess, lessons, selectedLesson]);
 
-  // For enrolled users, auto-select the first available lesson
+  // For enrolled users, auto-select the first available lesson (only once, don't override user selection)
+  const [hasAutoSelected, setHasAutoSelected] = useState(false);
   useEffect(() => {
-    if (isAuthenticated && enrollment && lessons && lessons.length > 0 && !selectedLesson) {
+    if (isAuthenticated && enrollment && lessons && lessons.length > 0 && !selectedLesson && !hasAutoSelected) {
       const firstLesson = lessons.find(lesson => lesson.weekNumber === 1);
       if (firstLesson) {
         setSelectedLesson(firstLesson);
+        setHasAutoSelected(true);
       }
     }
-  }, [isAuthenticated, enrollment, lessons, selectedLesson]);
+  }, [isAuthenticated, enrollment, lessons, selectedLesson, hasAutoSelected]);
 
   const { data: availableLessons } = useQuery<Lesson[]>({
     queryKey: ["/api/enrollments", enrollment?.id, "available-lessons"],
@@ -329,6 +331,7 @@ export default function CourseLessonsPage() {
                     if (isAvailable) {
                       console.log('Setting selected lesson to:', lesson.title);
                       setSelectedLesson(lesson);
+                      setHasAutoSelected(true); // Prevent auto-selection from overriding user choice
                       // Only mark as viewed if user is enrolled (not demo)
                       if (!isViewed && enrollment) {
                         markViewedMutation.mutate(lesson.id);
