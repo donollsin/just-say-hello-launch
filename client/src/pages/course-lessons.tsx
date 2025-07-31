@@ -193,7 +193,11 @@ export default function CourseLessonsPage() {
   };
 
   const getLessonProgress = (lessonId: number) => {
-    return progress?.find((p: Progress) => p.lessonId === lessonId);
+    const lessonProgress = progress?.find((p: Progress) => p.lessonId === lessonId);
+    if (lessonId === 24) { // Debug for lesson 2
+      console.log('Getting progress for lesson 24 (Week 2):', lessonProgress);
+    }
+    return lessonProgress;
   };
 
   const getProgressPercentage = () => {
@@ -317,12 +321,20 @@ export default function CourseLessonsPage() {
                     selectedLesson?.id === lesson.id ? 'ring-2 ring-green-500' : ''
                   } ${!isAvailable ? 'opacity-60' : ''}`}
                   onClick={() => {
+                    // Debug logging for Week 2 clicks
+                    if (lesson.weekNumber === 2) {
+                      console.log('Week 2 clicked:', { isAvailable, lesson, selectedLesson });
+                    }
+                    
                     if (isAvailable) {
+                      console.log('Setting selected lesson to:', lesson.title);
                       setSelectedLesson(lesson);
                       // Only mark as viewed if user is enrolled (not demo)
                       if (!isViewed && enrollment) {
                         markViewedMutation.mutate(lesson.id);
                       }
+                    } else {
+                      console.log('Lesson not available, cannot select:', lesson.title);
                     }
                   }}
                 >
