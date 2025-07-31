@@ -175,8 +175,9 @@ export default function CourseLessonsPage() {
     if (hasDemoAccess) {
       return lesson.weekNumber === 1;
     }
-    // For enrolled users, check normal availability
-    return availableLessons?.some((l: Lesson) => l.id === lesson.id);
+    // For enrolled users, check if lesson progress exists (indicates it's unlocked)
+    const lessonProgress = progress?.find((p: Progress) => p.lessonId === lesson.id);
+    return !!lessonProgress; // If progress exists, lesson is available
   };
 
   const getLessonProgress = (lessonId: number) => {
