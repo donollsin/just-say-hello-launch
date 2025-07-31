@@ -120,7 +120,7 @@ export default function CoursesPage() {
       {isAuthenticated && enrollments && enrollments.length > 0 && (
         <div className="mb-12">
           <h2 className="text-2xl font-semibold text-green-700 mb-6">My Courses</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {enrollments.map((enrollment: Enrollment) => {
               const course = courses?.find((c: Course) => c.id === enrollment.courseId);
               if (!course) return null;
@@ -165,34 +165,36 @@ export default function CoursesPage() {
       )}
 
       {/* Free Access Notice */}
-      <div className="mb-8 p-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg">
+      <div className="mb-8 p-4 md:p-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg">
         <div className="flex items-center gap-3 mb-3">
           <div className="bg-green-100 p-2 rounded-full">
             <BookOpen className="h-5 w-5 text-green-600" />
           </div>
-          <h3 className="text-lg font-semibold text-green-800">
-            Free Access Available
+          <h3 className="text-lg md:text-xl font-semibold text-green-800">
+            Try Before You Enroll - Free!
           </h3>
         </div>
-        <p className="text-green-700 mb-3">
-          <strong>Try Lesson 1 completely free!</strong> Experience the full guided plant meditation and plant awareness content without any enrollment required.
+        <p className="text-green-700 mb-3 text-sm md:text-base">
+          <strong>Experience Lesson 1 completely free</strong> before deciding to enroll. Get the full guided plant meditation video and plant awareness content with no signup required.
         </p>
-        <p className="text-sm text-green-600">
-          No credit card needed • Full lesson content • Complete video meditation
-        </p>
+        <div className="flex flex-col sm:flex-row gap-2 text-xs md:text-sm text-green-600">
+          <span>✓ No credit card needed</span>
+          <span>✓ Full lesson content</span>
+          <span>✓ Complete video meditation</span>
+        </div>
       </div>
 
       {/* Available Courses */}
       <div>
-        <h2 className="text-2xl font-semibold text-green-700 mb-6">Available Courses</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <h2 className="text-xl md:text-2xl font-semibold text-green-700 mb-4 md:mb-6">Available Courses</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {courses?.map((course: Course) => (
             <Card key={course.id} className="hover:shadow-lg transition-shadow">
-              <CardHeader>
+              <CardHeader className="pb-3 md:pb-6">
                 <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="text-green-800">{course.title}</CardTitle>
-                    <CardDescription>by {course.instructorName}</CardDescription>
+                  <div className="flex-1 min-w-0 pr-2">
+                    <CardTitle className="text-green-800 text-lg md:text-xl leading-tight">{course.title}</CardTitle>
+                    <CardDescription className="text-sm md:text-base">by {course.instructorName}</CardDescription>
                   </div>
                   {isEnrolled(course.id) && (
                     <Badge variant="secondary" className="bg-blue-100 text-blue-800">
@@ -201,12 +203,12 @@ export default function CoursesPage() {
                   )}
                 </div>
               </CardHeader>
-              <CardContent>
-                <p className="text-gray-600 mb-4 line-clamp-3">
+              <CardContent className="pt-0">
+                <p className="text-gray-600 mb-4 line-clamp-3 text-sm md:text-base leading-relaxed">
                   {course.description}
                 </p>
                 
-                <div className="flex items-center gap-4 mb-4 text-sm text-gray-600">
+                <div className="flex items-center gap-3 md:gap-4 mb-4 text-xs md:text-sm text-gray-600">
                   <div className="flex items-center gap-1">
                     <Clock className="h-4 w-4" />
                     {course.totalWeeks} weeks
@@ -221,25 +223,36 @@ export default function CoursesPage() {
                   <div className="space-y-3">
                     <div className="bg-green-50 border border-green-200 rounded-md p-3">
                       <p className="text-sm text-green-700 font-medium mb-1">
-                        🌱 Free Lesson 1 Available
+                        🌱 Try First, Then Decide
                       </p>
                       <p className="text-xs text-green-600">
-                        Full guided meditation + plant awareness content
+                        Free Lesson 1: Full guided meditation + plant awareness content
                       </p>
                     </div>
+                    
+                    {/* Primary Action: Try Free First */}
                     <Button 
                       onClick={() => handleDemoAccess(course.id)}
-                      variant="outline" 
-                      className="w-full border-green-600 text-green-600 hover:bg-green-50 font-medium"
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 md:py-3 text-sm md:text-base"
                     >  
-                      Try Lesson 1 Free
+                      Try Lesson 1 Free First
                       <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
-                    <Link href="/login">
-                      <Button className="w-full bg-green-600 hover:bg-green-700">
-                        Login to Enroll for Full Course
-                      </Button>
-                    </Link>
+                    
+                    {/* Secondary Action: Direct Login */}
+                    <div className="text-center">
+                      <p className="text-xs text-gray-600 mb-2">
+                        Already know you want the full course?
+                      </p>
+                      <Link href="/login" className="block">
+                        <Button 
+                          variant="outline" 
+                          className="w-full border-green-600 text-green-600 hover:bg-green-50 py-2.5 md:py-3 text-sm md:text-base"
+                        >
+                          Login to Enroll in Full Course
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
                 ) : isEnrolled(course.id) ? (
                   <Link href={`/course-lessons?courseId=${course.id}`}>
