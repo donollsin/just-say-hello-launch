@@ -116,17 +116,18 @@ export default function CourseLessonsPage() {
     }
   }, [hasDemoAccess, lessons, selectedLesson]);
 
-  // For enrolled users, auto-select the first available lesson (only once, don't override user selection)
-  const [hasAutoSelected, setHasAutoSelected] = useState(false);
+  // For enrolled users, auto-select Week 1 when lessons load
   useEffect(() => {
-    if (isAuthenticated && enrollment && lessons && lessons.length > 0 && !selectedLesson && !hasAutoSelected) {
+    console.log('Auto-selection check:', { isAuthenticated, enrollment: !!enrollment, lessons: lessons?.length, selectedLesson: !!selectedLesson });
+    if (isAuthenticated && enrollment && lessons && lessons.length > 0 && !selectedLesson) {
       const firstLesson = lessons.find(lesson => lesson.weekNumber === 1);
+      console.log('Found first lesson:', firstLesson);
       if (firstLesson) {
         setSelectedLesson(firstLesson);
-        setHasAutoSelected(true);
+        console.log('Auto-selected lesson:', firstLesson.title);
       }
     }
-  }, [isAuthenticated, enrollment, lessons, selectedLesson, hasAutoSelected]);
+  }, [isAuthenticated, enrollment, lessons]);
 
   const { data: availableLessons } = useQuery<Lesson[]>({
     queryKey: ["/api/enrollments", enrollment?.id, "available-lessons"],
@@ -319,8 +320,7 @@ export default function CourseLessonsPage() {
                   onClick={() => {
                     if (isAvailable) {
                       setSelectedLesson(lesson);
-                      setHasAutoSelected(true); // Prevent auto-selection from overriding user choice
-                      // Only mark as viewed if user is enrolled (not demo)
+                      // Mark as viewed if user is enrolled (not demo)
                       if (!isViewed && enrollment) {
                         markViewedMutation.mutate(lesson.id);
                       }
