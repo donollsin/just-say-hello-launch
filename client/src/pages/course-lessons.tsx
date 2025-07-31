@@ -66,6 +66,14 @@ export default function CourseLessonsPage() {
   const courseId = routeParams?.courseId ? parseInt(routeParams.courseId) : 
                    urlParams.get('courseId') ? parseInt(urlParams.get('courseId')!) : null;
   
+  // Debug logging
+  console.log('CourseLessonsPage loaded:', {
+    routeParams,
+    urlSearchParams: urlParams.toString(),
+    courseId,
+    currentURL: window.location.href
+  });
+  
   // Check for demo access
   const isDemoAccess = urlParams.get('demo') === 'true';
   const demoData = localStorage.getItem('demoAccess');

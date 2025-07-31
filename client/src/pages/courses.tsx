@@ -160,7 +160,7 @@ export default function CoursesPage() {
                       </div>
                     </div>
                     
-                    <Link href={`/courses/${course.id}/lessons`}>
+                    <Link href={`/course-lessons?courseId=${course.id}`}>
                       <Button className="w-full bg-green-600 hover:bg-green-700">
                         Continue Learning
                         <ChevronRight className="ml-2 h-4 w-4" />
