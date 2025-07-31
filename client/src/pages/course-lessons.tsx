@@ -292,9 +292,9 @@ export default function CourseLessonsPage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="space-y-8">
         {/* Lessons List */}
-        <div className="lg:col-span-2">
+        <div>
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-semibold text-green-700">
               {hasDemoAccess ? "Demo Lesson" : "Weekly Lessons"}
@@ -402,7 +402,7 @@ export default function CourseLessonsPage() {
         </div>
 
         {/* Lesson Content & Info */}
-        <div className="space-y-6">
+        <div>
           {/* Selected Lesson Content */}
           {selectedLesson && (
             console.log('Rendering selected lesson:', selectedLesson.title, selectedLesson.weekNumber),
