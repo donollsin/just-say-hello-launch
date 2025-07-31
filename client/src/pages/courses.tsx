@@ -116,6 +116,8 @@ export default function CoursesPage() {
         </p>
       </div>
 
+
+
       {/* My Enrolled Courses */}
       {isAuthenticated && enrollments && enrollments.length > 0 && (
         <div className="mb-12">
