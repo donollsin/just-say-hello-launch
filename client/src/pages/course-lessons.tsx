@@ -76,6 +76,11 @@ export default function CourseLessonsPage() {
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+  
+  // Debug selected lesson changes
+  useEffect(() => {
+    console.log('Selected lesson changed to:', selectedLesson?.title, selectedLesson?.weekNumber);
+  }, [selectedLesson]);
 
   const { data: course } = useQuery<Course>({
     queryKey: ["/api/courses", courseId],
@@ -400,6 +405,7 @@ export default function CourseLessonsPage() {
         <div className="space-y-6">
           {/* Selected Lesson Content */}
           {selectedLesson && (
+            console.log('Rendering selected lesson:', selectedLesson.title, selectedLesson.weekNumber),
             <Card>
               <CardHeader>
                 <CardTitle className="text-green-800">
