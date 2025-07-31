@@ -177,7 +177,19 @@ export default function CourseLessonsPage() {
     }
     // For enrolled users, check if lesson progress exists (indicates it's unlocked)
     const lessonProgress = progress?.find((p: Progress) => p.lessonId === lesson.id);
-    return !!lessonProgress; // If progress exists, lesson is available
+    const isAvailable = !!lessonProgress;
+    
+    // Debug logging for lesson 2
+    if (lesson.weekNumber === 2) {
+      console.log('Lesson 2 availability check:', {
+        lessonId: lesson.id,
+        lessonProgress,
+        progressArray: progress,
+        isAvailable
+      });
+    }
+    
+    return isAvailable;
   };
 
   const getLessonProgress = (lessonId: number) => {
