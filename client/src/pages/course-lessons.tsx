@@ -382,11 +382,16 @@ export default function CourseLessonsPage() {
           <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded text-sm">
             <strong>Debug:</strong> Selected lesson: {selectedLesson ? `"${selectedLesson.title}"` : 'None selected'}
             {selectedLesson && <div>Week {selectedLesson.weekNumber} | ID: {selectedLesson.id}</div>}
+            <div>Content length: {selectedLesson?.content?.length || 0} chars</div>
           </div>
           
           {/* Selected Lesson Content */}
+          <div className="mb-4 p-2 bg-yellow-100 border border-yellow-400 rounded text-sm">
+            <strong>Rendering:</strong> {selectedLesson ? 'YES - Lesson content should appear below' : 'NO - No lesson selected'}
+          </div>
+          
           {selectedLesson ? (
-            <Card>
+            <Card className="border-2 border-green-500">
               <CardHeader>
                 <CardTitle className="text-green-800">
                   Week {selectedLesson.weekNumber}: {selectedLesson.title}
