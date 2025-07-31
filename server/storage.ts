@@ -42,7 +42,7 @@ import {
   lessonDiscussions,
   studentProgress
 } from "@shared/schema";
-import { eq, sql, and } from "drizzle-orm";
+import { eq, sql, and, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 export interface IStorage {
@@ -503,7 +503,7 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(lessons)
-      .where(sql`${lessons.id} = ANY(${lessonIds})`)
+      .where(inArray(lessons.id, lessonIds))
       .orderBy(lessons.weekNumber);
   }
 
