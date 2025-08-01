@@ -306,6 +306,15 @@ export default function CourseLessonsPage() {
                       console.log('Before manual selection - current:', selectedLesson?.title);
                       setSelectedLesson(lesson);
                       console.log('Manual selection set to:', lesson.title);
+                      
+                      // Scroll to content section after a brief delay for state update
+                      setTimeout(() => {
+                        const contentElement = document.getElementById('lesson-content-section');
+                        if (contentElement) {
+                          contentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                      }, 100);
+                      
                       // Mark as viewed if user is enrolled (not demo)
                       if (!isViewed && enrollment) {
                         markViewedMutation.mutate(lesson.id);
@@ -369,15 +378,16 @@ export default function CourseLessonsPage() {
         </div>
 
         {/* Lesson Content & Info */}
-        <div>
-          {/* Debug: Show what's selected */}
-          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded text-sm">
-            <strong>Debug:</strong> Selected lesson: {selectedLesson ? `"${selectedLesson.title}"` : 'None selected'}
-            {selectedLesson && <div>Week {selectedLesson.weekNumber} | ID: {selectedLesson.id}</div>}
-            <div>Content length: {selectedLesson?.content?.length || 0} chars</div>
-            <div>Lessons array length: {lessons?.length || 0}</div>
-            <div>Demo access: {hasDemoAccess ? 'YES' : 'NO'}</div>
-            <div>Enrollment: {enrollment ? 'YES' : 'NO'}</div>
+        <div id="lesson-content-section">
+          {/* Debug: Show what's selected - Now at top for visibility */}
+          <div className="mb-6 p-4 bg-blue-100 border-2 border-blue-400 rounded-lg text-sm shadow-md">
+            <div className="text-lg font-bold text-blue-800 mb-2">🔍 DEBUG STATUS</div>
+            <div><strong>Selected lesson:</strong> {selectedLesson ? `"${selectedLesson.title}"` : 'None selected'}</div>
+            {selectedLesson && <div><strong>Week:</strong> {selectedLesson.weekNumber} | <strong>ID:</strong> {selectedLesson.id}</div>}
+            <div><strong>Content length:</strong> {selectedLesson?.content?.length || 0} chars</div>
+            <div><strong>Lessons loaded:</strong> {lessons?.length || 0}</div>
+            <div><strong>Demo access:</strong> {hasDemoAccess ? 'YES' : 'NO'}</div>
+            <div><strong>Enrollment:</strong> {enrollment ? 'YES' : 'NO'}</div>
           </div>
           
           {/* Selected Lesson Content */}
