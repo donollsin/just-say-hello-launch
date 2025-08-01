@@ -23,8 +23,6 @@ import Courses from "@/pages/courses";
 import CourseInvitation from "@/pages/course-invitation";
 import CourseLessons from "@/pages/course-lessons";
 import LessonDiscussions from "@/pages/lesson-discussions";
-import LearningPath from "@/pages/learning-path";
-import LearningPreferences from "@/pages/learning-preferences";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -52,8 +50,6 @@ function Router() {
       <Route path="/courses/:courseId/lessons" component={CourseLessons} />
       <Route path="/course-lessons" component={CourseLessons} />
       <Route path="/lessons/:lessonId/discussions" component={LessonDiscussions} />
-      <Route path="/learning-path" component={LearningPath} />
-      <Route path="/learning-preferences" component={LearningPreferences} />
       <Route component={NotFound} />
     </Switch>
   );
