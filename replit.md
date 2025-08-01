@@ -124,6 +124,16 @@ Core entities:
 
 ```
 Changelog:
+- August 1, 2025. Updated Week 3 lesson content with Arnold Mindell-inspired teaching
+  * Replaced previous Week 3 lesson with "Just Say Hello to the Three Levels of Awareness"
+  * Added comprehensive content on Consensual Reality, Dreaming, and Sentience levels
+  * Included practical exercises for shifting awareness between different levels of perception
+  * Added journal reflection questions for deeper integration of the three-level greeting practice
+  * Content emphasizes fluid movement between everyday reality, symbolic dreaming, and pure sentience
+- August 1, 2025. Fixed mobile button formatting issues on course invitation page
+  * Improved responsive design for enrollment buttons on iPhone and mobile devices
+  * Added proper text wrapping and sizing for "Enroll in The EarthSong Course" button
+  * Enhanced mobile padding and layout for better touch interaction
 - August 1, 2025. Successfully debugged and resolved lesson content display issues
   * Fixed critical React state management conflicts between competing useEffect hooks
   * Unified auto-selection logic to prevent state battles that prevented lesson content from displaying
