@@ -100,25 +100,16 @@ export default function CourseLessonsPage() {
 
   const enrollment = enrollments?.find((e: Enrollment) => e.courseId === courseId);
 
-  // Auto-select lesson 1 for demo access when lessons load
+  // Auto-select lesson 1 when lessons load (unified logic)
   useEffect(() => {
-    if (hasDemoAccess && lessons && lessons.length > 0) {
+    if (lessons && lessons.length > 0 && !selectedLesson) {
       const lesson1 = lessons.find(lesson => lesson.weekNumber === 1);
-      if (lesson1 && !selectedLesson) {
+      if (lesson1) {
+        console.log('Auto-selecting lesson 1:', lesson1.title);
         setSelectedLesson(lesson1);
       }
     }
-  }, [hasDemoAccess, lessons, selectedLesson]);
-
-  // For enrolled users, auto-select Week 1 when lessons load
-  useEffect(() => {
-    if (isAuthenticated && enrollment && lessons && lessons.length > 0 && !selectedLesson) {
-      const firstLesson = lessons.find(lesson => lesson.weekNumber === 1);
-      if (firstLesson) {
-        setSelectedLesson(firstLesson);
-      }
-    }
-  }, [isAuthenticated, enrollment, lessons, selectedLesson]);
+  }, [lessons, selectedLesson]);
 
   const { data: availableLessons } = useQuery<Lesson[]>({
     queryKey: ["/api/enrollments", enrollment?.id, "available-lessons"],
@@ -312,12 +303,9 @@ export default function CourseLessonsPage() {
                   onClick={() => {
                     console.log('Lesson clicked:', lesson.title, 'Available:', isAvailable);
                     if (isAvailable) {
-                      console.log('Before setSelectedLesson - current selected:', selectedLesson?.title);
+                      console.log('Before manual selection - current:', selectedLesson?.title);
                       setSelectedLesson(lesson);
-                      console.log('After setSelectedLesson - setting to:', lesson.title);
-                      setTimeout(() => {
-                        console.log('State check after timeout - selectedLesson:', selectedLesson?.title);
-                      }, 100);
+                      console.log('Manual selection set to:', lesson.title);
                       // Mark as viewed if user is enrolled (not demo)
                       if (!isViewed && enrollment) {
                         markViewedMutation.mutate(lesson.id);
