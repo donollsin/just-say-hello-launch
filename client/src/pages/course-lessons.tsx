@@ -118,7 +118,7 @@ export default function CourseLessonsPage() {
         setSelectedLesson(firstLesson);
       }
     }
-  }, [isAuthenticated, enrollment, lessons]);
+  }, [isAuthenticated, enrollment, lessons, selectedLesson]);
 
   const { data: availableLessons } = useQuery<Lesson[]>({
     queryKey: ["/api/enrollments", enrollment?.id, "available-lessons"],
@@ -312,8 +312,12 @@ export default function CourseLessonsPage() {
                   onClick={() => {
                     console.log('Lesson clicked:', lesson.title, 'Available:', isAvailable);
                     if (isAvailable) {
+                      console.log('Before setSelectedLesson - current selected:', selectedLesson?.title);
                       setSelectedLesson(lesson);
-                      console.log('Set selected lesson to:', lesson);
+                      console.log('After setSelectedLesson - setting to:', lesson.title);
+                      setTimeout(() => {
+                        console.log('State check after timeout - selectedLesson:', selectedLesson?.title);
+                      }, 100);
                       // Mark as viewed if user is enrolled (not demo)
                       if (!isViewed && enrollment) {
                         markViewedMutation.mutate(lesson.id);
@@ -383,6 +387,9 @@ export default function CourseLessonsPage() {
             <strong>Debug:</strong> Selected lesson: {selectedLesson ? `"${selectedLesson.title}"` : 'None selected'}
             {selectedLesson && <div>Week {selectedLesson.weekNumber} | ID: {selectedLesson.id}</div>}
             <div>Content length: {selectedLesson?.content?.length || 0} chars</div>
+            <div>Lessons array length: {lessons?.length || 0}</div>
+            <div>Demo access: {hasDemoAccess ? 'YES' : 'NO'}</div>
+            <div>Enrollment: {enrollment ? 'YES' : 'NO'}</div>
           </div>
           
           {/* Selected Lesson Content */}
