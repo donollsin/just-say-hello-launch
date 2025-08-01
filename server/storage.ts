@@ -24,7 +24,13 @@ import {
   LessonDiscussion,
   InsertLessonDiscussion,
   StudentProgress,
-  InsertStudentProgress
+  InsertStudentProgress,
+  UserLearningPreferences,
+  InsertUserLearningPreferences,
+  LearningPathRecommendation,
+  InsertLearningPathRecommendation,
+  UserLearningAnalytics,  
+  InsertUserLearningAnalytics
 } from "@shared/schema";
 import { db } from "./db";
 import { 
@@ -40,7 +46,10 @@ import {
   lessons,
   courseEnrollments,
   lessonDiscussions,
-  studentProgress
+  studentProgress,
+  userLearningPreferences,
+  learningPathRecommendations,
+  userLearningAnalytics
 } from "@shared/schema";
 import { eq, sql, and, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -114,6 +123,16 @@ export interface IStorage {
   getLessonDiscussions(lessonId: number): Promise<LessonDiscussion[]>;
   createDiscussionPost(discussion: InsertLessonDiscussion): Promise<LessonDiscussion>;
   getDiscussionReplies(parentId: number): Promise<LessonDiscussion[]>;
+  
+  // Learning Path Recommendations
+  getUserLearningPreferences(userId: number): Promise<UserLearningPreferences | null>;
+  createOrUpdateLearningPreferences(preferences: InsertUserLearningPreferences): Promise<UserLearningPreferences>;
+  getUserLearningAnalytics(userId: number): Promise<UserLearningAnalytics | null>;
+  updateLearningAnalytics(userId: number, analytics: Partial<InsertUserLearningAnalytics>): Promise<UserLearningAnalytics>;
+  getPersonalizedRecommendations(userId: number): Promise<LearningPathRecommendation[]>;
+  createRecommendation(recommendation: InsertLearningPathRecommendation): Promise<LearningPathRecommendation>;
+  markRecommendationCompleted(recommendationId: number): Promise<void>;
+  generateRecommendationsForUser(userId: number): Promise<LearningPathRecommendation[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -535,6 +554,145 @@ export class DatabaseStorage implements IStorage {
       .where(eq(lessonDiscussions.parentId, parentId))
       .orderBy(lessonDiscussions.createdAt);
     return replies as LessonDiscussion[];
+  }
+
+  // Learning Path Recommendations Implementation
+  async getUserLearningPreferences(userId: number): Promise<UserLearningPreferences | null> {
+    const [preferences] = await db
+      .select()
+      .from(userLearningPreferences)
+      .where(eq(userLearningPreferences.userId, userId));
+    return preferences || null;
+  }
+
+  async createOrUpdateLearningPreferences(preferences: InsertUserLearningPreferences): Promise<UserLearningPreferences> {
+    // Check if preferences exist
+    const existing = await this.getUserLearningPreferences(preferences.userId);
+    
+    if (existing) {
+      // Update existing preferences
+      const [updated] = await db
+        .update(userLearningPreferences)
+        .set({ ...preferences, updatedAt: new Date() })
+        .where(eq(userLearningPreferences.userId, preferences.userId))
+        .returning();
+      return updated;
+    } else {
+      // Create new preferences
+      const [created] = await db
+        .insert(userLearningPreferences)
+        .values(preferences)
+        .returning();
+      return created;
+    }
+  }
+
+  async getUserLearningAnalytics(userId: number): Promise<UserLearningAnalytics | null> {
+    const [analytics] = await db
+      .select()
+      .from(userLearningAnalytics)
+      .where(eq(userLearningAnalytics.userId, userId));
+    return analytics || null;
+  }
+
+  async updateLearningAnalytics(userId: number, analyticsData: Partial<InsertUserLearningAnalytics>): Promise<UserLearningAnalytics> {
+    const existing = await this.getUserLearningAnalytics(userId);
+    
+    if (existing) {
+      const [updated] = await db
+        .update(userLearningAnalytics)
+        .set({ ...analyticsData, updatedAt: new Date() })
+        .where(eq(userLearningAnalytics.userId, userId))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(userLearningAnalytics)
+        .values({ userId, ...analyticsData })
+        .returning();
+      return created;
+    }
+  }
+
+  async getPersonalizedRecommendations(userId: number): Promise<LearningPathRecommendation[]> {
+    const recommendations = await db
+      .select()
+      .from(learningPathRecommendations)
+      .where(and(
+        eq(learningPathRecommendations.userId, userId),
+        eq(learningPathRecommendations.isActive, true),
+        eq(learningPathRecommendations.isCompleted, false)
+      ))
+      .orderBy(sql`${learningPathRecommendations.priority} DESC, ${learningPathRecommendations.createdAt} ASC`);
+    
+    return recommendations;
+  }
+
+  async createRecommendation(recommendation: InsertLearningPathRecommendation): Promise<LearningPathRecommendation> {
+    const [created] = await db
+      .insert(learningPathRecommendations)
+      .values(recommendation)
+      .returning();
+    return created;
+  }
+
+  async markRecommendationCompleted(recommendationId: number): Promise<void> {
+    await db
+      .update(learningPathRecommendations)
+      .set({ 
+        isCompleted: true, 
+        completedAt: new Date() 
+      })
+      .where(eq(learningPathRecommendations.id, recommendationId));
+  }
+
+  async generateRecommendationsForUser(userId: number): Promise<LearningPathRecommendation[]> {
+    // Import the recommendation engine
+    const { LearningPathRecommendationEngine } = await import("./recommendation-engine");
+    const engine = new LearningPathRecommendationEngine();
+    
+    // Gather user context
+    const preferences = await this.getUserLearningPreferences(userId);
+    const analytics = await this.getUserLearningAnalytics(userId);
+    const enrollments = await this.getStudentEnrollments(userId);
+    
+    // Get progress for all enrollments
+    const allProgress: StudentProgress[] = [];
+    const allLessons: Lesson[] = [];
+    
+    for (const enrollment of enrollments) {
+      const progress = await this.getStudentProgress(enrollment.id);
+      allProgress.push(...progress);
+      
+      const courseLessons = await this.getLessonsByCourse(enrollment.courseId);
+      allLessons.push(...courseLessons);
+    }
+    
+    const context = {
+      userId,
+      preferences: preferences || undefined,
+      analytics: analytics || undefined,
+      progress: allProgress,
+      lessons: allLessons,
+      enrollments
+    };
+    
+    // Generate recommendations
+    const newRecommendations = await engine.generateRecommendations(context);
+    
+    // Clear old recommendations and create new ones
+    await db
+      .update(learningPathRecommendations)
+      .set({ isActive: false })
+      .where(eq(learningPathRecommendations.userId, userId));
+    
+    const createdRecommendations: LearningPathRecommendation[] = [];
+    for (const rec of newRecommendations) {
+      const created = await this.createRecommendation(rec);
+      createdRecommendations.push(created);
+    }
+    
+    return createdRecommendations;
   }
 }
 
