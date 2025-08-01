@@ -348,7 +348,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(lessons)
       .where(eq(lessons.courseId, courseId))
-      .orderBy(lessons.weekNumber);
+      .orderBy(lessons.lessonNumber);
   }
 
   async getLessonById(id: number): Promise<Lesson | undefined> {
@@ -419,14 +419,14 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(lessons)
       .where(eq(lessons.courseId, enrollment.courseId))
-      .orderBy(lessons.weekNumber);
+      .orderBy(lessons.lessonNumber);
 
     // Create progress records for all lessons
     const progressRecords = courseLessons.map(lesson => ({
       enrollmentId,
       lessonId: lesson.id,
-      weekNumber: lesson.weekNumber,
-      unlockedAt: lesson.weekNumber === 1 ? new Date() : undefined, // Only unlock week 1 immediately
+      lessonNumber: lesson.lessonNumber,
+      unlockedAt: lesson.lessonNumber === 1 ? new Date() : undefined, // Only unlock lesson 1 immediately
     }));
 
     if (progressRecords.length > 0) {
@@ -439,7 +439,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(studentProgress)
       .where(eq(studentProgress.enrollmentId, enrollmentId))
-      .orderBy(studentProgress.weekNumber);
+      .orderBy(studentProgress.lessonNumber);
   }
 
   async unlockNextLesson(enrollmentId: number): Promise<StudentProgress | null> {
@@ -451,7 +451,7 @@ export class DatabaseStorage implements IStorage {
         eq(studentProgress.enrollmentId, enrollmentId),
         sql`${studentProgress.unlockedAt} IS NULL`
       ))
-      .orderBy(studentProgress.weekNumber)
+      .orderBy(studentProgress.lessonNumber)
       .limit(1);
 
     if (!nextLocked) return null;
@@ -504,7 +504,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(lessons)
       .where(inArray(lessons.id, lessonIds))
-      .orderBy(lessons.weekNumber);
+      .orderBy(lessons.lessonNumber);
   }
 
   // Discussion Threads Implementation

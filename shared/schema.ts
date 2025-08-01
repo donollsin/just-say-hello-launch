@@ -174,7 +174,7 @@ export const courses = pgTable("courses", {
   description: text("description").notNull(),
   instructorId: integer("instructor_id").references(() => users.id).notNull(),
   instructorName: varchar("instructor_name", { length: 255 }).notNull(),
-  totalWeeks: integer("total_weeks").notNull().default(12), // Default 12-week course
+  totalLessons: integer("total_lessons").notNull().default(12), // Default 12-lesson course
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -183,7 +183,7 @@ export const courses = pgTable("courses", {
 export const lessons = pgTable("lessons", {
   id: serial("id").primaryKey(),
   courseId: integer("course_id").references(() => courses.id).notNull(),
-  weekNumber: integer("week_number").notNull(), // 1, 2, 3, etc.
+  lessonNumber: integer("lesson_number").notNull(), // 1, 2, 3, etc.
   title: varchar("title", { length: 255 }).notNull(),
   content: text("content").notNull(), // Rich text content
   videoUrl: varchar("video_url", { length: 500 }), // Optional video
@@ -198,7 +198,7 @@ export const courseEnrollments = pgTable("course_enrollments", {
   userId: integer("user_id").references(() => users.id).notNull(),
   courseId: integer("course_id").references(() => courses.id).notNull(),
   enrolledAt: timestamp("enrolled_at").defaultNow().notNull(),
-  currentWeek: integer("current_week").default(1), // Track student's progress
+  currentLesson: integer("current_lesson").default(1), // Track student's progress
   isActive: boolean("is_active").default(true),
 });
 
@@ -218,7 +218,7 @@ export const studentProgress = pgTable("student_progress", {
   id: serial("id").primaryKey(),
   enrollmentId: integer("enrollment_id").references(() => courseEnrollments.id).notNull(),
   lessonId: integer("lesson_id").references(() => lessons.id).notNull(),
-  weekNumber: integer("week_number").notNull(),
+  lessonNumber: integer("lesson_number").notNull(),
   unlockedAt: timestamp("unlocked_at").defaultNow().notNull(), // When lesson became available
   viewedAt: timestamp("viewed_at"), // When student first viewed
   completedAt: timestamp("completed_at"), // When marked complete

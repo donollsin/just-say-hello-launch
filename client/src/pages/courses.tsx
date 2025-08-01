@@ -13,7 +13,7 @@ interface Course {
   title: string;
   description: string;
   instructorName: string;
-  totalWeeks: number;
+  totalLessons: number;
   isActive: boolean;
   createdAt: string;
 }
@@ -23,7 +23,7 @@ interface Enrollment {
   userId: number;
   courseId: number;
   enrolledAt: string;
-  currentWeek: number;
+  currentLesson: number;
   isActive: boolean;
 }
 
@@ -144,7 +144,7 @@ export default function CoursesPage() {
                         <CardDescription>by {course.instructorName}</CardDescription>
                       </div>
                       <Badge variant="secondary" className="bg-green-200 text-green-800">
-                        Week {enrollment.currentWeek}
+                        Lesson {enrollment.currentLesson}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -152,7 +152,7 @@ export default function CoursesPage() {
                     <div className="flex items-center gap-4 mb-4 text-sm text-gray-600">
                       <div className="flex items-center gap-1">
                         <Clock className="h-4 w-4" />
-                        {course.totalWeeks} weeks
+                        {course.totalLessons} lessons
                       </div>
                       <div className="flex items-center gap-1">
                         <BookOpen className="h-4 w-4" />
@@ -223,7 +223,7 @@ export default function CoursesPage() {
                 <div className="flex items-center gap-3 md:gap-4 mb-4 text-xs md:text-sm text-gray-600">
                   <div className="flex items-center gap-1">
                     <Clock className="h-4 w-4" />
-                    {course.totalWeeks} weeks
+                    {course.totalLessons} lessons
                   </div>
                   <div className="flex items-center gap-1">
                     <Users className="h-4 w-4" />

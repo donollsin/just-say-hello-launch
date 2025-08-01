@@ -23,7 +23,7 @@ import { useState, useEffect } from "react";
 interface Lesson {
   id: number;
   courseId: number;
-  weekNumber: number;
+  lessonNumber: number;
   title: string;
   content: string;
   videoUrl?: string;
@@ -35,7 +35,7 @@ interface Progress {
   id: number;
   enrollmentId: number;
   lessonId: number;
-  weekNumber: number;
+  lessonNumber: number;
   unlockedAt: string | null;
   viewedAt: string | null;
   completedAt: string | null;
@@ -47,14 +47,14 @@ interface Course {
   title: string;
   description: string;
   instructorName: string;
-  totalWeeks: number;
+  totalLessons: number;
 }
 
 interface Enrollment {
   id: number;
   userId: number;
   courseId: number;
-  currentWeek: number;
+  currentLesson: number;
   enrolledAt: string;
   isActive: boolean;
 }
@@ -103,7 +103,7 @@ export default function CourseLessonsPage() {
   // Auto-select lesson 1 when lessons load (unified logic)
   useEffect(() => {
     if (lessons && lessons.length > 0 && !selectedLesson) {
-      const lesson1 = lessons.find(lesson => lesson.weekNumber === 1);
+      const lesson1 = lessons.find(lesson => lesson.lessonNumber === 1);
       if (lesson1) {
         setSelectedLesson(lesson1);
       }
@@ -130,7 +130,7 @@ export default function CourseLessonsPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/enrollments", enrollment?.id] });
       toast({
         title: "Next Lesson Unlocked!",
-        description: "Your next weekly lesson is now available.",
+        description: "Your next lesson is now available.",
       });
     },
     onError: (error: Error) => {
@@ -167,7 +167,7 @@ export default function CourseLessonsPage() {
   const isLessonAvailable = (lesson: Lesson) => {
     // For demo access, only lesson 1 is available
     if (hasDemoAccess) {
-      return lesson.weekNumber === 1;
+      return lesson.lessonNumber === 1;
     }
     // For enrolled users, check if lesson progress exists (indicates it's unlocked)
     const lessonProgress = progress?.find((p: Progress) => p.lessonId === lesson.id);
@@ -185,12 +185,12 @@ export default function CourseLessonsPage() {
     return Math.round((progressedLessons / lessons.length) * 100);
   };
 
-  const getNextWeekUnlockDate = () => {
+  const getNextLessonUnlockDate = () => {
     if (!enrollment) return null;
     const enrolledDate = new Date(enrollment.enrolledAt || Date.now());
-    const nextWeekDate = new Date(enrolledDate);
-    nextWeekDate.setDate(nextWeekDate.getDate() + ((enrollment.currentWeek || 1) * 7));
-    return nextWeekDate;
+    const nextLessonDate = new Date(enrolledDate);
+    nextLessonDate.setDate(nextLessonDate.getDate() + ((enrollment.currentLesson || 1) * 7));
+    return nextLessonDate;
   };
 
   // Demo access or authentication check
@@ -247,7 +247,7 @@ export default function CourseLessonsPage() {
           </div>
           {enrollment && (
             <Badge variant="secondary" className="bg-green-100 text-green-800">
-              Week {enrollment.currentWeek || 1} of {course?.totalWeeks}
+              Lesson {enrollment.currentLesson || 1} of {course?.totalLessons}
             </Badge>
           )}
         </div>
@@ -269,7 +269,7 @@ export default function CourseLessonsPage() {
         <div>
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-semibold text-green-700">
-              {hasDemoAccess ? "Demo Lesson" : "Weekly Lessons"}
+              {hasDemoAccess ? "Demo Lesson" : "Course Lessons"}
             </h2>
             {enrollment && (
               <Button 
@@ -286,7 +286,7 @@ export default function CourseLessonsPage() {
           <div className="space-y-4">
             {lessons?.filter(lesson => 
               // For demo access, only show lesson 1
-              hasDemoAccess ? lesson.weekNumber === 1 : true
+              hasDemoAccess ? lesson.lessonNumber === 1 : true
             ).map((lesson: Lesson) => {
               const isAvailable = isLessonAvailable(lesson);
               const lessonProgress = getLessonProgress(lesson.id);
@@ -331,7 +331,7 @@ export default function CourseLessonsPage() {
                           ) : (
                             <Play className="h-4 w-4 text-gray-400" />
                           )}
-                          Week {lesson.weekNumber}: {lesson.title}
+                          Lesson {lesson.lessonNumber}: {lesson.title}
                         </CardTitle>
                       </div>
                       {isCompleted && (
@@ -381,7 +381,7 @@ export default function CourseLessonsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-green-800">
-                  Week {selectedLesson.weekNumber}: {selectedLesson.title}
+                  Lesson {selectedLesson.lessonNumber}: {selectedLesson.title}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -472,35 +472,35 @@ export default function CourseLessonsPage() {
             </Card>
           )}
 
-          {/* Weekly Unlock Schedule - Only for enrolled users */}
+          {/* Lesson Progress Schedule - Only for enrolled users */}
           {enrollment && (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-green-800">
                   <Calendar className="h-5 w-5" />
-                  Weekly Schedule
+                  Lesson Schedule
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between">
-                    <span>Current Week:</span>
-                    <Badge variant="secondary">{enrollment.currentWeek || 1}</Badge>
+                    <span>Current Lesson:</span>
+                    <Badge variant="secondary">{enrollment.currentLesson || 1}</Badge>
                   </div>
                   <div className="flex justify-between">
-                    <span>Total Weeks:</span>
-                    <span>{course?.totalWeeks}</span>
+                    <span>Total Lessons:</span>
+                    <span>{course?.totalLessons}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Next Unlock:</span>
-                    <span>{getNextWeekUnlockDate()?.toLocaleDateString() || 'N/A'}</span>
+                    <span>{getNextLessonUnlockDate()?.toLocaleDateString() || 'N/A'}</span>
                   </div>
                   
                   <Separator />
                   
                   <div className="text-xs text-gray-600">
                     New lessons unlock automatically each week from your enrollment date. 
-                    You can also manually unlock the next lesson if you've completed the current week.
+                    You can also manually unlock the next lesson if you've completed the current lesson.
                   </div>
                 </div>
               </CardContent>
@@ -519,7 +519,7 @@ export default function CourseLessonsPage() {
               <CardContent>
                 <div className="space-y-3 text-sm">
                   <p className="text-orange-700">
-                    You're viewing lesson 1 as a demo. To access all 12 weeks of The EarthSong Course:
+                    You're viewing lesson 1 as a demo. To access all 12 lessons of The EarthSong Course:
                   </p>
                   <Link href="/courses">
                     <Button className="w-full bg-orange-600 hover:bg-orange-700">
@@ -545,7 +545,7 @@ export default function CourseLessonsPage() {
                 </div>
                 <div className="flex justify-between">
                   <span>Duration:</span>
-                  <span>{course?.totalWeeks} weeks</span>
+                  <span>{course?.totalLessons} lessons</span>
                 </div>
               </div>
             </CardContent>
