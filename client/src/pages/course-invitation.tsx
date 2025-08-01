@@ -44,7 +44,7 @@ export default function CourseInvitation() {
               </CardDescription>
             </CardHeader>
 
-            <CardContent className="px-12 pb-12">
+            <CardContent className="px-4 sm:px-12 pb-12">
               {/* Course Benefits */}
               <div className="grid md:grid-cols-2 gap-8 mb-12">
                 <div className="space-y-6">
@@ -119,16 +119,25 @@ export default function CourseInvitation() {
                   Experience a profound shift in how you perceive and communicate with the plant kingdom through this transformative 12-week course
                 </p>
 
-                <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6">
-                  <Link href="/courses">
-                    <Button size="lg" className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-8 py-4 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
-                      Enroll in The EarthSong Course
-                      <Sparkles className="ml-2 w-5 h-5" />
+                <div className="flex flex-col gap-4 justify-center pt-6 max-w-md mx-auto">
+                  <Link href="/courses" className="w-full">
+                    <Button 
+                      size="lg" 
+                      className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-4 py-4 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 min-h-[56px] whitespace-normal leading-tight"
+                    >
+                      <span className="flex items-center justify-center text-center">
+                        Enroll in The EarthSong Course
+                        <Sparkles className="ml-2 w-5 h-5 flex-shrink-0" />
+                      </span>
                     </Button>
                   </Link>
                   
-                  <Link href="/membership">
-                    <Button variant="outline" size="lg" className="border-2 border-green-600 text-green-700 hover:bg-green-50 px-8 py-4 text-lg font-semibold">
+                  <Link href="/membership" className="w-full">
+                    <Button 
+                      variant="outline" 
+                      size="lg" 
+                      className="w-full border-2 border-green-600 text-green-700 hover:bg-green-50 px-4 py-4 text-base sm:text-lg font-semibold min-h-[56px]"
+                    >
                       Learn About Membership
                     </Button>
                   </Link>
