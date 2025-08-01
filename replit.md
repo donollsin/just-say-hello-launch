@@ -124,6 +124,13 @@ Core entities:
 
 ```
 Changelog:
+- August 1, 2025. Successfully debugged and resolved lesson content display issues
+  * Fixed critical React state management conflicts between competing useEffect hooks
+  * Unified auto-selection logic to prevent state battles that prevented lesson content from displaying
+  * Added auto-scroll functionality so clicking lessons automatically shows content below
+  * Confirmed all core functionality working: lesson selection, content display, progress tracking, video playback
+  * Issue was UX-related - users expected modal/popup but content displays below lesson list
+  * Complete app functionality restored - courses, lessons, progress tracking, and member features all operational
 - July 31, 2025. Added Living Praxis Teaching to Lesson 2
   * Inserted Francisco Varela-inspired Living Praxis section into "Opening Your Plant Perception" lesson
   * Added comprehensive content about attunement as relational gesture with three core practices:
