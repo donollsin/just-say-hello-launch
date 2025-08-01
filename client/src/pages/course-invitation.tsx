@@ -55,7 +55,7 @@ export default function CourseInvitation() {
                   
                   <div className="space-y-4">
                     {[
-                      "12 lessons of progressive plant communication training",
+                      "12 weeks of progressive plant communication training",
                       "Guided meditation to experience plant consciousness",
                       "Learn telepathic communication with plants",
                       "Build lasting relationships with plant allies",
@@ -79,7 +79,7 @@ export default function CourseInvitation() {
                     <div className="flex items-center space-x-3 p-4 bg-green-50 rounded-lg">
                       <Clock className="w-5 h-5 text-green-600" />
                       <div>
-                        <p className="font-medium text-green-800">12-Lesson Journey</p>
+                        <p className="font-medium text-green-800">12-Week Journey</p>
                         <p className="text-sm text-green-600">Progressive weekly lessons unlock automatically</p>
                       </div>
                     </div>

@@ -35,7 +35,7 @@ interface Discussion {
 interface Lesson {
   id: number;
   title: string;
-  lessonNumber: number;
+  weekNumber: number;
   courseId: number;
 }
 
@@ -62,7 +62,11 @@ export default function LessonDiscussionsPage() {
 
   const createPostMutation = useMutation({
     mutationFn: async (content: string) => {
-      return apiRequest(`/api/lessons/${lessonId}/discussions`, "POST", { content });
+      return apiRequest(`/api/lessons/${lessonId}/discussions`, {
+        method: "POST",
+        body: JSON.stringify({ content }),
+        headers: { "Content-Type": "application/json" },
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/lessons", lessonId, "discussions"] });
@@ -83,7 +87,11 @@ export default function LessonDiscussionsPage() {
 
   const createReplyMutation = useMutation({
     mutationFn: async ({ content, parentId }: { content: string; parentId: number }) => {
-      return apiRequest(`/api/lessons/${lessonId}/discussions`, "POST", { content, parentId });
+      return apiRequest(`/api/lessons/${lessonId}/discussions`, {
+        method: "POST",
+        body: JSON.stringify({ content, parentId }),
+        headers: { "Content-Type": "application/json" },
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/lessons", lessonId, "discussions"] });
@@ -157,7 +165,7 @@ export default function LessonDiscussionsPage() {
           <MessageSquare className="h-8 w-8 text-green-600" />
           <div>
             <h1 className="text-3xl font-bold text-green-800">
-              Lesson {lesson?.lessonNumber}: {lesson?.title}
+              Week {lesson?.weekNumber}: {lesson?.title}
             </h1>
             <p className="text-gray-600">Community Discussion</p>
           </div>
