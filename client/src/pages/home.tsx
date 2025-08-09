@@ -36,7 +36,7 @@ export default function Home() {
             EarthSong Movement
           </h1>
           <p className="text-lg text-leaf/70 mb-6 leading-relaxed">
-            Awakening humanity's conscious relationship with plants and nature
+            Collectively awakening humanity's conscious relationship with plants and connecting with a community of other plant lovers who honour plants as sentient beings.
           </p>
           
           <div className="space-y-3">
