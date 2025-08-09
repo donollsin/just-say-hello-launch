@@ -191,19 +191,19 @@ export default function CourseInvitation() {
                   </p>
                 </div>
 
-                {/* Already Enrolled - Sign In */}
+                {/* Already a Course Student - Sign In */}
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 max-w-lg mx-auto">
                   <div className="text-center">
                     <div className="flex items-center justify-center space-x-2 text-blue-800 mb-2">
                       <LogIn className="w-5 h-5 text-blue-600" />
-                      <span className="font-semibold">Already Enrolled?</span>
+                      <span className="font-semibold">Already a Course Student?</span>
                     </div>
                     <p className="text-blue-700 text-sm mb-3">
-                      Sign in to access your course materials and continue your journey
+                      Sign in here to access your EarthSong Course materials and continue your learning
                     </p>
                     <Link href="/login">
                       <Button variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white">
-                        Sign In to Your Course
+                        Course Student Sign In
                       </Button>
                     </Link>
                   </div>

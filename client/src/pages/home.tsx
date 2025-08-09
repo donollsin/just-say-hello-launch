@@ -67,7 +67,7 @@ export default function Home() {
               <Link href="/login">
                 <Button variant="outline" className="border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
                   <LogIn className="w-5 h-5 mr-2" />
-                  Already a Student? Sign In
+                  Course Student? Sign In Here
                 </Button>
               </Link>
             )}
