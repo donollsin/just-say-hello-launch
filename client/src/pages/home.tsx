@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
 import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap } from "lucide-react";
 import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
-import logoImagePath from "@assets/A6FDE0F0-7E76-4AE5-B215-88F13F6113AC_1752185938825.png";
+import logoImagePath from "@assets/2CD536A8-5822-443D-9D61-92EFB3BEF6A6_1754766846247.png";
 
 export default function Home() {
   const membershipStatus = getMembershipStatus();
@@ -24,11 +24,11 @@ export default function Home() {
       {/* Hero Section */}
       <section className="px-4 pt-8 pb-6">
         <div className="max-w-md mx-auto text-center">
-          <div className="w-48 h-48 flex items-center justify-center mx-auto mb-6">
+          <div className="w-48 h-48 mx-auto mb-6 rounded-full overflow-hidden">
             <img 
               src={logoImagePath} 
               alt="Just Say Hello to a Plant Today" 
-              className="w-full h-full object-contain"
+              className="w-full h-full object-cover"
             />
           </div>
           
