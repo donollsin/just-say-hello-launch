@@ -262,7 +262,7 @@ export default function Home() {
               </p>
               <h3 className="font-nature text-lg font-semibold text-forest">
                 Offered in service by Don Ollsin<br />
-                <span className="text-sm font-normal">Herbal Elder · Tree Whisperer · M.A. Environmental Education & Communication</span>
+                <span className="text-lg font-semibold">Herbal Elder · Tree Whisperer · M.A. Environmental Education & Communication</span>
               </h3>
             </CardContent>
           </Card>
