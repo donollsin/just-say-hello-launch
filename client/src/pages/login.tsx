@@ -33,20 +33,20 @@ export default function Login() {
   const onSubmit = async (data: LoginForm) => {
     try {
       const result = await login.mutateAsync(data);
-      // Check if user has active subscription
+      // Check if user has active subscription or course access
       const user = (result as any)?.user;
       if (user?.subscriptionStatus === 'active') {
         toast({
           title: "Welcome back!",
-          description: "Taking you to the community...",
+          description: "Taking you to your courses...",
         });
-        setLocation("/community");
+        setLocation("/courses");
       } else {
         toast({
           title: "Welcome back!",
-          description: "Taking you to membership options...",
+          description: "Taking you to course enrollment...",
         });
-        setLocation("/subscribe");
+        setLocation("/course-invitation");
       }
     } catch (error: any) {
       toast({
@@ -72,10 +72,10 @@ export default function Login() {
         <Card className="shadow-lg border-sage/20">
           <CardHeader className="text-center">
             <CardTitle className="font-nature text-2xl text-forest">
-              Welcome Back
+              Course Student Sign In
             </CardTitle>
             <p className="text-leaf/70">
-              Sign in to access the community
+              Access your EarthSong Course materials and continue your learning journey
             </p>
           </CardHeader>
           <CardContent>
@@ -121,10 +121,10 @@ export default function Login() {
             </Form>
 
             <div className="mt-6 text-center text-sm text-leaf/60">
-              Don't have an account?{" "}
-              <Link href="/register">
+              Not enrolled yet?{" "}
+              <Link href="/course-invitation">
                 <Button variant="link" className="p-0 h-auto text-forest hover:text-forest/80">
-                  Join the community
+                  Enroll in The EarthSong Course
                 </Button>
               </Link>
             </div>
