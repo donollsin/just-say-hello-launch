@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
 import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap } from "lucide-react";
 import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
-import logoImagePath from "@assets/2CD536A8-5822-443D-9D61-92EFB3BEF6A6_1754766846247.png";
+import logoImagePath from "@assets/2C0F8B31-1B80-4161-9256-3D6862B59E77_1754767415810.png";
 
 export default function Home() {
   const membershipStatus = getMembershipStatus();
