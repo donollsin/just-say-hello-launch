@@ -208,16 +208,121 @@ export default function CourseEnrollment() {
           {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-green-800 mb-4">Enroll in The EarthSong Course</h1>
-            <p className="text-xl text-gray-600 mb-2">Step 1: Fill in your information below</p>
-            <p className="text-lg text-green-700">Step 2: Choose your payment option</p>
+            <p className="text-xl text-gray-600 mb-2">Step 1: Choose your payment option</p>
+            <p className="text-lg text-green-700">Step 2: Fill in your information to continue</p>
           </div>
 
-          {/* Step 1: Contact Information Form */}
+          {/* Step 1: Pricing Options */}
+          <div className="mb-4">
+            <div className="flex items-center mb-4">
+              <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center text-sm font-bold mr-3">
+                1
+              </div>
+              <h2 className="text-xl font-bold text-green-800">
+                Choose Your Payment Option
+              </h2>
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-6 mb-8">
+            {/* Full Payment Option */}
+            <Card className="border-2 border-green-200 hover:border-green-400 transition-colors">
+              <CardHeader className="text-center">
+                <Badge variant="secondary" className="w-fit mx-auto mb-2">Most Popular</Badge>
+                <CardTitle className="text-2xl text-green-800">Full Payment</CardTitle>
+                <div className="text-4xl font-bold text-green-600">
+                  {discountCode.toLowerCase().includes('early') ? (
+                    <>
+                      <span className="line-through text-gray-400 text-2xl mr-2">$197</span>
+                      $98.50
+                    </>
+                  ) : (
+                    '$197'
+                  )}
+                </div>
+                <CardDescription>One-time payment for complete access</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  {[
+                    "Immediate full course access",
+                    "All 12 weeks of content",
+                    "Lifetime access to materials",
+                    "Community forum access",
+                    "Best value option"
+                  ].map((feature, index) => (
+                    <div key={index} className="flex items-center space-x-2">
+                      <CheckCircle className="w-4 h-4 text-green-600" />
+                      <span className="text-sm">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <Button 
+                  onClick={() => handlePlanSelection('full')}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  size="lg"
+                  disabled={!name || !email}
+                >
+                  <DollarSign className="w-4 h-4 mr-2" />
+                  {(!name || !email) ? 'Fill Form Below First' : 'Pay Full Amount'}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Payment Plan Option */}
+            <Card className="border-2 border-blue-200 hover:border-blue-400 transition-colors">
+              <CardHeader className="text-center">
+                <Badge variant="outline" className="w-fit mx-auto mb-2">Payment Plan</Badge>
+                <CardTitle className="text-2xl text-blue-800">3 Payments</CardTitle>
+                <div className="text-4xl font-bold text-blue-600">
+                  {discountCode.toLowerCase().includes('early') ? (
+                    <>
+                      <span className="line-through text-gray-400 text-2xl mr-2">$75</span>
+                      $37.50
+                    </>
+                  ) : (
+                    '$75'
+                  )}
+                  <span className="text-lg"> × 3</span>
+                </div>
+                <CardDescription>Spread payments over 3 months</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  {[
+                    "First payment today",
+                    "2nd payment in 30 days",
+                    "3rd payment in 60 days", 
+                    "Course access after first payment",
+                    "Flexible payment option"
+                  ].map((feature, index) => (
+                    <div key={index} className="flex items-center space-x-2">
+                      <CheckCircle className="w-4 h-4 text-blue-600" />
+                      <span className="text-sm">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <Button 
+                  onClick={() => handlePlanSelection('plan')}
+                  variant="outline"
+                  className="w-full border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white disabled:border-gray-400 disabled:text-gray-400 disabled:cursor-not-allowed"
+                  size="lg"
+                  disabled={!name || !email}
+                >
+                  <CreditCard className="w-4 h-4 mr-2" />
+                  {(!name || !email) ? 'Fill Form Below First' : 'Start Payment Plan'}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Step 2: Contact Information Form */}
           <Card className={`mb-8 border-2 shadow-lg ${(!name || !email) ? 'border-orange-300 bg-orange-50' : 'border-green-300 bg-green-50'}`}>
             <CardHeader className="bg-gradient-to-r from-green-100 to-emerald-100 rounded-t-lg">
               <div className="flex items-center mb-2">
                 <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center text-sm font-bold mr-3">
-                  1
+                  2
                 </div>
                 <CardTitle className="text-green-800 text-xl">
                   Your Information
@@ -286,117 +391,12 @@ export default function CourseEnrollment() {
                 <div className="bg-orange-100 border border-orange-200 rounded-lg p-3 mt-4">
                   <p className="text-orange-700 text-sm flex items-center">
                     <AlertCircle className="w-4 h-4 mr-2" />
-                    Please fill in your name and email above before selecting a payment option
+                    Please fill in your name and email to enable the payment buttons above
                   </p>
                 </div>
               )}
             </CardContent>
           </Card>
-
-          {/* Step 2: Pricing Options */}
-          <div className="mb-4">
-            <div className="flex items-center mb-4">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mr-3 ${(!name || !email) ? 'bg-gray-400 text-gray-600' : 'bg-green-600 text-white'}`}>
-                2
-              </div>
-              <h2 className={`text-xl font-bold ${(!name || !email) ? 'text-gray-500' : 'text-green-800'}`}>
-                Choose Your Payment Option
-              </h2>
-            </div>
-          </div>
-          <div className="grid md:grid-cols-2 gap-6 mb-8">
-            {/* Full Payment Option */}
-            <Card className="border-2 border-green-200 hover:border-green-400 transition-colors">
-              <CardHeader className="text-center">
-                <Badge variant="secondary" className="w-fit mx-auto mb-2">Most Popular</Badge>
-                <CardTitle className="text-2xl text-green-800">Full Payment</CardTitle>
-                <div className="text-4xl font-bold text-green-600">
-                  {discountCode.toLowerCase().includes('early') ? (
-                    <>
-                      <span className="line-through text-gray-400 text-2xl mr-2">$197</span>
-                      $98.50
-                    </>
-                  ) : (
-                    '$197'
-                  )}
-                </div>
-                <CardDescription>One-time payment for complete access</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  {[
-                    "Immediate full course access",
-                    "All 12 weeks of content",
-                    "Lifetime access to materials",
-                    "Community forum access",
-                    "Best value option"
-                  ].map((feature, index) => (
-                    <div key={index} className="flex items-center space-x-2">
-                      <CheckCircle className="w-4 h-4 text-green-600" />
-                      <span className="text-sm">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-                
-                <Button 
-                  onClick={() => handlePlanSelection('full')}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
-                  size="lg"
-                  disabled={!name || !email}
-                >
-                  <DollarSign className="w-4 h-4 mr-2" />
-                  {(!name || !email) ? 'Fill Form Above First' : 'Pay Full Amount'}
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Payment Plan Option */}
-            <Card className="border-2 border-blue-200 hover:border-blue-400 transition-colors">
-              <CardHeader className="text-center">
-                <Badge variant="outline" className="w-fit mx-auto mb-2">Payment Plan</Badge>
-                <CardTitle className="text-2xl text-blue-800">3 Payments</CardTitle>
-                <div className="text-4xl font-bold text-blue-600">
-                  {discountCode.toLowerCase().includes('early') ? (
-                    <>
-                      <span className="line-through text-gray-400 text-2xl mr-2">$75</span>
-                      $37.50
-                    </>
-                  ) : (
-                    '$75'
-                  )}
-                  <span className="text-lg"> × 3</span>
-                </div>
-                <CardDescription>Spread payments over 3 months</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  {[
-                    "First payment today",
-                    "2nd payment in 30 days",
-                    "3rd payment in 60 days", 
-                    "Course access after first payment",
-                    "Flexible payment option"
-                  ].map((feature, index) => (
-                    <div key={index} className="flex items-center space-x-2">
-                      <CheckCircle className="w-4 h-4 text-blue-600" />
-                      <span className="text-sm">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-                
-                <Button 
-                  onClick={() => handlePlanSelection('plan')}
-                  variant="outline"
-                  className="w-full border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white disabled:border-gray-400 disabled:text-gray-400 disabled:cursor-not-allowed"
-                  size="lg"
-                  disabled={!name || !email}
-                >
-                  <CreditCard className="w-4 h-4 mr-2" />
-                  {(!name || !email) ? 'Fill Form Above First' : 'Start Payment Plan'}
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
 
           {/* Testing Instructions */}
           <Card className="bg-blue-50 border-blue-200 mb-6">
