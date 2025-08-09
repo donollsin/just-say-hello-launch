@@ -24,13 +24,13 @@ export default function Home() {
       {/* Hero Section */}
       <section className="px-4 pt-8 pb-6">
         <div className="max-w-md mx-auto text-center">
-          <button className="w-full aspect-square mx-auto mb-6 rounded-full overflow-hidden max-w-sm border-0 p-0 bg-transparent shadow-none outline-none focus:outline-none hover:shadow-none">
+          <div className="w-full aspect-square mx-auto mb-6 rounded-full overflow-hidden max-w-sm">
             <img 
               src={logoImagePath} 
               alt="Just Say Hello to a Plant Today" 
               className="w-full h-full object-cover"
             />
-          </button>
+          </div>
           
           <h1 className="font-nature text-3xl font-bold text-forest mb-3">
             EarthSong Movement
