@@ -188,35 +188,46 @@ export default function CourseEnrollment() {
           {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-green-800 mb-4">Enroll in The EarthSong Course</h1>
-            <p className="text-xl text-gray-600">Choose your payment option and join the journey</p>
+            <p className="text-xl text-gray-600">Fill in your information, then choose your payment option</p>
           </div>
 
           {/* Contact Information Form */}
-          <Card className="mb-8 border-2 border-green-200">
+          <Card className={`mb-8 border-2 ${(!name || !email) ? 'border-orange-300 bg-orange-50' : 'border-green-200'}`}>
             <CardHeader>
-              <CardTitle className="text-green-800">Your Information</CardTitle>
+              <CardTitle className="text-green-800 flex items-center">
+                Your Information
+                {(!name || !email) && <span className="ml-2 text-orange-600 text-sm">(Required to continue)</span>}
+              </CardTitle>
               <CardDescription>We'll use this to send you course access and updates</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="name">Full Name *</Label>
+                  <Label htmlFor="name" className="flex items-center">
+                    Full Name * 
+                    {!name && <span className="ml-1 text-orange-500">Required</span>}
+                  </Label>
                   <Input
                     id="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your full name"
+                    className={!name ? 'border-orange-300 focus:border-orange-500' : ''}
                     required
                   />
                 </div>
                 <div>
-                  <Label htmlFor="email">Email Address *</Label>
+                  <Label htmlFor="email" className="flex items-center">
+                    Email Address * 
+                    {!email && <span className="ml-1 text-orange-500">Required</span>}
+                  </Label>
                   <Input
                     id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="your@email.com"
+                    className={!email ? 'border-orange-300 focus:border-orange-500' : ''}
                     required
                   />
                 </div>
@@ -229,7 +240,7 @@ export default function CourseEnrollment() {
                   id="discount"
                   value={discountCode}
                   onChange={(e) => setDiscountCode(e.target.value)}
-                  placeholder="Enter discount code"
+                  placeholder="Try: early adopters"
                 />
                 {discountCode.toLowerCase().includes('early') && (
                   <p className="text-sm text-green-600 mt-1 flex items-center">
@@ -238,6 +249,15 @@ export default function CourseEnrollment() {
                   </p>
                 )}
               </div>
+              
+              {(!name || !email) && (
+                <div className="bg-orange-100 border border-orange-200 rounded-lg p-3 mt-4">
+                  <p className="text-orange-700 text-sm flex items-center">
+                    <AlertCircle className="w-4 h-4 mr-2" />
+                    Please fill in your name and email above before selecting a payment option
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -278,11 +298,12 @@ export default function CourseEnrollment() {
                 
                 <Button 
                   onClick={() => handlePlanSelection('full')}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white"
+                  className="w-full bg-green-600 hover:bg-green-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
                   size="lg"
+                  disabled={!name || !email}
                 >
                   <DollarSign className="w-4 h-4 mr-2" />
-                  Pay Full Amount
+                  {(!name || !email) ? 'Fill Form Above First' : 'Pay Full Amount'}
                 </Button>
               </CardContent>
             </Card>
@@ -324,11 +345,12 @@ export default function CourseEnrollment() {
                 <Button 
                   onClick={() => handlePlanSelection('plan')}
                   variant="outline"
-                  className="w-full border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                  className="w-full border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white disabled:border-gray-400 disabled:text-gray-400 disabled:cursor-not-allowed"
                   size="lg"
+                  disabled={!name || !email}
                 >
                   <CreditCard className="w-4 h-4 mr-2" />
-                  Start Payment Plan
+                  {(!name || !email) ? 'Fill Form Above First' : 'Start Payment Plan'}
                 </Button>
               </CardContent>
             </Card>
