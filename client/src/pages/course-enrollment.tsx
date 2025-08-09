@@ -111,10 +111,8 @@ export default function CourseEnrollment() {
     try {
       const endpoint = planType === 'full' ? '/api/enroll-course-full' : '/api/enroll-course-plan';
       
-      console.log('Calling endpoint:', endpoint);
-      console.log('Request data:', { email, name, discountCode: discountCode.trim() });
+      console.log('Starting enrollment:', { endpoint, email, name, discountCode: discountCode.trim() });
       
-      // Try direct fetch first to debug the issue
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -126,19 +124,14 @@ export default function CourseEnrollment() {
         credentials: "include",
       });
       
-      console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
-      
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('Error response:', errorText);
-        throw new Error(`HTTP ${response.status}: ${errorText}`);
+        console.error('API Error:', response.status, errorText);
+        throw new Error(`Payment setup failed (${response.status}). Please try again.`);
       }
       
       const data = await response.json();
-      console.log('Raw response data:', data);
-      
-      console.log('Enrollment response:', data);
+      console.log('Enrollment success:', data);
       
       if (!data.clientSecret) {
         throw new Error('No client secret received from server');
@@ -215,17 +208,29 @@ export default function CourseEnrollment() {
           {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-green-800 mb-4">Enroll in The EarthSong Course</h1>
-            <p className="text-xl text-gray-600">Fill in your information, then choose your payment option</p>
+            <p className="text-xl text-gray-600 mb-2">Step 1: Fill in your information below</p>
+            <p className="text-lg text-green-700">Step 2: Choose your payment option</p>
           </div>
 
-          {/* Contact Information Form */}
-          <Card className={`mb-8 border-2 ${(!name || !email) ? 'border-orange-300 bg-orange-50' : 'border-green-200'}`}>
-            <CardHeader>
-              <CardTitle className="text-green-800 flex items-center">
-                Your Information
-                {(!name || !email) && <span className="ml-2 text-orange-600 text-sm">(Required to continue)</span>}
-              </CardTitle>
-              <CardDescription>We'll use this to send you course access and updates</CardDescription>
+          {/* Step 1: Contact Information Form */}
+          <Card className={`mb-8 border-2 shadow-lg ${(!name || !email) ? 'border-orange-300 bg-orange-50' : 'border-green-300 bg-green-50'}`}>
+            <CardHeader className="bg-gradient-to-r from-green-100 to-emerald-100 rounded-t-lg">
+              <div className="flex items-center mb-2">
+                <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center text-sm font-bold mr-3">
+                  1
+                </div>
+                <CardTitle className="text-green-800 text-xl">
+                  Your Information
+                </CardTitle>
+                {(!name || !email) && (
+                  <Badge variant="destructive" className="ml-2">
+                    Required to Continue
+                  </Badge>
+                )}
+              </div>
+              <CardDescription className="text-green-700 ml-11">
+                We'll use this to send you course access and updates
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
@@ -288,7 +293,17 @@ export default function CourseEnrollment() {
             </CardContent>
           </Card>
 
-          {/* Pricing Options */}
+          {/* Step 2: Pricing Options */}
+          <div className="mb-4">
+            <div className="flex items-center mb-4">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mr-3 ${(!name || !email) ? 'bg-gray-400 text-gray-600' : 'bg-green-600 text-white'}`}>
+                2
+              </div>
+              <h2 className={`text-xl font-bold ${(!name || !email) ? 'text-gray-500' : 'text-green-800'}`}>
+                Choose Your Payment Option
+              </h2>
+            </div>
+          </div>
           <div className="grid md:grid-cols-2 gap-6 mb-8">
             {/* Full Payment Option */}
             <Card className="border-2 border-green-200 hover:border-green-400 transition-colors">
