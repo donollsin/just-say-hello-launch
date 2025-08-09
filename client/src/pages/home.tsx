@@ -261,8 +261,7 @@ export default function Home() {
                 Through simple practices of connection, we remember our kinship with the plant kingdom.
               </p>
               <h3 className="font-nature text-lg font-semibold text-forest">
-                Offered in service by Don Ollsin<br />
-                <span className="text-lg font-semibold">Herbal Elder · Tree Whisperer · M.A. Environmental Education & Communication</span>
+                Don Ollsin, Herbal Elder, Tree Whisperer, M.A. Environmental Education & Communication
               </h3>
             </CardContent>
           </Card>
