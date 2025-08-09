@@ -65,6 +65,7 @@ export interface IStorage {
   createUser(userData: { name: string; email: string; password: string; bio?: string }): Promise<User>;
   updateUserStripeInfo(userId: number, stripeCustomerId: string, stripeSubscriptionId?: string): Promise<User>;
   updateUserSubscriptionStatus(userId: number, status: string, plan?: string): Promise<User>;
+  updateUserPassword(userId: number, passwordHash: string): Promise<User>;
 
   // Comments (Member-only feature)
   getCommentsByGreeting(greetingId: number): Promise<Comment[]>;
@@ -227,6 +228,18 @@ export class DatabaseStorage implements IStorage {
       .set({ 
         subscriptionStatus: status,
         ...(plan && { subscriptionPlan: plan }),
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async updateUserPassword(userId: number, passwordHash: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        passwordHash,
         updatedAt: new Date() 
       })
       .where(eq(users.id, userId))

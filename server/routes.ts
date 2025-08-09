@@ -17,13 +17,14 @@ import {
   insertLessonDiscussionSchema
 } from "@shared/schema";
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
+import bcrypt from "bcryptjs";
 import Stripe from "stripe";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2025-01-27.acacia",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -190,6 +191,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Create password for new course enrollments
+  app.post("/api/create-password", requireAuth, async (req, res) => {
+    try {
+      const { password } = req.body;
+      
+      if (!password || password.length < 8) {
+        return res.status(400).json({ error: "Password must be at least 8 characters" });
+      }
+
+      const user = await storage.getUserById(req.session.userId!);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Update the user's password
+      const hashedPassword = await bcrypt.hash(password, 12);
+      await storage.updateUserPassword(user.id, hashedPassword);
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error creating password:", error);
+      res.status(500).json({ error: "Failed to create password" });
+    }
+  });
+
+  // Complete course enrollment after successful payment
+  app.post("/api/enroll-complete", async (req, res) => {
+    try {
+      const { userId, paymentIntentId } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      // Set the session for the user so they can access password creation
+      req.session.userId = userId;
+      
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error completing enrollment:", error);
+      res.status(500).json({ error: "Failed to complete enrollment" });
+    }
+  });
+
   // Comment endpoints for member-only features
   app.get('/api/comments/:greetingId', async (req, res) => {
     try {
@@ -217,8 +262,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const comment = await storage.createComment({
         greetingId: parseInt(greetingId),
         userId,
-        content: content.trim(),
-        createdAt: new Date()
+        content: content.trim()
       });
 
       res.json(comment);
@@ -449,6 +493,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { email, name, discountCode } = req.body;
       
+      if (!email || !name) {
+        return res.status(400).json({ error: "Email and name are required" });
+      }
+
+      // Check if user already exists
+      let user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        // Create new user with temporary password
+        user = await storage.createUser({
+          name,
+          email,
+          password: "temppass123", // Temporary password - user will create their own
+          bio: ""
+        });
+      }
+
       // Base price $197
       let amount = 19700; // $197.00 in cents
       
@@ -465,18 +526,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           email: email,
           name: name,
           course: "earthsong",
-          discountCode: discountCode || 'none'
+          discountCode: discountCode || 'none',
+          userId: user.id.toString()
         }
       });
 
       res.json({ 
         clientSecret: paymentIntent.client_secret,
         amount: amount,
-        discounted: discountCode === 'early adopters'
+        discounted: discountCode === 'early adopters',
+        userId: user.id
       });
     } catch (error: any) {
       console.error("Error creating course enrollment intent:", error);
-      res.status(500).json({ error: "Failed to create course enrollment" });
+      res.status(500).json({ error: "Failed to create course enrollment: " + (error.message || 'Unknown error') });
     }
   });
 
@@ -487,6 +550,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!email || !name) {
         return res.status(400).json({ error: "Email and name are required" });
+      }
+
+      // Check if user already exists
+      let user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        // Create new user with temporary password
+        user = await storage.createUser({
+          name,
+          email,
+          password: "temppass123", // Temporary password - user will create their own
+          bio: ""
+        });
       }
 
       // Base price for first payment $75
@@ -504,7 +580,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         metadata: {
           course: "earthsong",
           payment_plan: "3_payments",
-          discountCode: discountCode || 'none'
+          discountCode: discountCode || 'none',
+          userId: user.id.toString()
         }
       });
 
@@ -520,7 +597,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: name,
           course: "earthsong",
           payment_number: "1_of_3",
-          discountCode: discountCode || 'none'
+          discountCode: discountCode || 'none',
+          userId: user.id.toString()
         }
       });
 

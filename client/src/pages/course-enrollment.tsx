@@ -19,7 +19,7 @@ if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
 }
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
-const EnrollmentForm = ({ paymentType, onBack }: { paymentType: 'full' | 'plan', onBack: () => void }) => {
+const EnrollmentForm = ({ paymentType, userId, onBack }: { paymentType: 'full' | 'plan', userId: number, onBack: () => void }) => {
   const stripe = useStripe();
   const elements = useElements();
   const { toast } = useToast();
@@ -34,11 +34,12 @@ const EnrollmentForm = ({ paymentType, onBack }: { paymentType: 'full' | 'plan',
       return;
     }
 
-    const { error } = await stripe.confirmPayment({
+    const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: window.location.origin + '/courses',
+        return_url: window.location.origin + '/create-password',
       },
+      redirect: 'if_required'
     });
 
     if (error) {
@@ -47,11 +48,30 @@ const EnrollmentForm = ({ paymentType, onBack }: { paymentType: 'full' | 'plan',
         description: error.message,
         variant: "destructive",
       });
-    } else {
-      toast({
-        title: "Enrollment Successful!",
-        description: "Welcome to The EarthSong Course! You'll receive access details shortly.",
-      });
+    } else if (paymentIntent && paymentIntent.status === 'succeeded') {
+      // Log the user in by setting session
+      try {
+        await fetch('/api/enroll-complete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ userId, paymentIntentId: paymentIntent.id })
+        });
+
+        toast({
+          title: "Payment Successful!",
+          description: "Welcome to The EarthSong Course! Setting up your account...",
+        });
+
+        // Redirect to password creation
+        setTimeout(() => {
+          window.location.href = '/create-password';
+        }, 1000);
+      } catch (error) {
+        console.error("Error completing enrollment:", error);
+        // Still redirect to password creation as payment succeeded
+        window.location.href = '/create-password';
+      }
     }
     
     setIsSubmitting(false);
@@ -90,6 +110,7 @@ const EnrollmentForm = ({ paymentType, onBack }: { paymentType: 'full' | 'plan',
 export default function CourseEnrollment() {
   const [selectedPlan, setSelectedPlan] = useState<'full' | 'plan' | null>(null);
   const [clientSecret, setClientSecret] = useState("");
+  const [userId, setUserId] = useState<number | null>(null);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [discountCode, setDiscountCode] = useState("");
@@ -139,6 +160,7 @@ export default function CourseEnrollment() {
       
       setClientSecret(data.clientSecret);
       setDiscountApplied(data.discounted);
+      setUserId(data.userId);
       setSelectedPlan(planType);
       
       console.log('Enrollment setup complete, showing payment form');
@@ -179,7 +201,8 @@ export default function CourseEnrollment() {
         <section className="px-4 pt-8 pb-12">
           <Elements stripe={stripePromise} options={{ clientSecret }}>
             <EnrollmentForm 
-              paymentType={selectedPlan} 
+              paymentType={selectedPlan}
+              userId={userId!}
               onBack={() => {
                 setSelectedPlan(null);
                 setClientSecret("");
