@@ -24,7 +24,7 @@ export default function Home() {
       {/* Hero Section */}
       <section className="px-4 pt-8 pb-6">
         <div className="max-w-md mx-auto text-center">
-          <div className="w-48 h-48 mx-auto mb-6 rounded-full overflow-hidden">
+          <div className="w-full aspect-square mx-auto mb-6 rounded-full overflow-hidden max-w-sm">
             <img 
               src={logoImagePath} 
               alt="Just Say Hello to a Plant Today" 
