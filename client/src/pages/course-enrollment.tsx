@@ -113,7 +113,7 @@ export default function CourseEnrollment() {
       
       console.log('Calling endpoint:', endpoint);
       
-      const response = await apiRequest("POST", endpoint, {
+      const response = await apiRequest(endpoint, "POST", {
         email,
         name,
         discountCode: discountCode.trim()
