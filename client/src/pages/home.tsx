@@ -113,39 +113,7 @@ export default function Home() {
       <section className="px-4 pb-8">
         <div className="max-w-md mx-auto space-y-4">
           
-          {/* Challenge Overview */}
-          <Link href="/challenge">
-            <Card className="cursor-pointer hover:shadow-md transition-shadow border-sage/20">
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
-                    <Sprout className="w-6 h-6 text-forest" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-nature text-lg font-semibold text-forest">Challenge Overview</h3>
-                    <p className="text-sm text-leaf/60">Track your 3-day plant connection journey</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
 
-          {/* Daily Greeting */}
-          <Link href="/daily-greeting">
-            <Card className="cursor-pointer hover:shadow-md transition-shadow border-sage/20">
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-sage/20 rounded-full flex items-center justify-center">
-                    <Camera className="w-6 h-6 text-sage" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-nature text-lg font-semibold text-forest">Daily Greeting</h3>
-                    <p className="text-sm text-leaf/60">Connect with plants through mindful photography</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
 
           {/* Gallery */}
           <Link href="/gallery">
