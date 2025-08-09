@@ -112,18 +112,32 @@ export default function CourseEnrollment() {
       const endpoint = planType === 'full' ? '/api/enroll-course-full' : '/api/enroll-course-plan';
       
       console.log('Calling endpoint:', endpoint);
+      console.log('Request data:', { email, name, discountCode: discountCode.trim() });
       
-      const response = await apiRequest(endpoint, "POST", {
-        email,
-        name,
-        discountCode: discountCode.trim()
+      // Try direct fetch first to debug the issue
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          name,
+          discountCode: discountCode.trim()
+        }),
+        credentials: "include",
       });
       
+      console.log('Response status:', response.status);
+      console.log('Response ok:', response.ok);
+      
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        const errorText = await response.text();
+        console.error('Error response:', errorText);
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
       }
       
       const data = await response.json();
+      console.log('Raw response data:', data);
+      
       console.log('Enrollment response:', data);
       
       if (!data.clientSecret) {
@@ -144,9 +158,22 @@ export default function CourseEnrollment() {
       }
     } catch (error) {
       console.error("Error creating enrollment:", error);
+      console.error("Error details:", {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : 'No stack trace',
+        error
+      });
+      
+      let errorMessage = "Unable to process enrollment. Please try again.";
+      if (error instanceof Error) {
+        errorMessage = error.message.includes('undefined') 
+          ? "Network error - please check your connection and try again."
+          : error.message;
+      }
+      
       toast({
         title: "Enrollment Error",
-        description: error instanceof Error ? error.message : "Unable to process enrollment. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     }
