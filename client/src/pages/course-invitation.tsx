@@ -3,7 +3,7 @@ import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Clock, Users, Star, CheckCircle, Sparkles, Heart, Leaf } from "lucide-react";
+import { ArrowLeft, Clock, Users, Star, CheckCircle, Sparkles, Heart, Leaf, LogIn } from "lucide-react";
 
 export default function CourseInvitation() {
   return (
@@ -189,6 +189,24 @@ export default function CourseInvitation() {
                   <p className="text-center text-yellow-700 text-sm mt-2">
                     Use code <strong>"early adopters"</strong> at checkout
                   </p>
+                </div>
+
+                {/* Already Enrolled - Sign In */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 max-w-lg mx-auto">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center space-x-2 text-blue-800 mb-2">
+                      <LogIn className="w-5 h-5 text-blue-600" />
+                      <span className="font-semibold">Already Enrolled?</span>
+                    </div>
+                    <p className="text-blue-700 text-sm mb-3">
+                      Sign in to access your course materials and continue your journey
+                    </p>
+                    <Link href="/login">
+                      <Button variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white">
+                        Sign In to Your Course
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-4 justify-center pt-2 max-w-md mx-auto">

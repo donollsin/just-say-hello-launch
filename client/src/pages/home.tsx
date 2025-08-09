@@ -3,14 +3,16 @@ import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
-import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap } from "lucide-react";
+import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap, LogIn } from "lucide-react";
 import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
+import { useAuth } from "@/hooks/useAuth";
 import logoImagePath from "@assets/2C0F8B31-1B80-4161-9256-3D6862B59E77_1754767415810.png";
 
 export default function Home() {
   const membershipStatus = getMembershipStatus();
   const demoMembershipActive = localStorage.getItem('demoMembership') === 'active';
   const { isOpen, startTutorial, closeTutorial, completeTutorial } = useOnboardingTutorial();
+  const { user, isAuthenticated, isActiveMember } = useAuth();
 
   const handleDemoAccess = () => {
     enableDemoAccess();
@@ -59,6 +61,26 @@ export default function Home() {
                 Discover Plant Wisdom Courses
               </Button>
             </Link>
+
+            {/* Sign In Button - Show for non-authenticated users */}
+            {!isAuthenticated && (
+              <Link href="/login">
+                <Button variant="outline" className="border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
+                  <LogIn className="w-5 h-5 mr-2" />
+                  Already a Student? Sign In
+                </Button>
+              </Link>
+            )}
+
+            {/* Course Access Button - Show for authenticated users */}
+            {isAuthenticated && (
+              <Link href="/courses">
+                <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-8 py-3 text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
+                  <GraduationCap className="w-5 h-5 mr-2" />
+                  Access My Courses
+                </Button>
+              </Link>
+            )}
 
             {/* Tutorial Button */}
             <Button 
