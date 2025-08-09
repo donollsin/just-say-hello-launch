@@ -124,6 +124,16 @@ Core entities:
 
 ```
 Changelog:
+- August 9, 2025. Created EarthSong Course Stripe enrollment system
+  * Added complete course enrollment infrastructure with Stripe payment processing
+  * Built two payment options: Full payment ($197) and 3-payment plan ($75 each)
+  * Implemented "early adopters" discount code for 50% off both pricing options
+  * Created dedicated course enrollment page with professional payment forms
+  * Added Stripe Elements integration for secure payment processing
+  * Updated course invitation page with pricing cards and registration buttons
+  * Added backend API endpoints for course enrollment (/api/enroll-course-full and /api/enroll-course-plan)
+  * Integrated discount code validation and automatic price calculation
+  * Complete checkout flow redirects to /courses page upon successful payment
 - August 1, 2025. Updated Week 3 lesson content with Arnold Mindell-inspired teaching
   * Replaced previous Week 3 lesson with "Just Say Hello to the Three Levels of Awareness"
   * Added comprehensive content on Consensual Reality, Dreaming, and Sentience levels

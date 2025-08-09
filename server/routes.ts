@@ -23,7 +23,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-06-30.basil",
+  apiVersion: "2023-10-16",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -441,6 +441,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error creating donation intent:", error);
       res.status(500).json({ error: "Failed to create donation intent" });
+    }
+  });
+
+  // EarthSong Course Enrollment - One-time payment $197
+  app.post("/api/enroll-course-full", async (req, res) => {
+    try {
+      const { email, name, discountCode } = req.body;
+      
+      // Base price $197
+      let amount = 19700; // $197.00 in cents
+      
+      // Apply early adopters discount (50% off)
+      if (discountCode === 'early adopters') {
+        amount = Math.round(amount * 0.5); // 50% off = $98.50
+      }
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: amount,
+        currency: "usd",
+        metadata: {
+          type: "course_enrollment",
+          email: email,
+          name: name,
+          course: "earthsong",
+          discountCode: discountCode || 'none'
+        }
+      });
+
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        amount: amount,
+        discounted: discountCode === 'early adopters'
+      });
+    } catch (error: any) {
+      console.error("Error creating course enrollment intent:", error);
+      res.status(500).json({ error: "Failed to create course enrollment" });
+    }
+  });
+
+  // EarthSong Course Enrollment - Payment plan (3 payments of $75)
+  app.post("/api/enroll-course-plan", async (req, res) => {
+    try {
+      const { email, name, discountCode } = req.body;
+      
+      if (!email || !name) {
+        return res.status(400).json({ error: "Email and name are required" });
+      }
+
+      // Base price for first payment $75
+      let amount = 7500; // $75.00 in cents
+      
+      // Apply early adopters discount (50% off)
+      if (discountCode === 'early adopters') {
+        amount = Math.round(amount * 0.5); // 50% off = $37.50
+      }
+
+      // Create customer first
+      const customer = await stripe.customers.create({
+        email: email,
+        name: name,
+        metadata: {
+          course: "earthsong",
+          payment_plan: "3_payments",
+          discountCode: discountCode || 'none'
+        }
+      });
+
+      // Create payment intent for first payment
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: amount,
+        currency: "usd",
+        customer: customer.id,
+        setup_future_usage: 'off_session',
+        metadata: {
+          type: "course_enrollment_plan",
+          email: email,
+          name: name,
+          course: "earthsong",
+          payment_number: "1_of_3",
+          discountCode: discountCode || 'none'
+        }
+      });
+
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        customerId: customer.id,
+        amount: amount,
+        discounted: discountCode === 'early adopters'
+      });
+    } catch (error: any) {
+      console.error("Error creating course payment plan:", error);
+      res.status(500).json({ error: "Failed to create course payment plan" });
     }
   });
 

@@ -1,0 +1,343 @@
+import { useState } from "react";
+import { Link } from "wouter";
+import { NavigationHeader } from "@/components/navigation-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, DollarSign, CreditCard, Star, CheckCircle, AlertCircle } from "lucide-react";
+import { useStripe, Elements, PaymentElement, useElements } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
+import { apiRequest } from "@/lib/queryClient";
+
+// Make sure to call `loadStripe` outside of a component's render to avoid
+// recreating the `Stripe` object on every render.
+if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
+  throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
+}
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+
+const EnrollmentForm = ({ paymentType, onBack }: { paymentType: 'full' | 'plan', onBack: () => void }) => {
+  const stripe = useStripe();
+  const elements = useElements();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    if (!stripe || !elements) {
+      setIsSubmitting(false);
+      return;
+    }
+
+    const { error } = await stripe.confirmPayment({
+      elements,
+      confirmParams: {
+        return_url: window.location.origin + '/courses',
+      },
+    });
+
+    if (error) {
+      toast({
+        title: "Payment Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Enrollment Successful!",
+        description: "Welcome to The EarthSong Course! You'll receive access details shortly.",
+      });
+    }
+    
+    setIsSubmitting(false);
+  };
+
+  return (
+    <div className="max-w-md mx-auto">
+      <Card className="border-2 border-green-200">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-green-800">Complete Enrollment</CardTitle>
+            <Button variant="ghost" size="sm" onClick={onBack}>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <PaymentElement />
+            
+            <Button 
+              type="submit" 
+              className="w-full bg-green-600 hover:bg-green-700 text-white"
+              disabled={!stripe || isSubmitting}
+            >
+              {isSubmitting ? "Processing..." : `Complete ${paymentType === 'full' ? 'Full' : 'First'} Payment`}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default function CourseEnrollment() {
+  const [selectedPlan, setSelectedPlan] = useState<'full' | 'plan' | null>(null);
+  const [clientSecret, setClientSecret] = useState("");
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [discountCode, setDiscountCode] = useState("");
+  const [discountApplied, setDiscountApplied] = useState(false);
+  const { toast } = useToast();
+
+  const handlePlanSelection = async (planType: 'full' | 'plan') => {
+    if (!email || !name) {
+      toast({
+        title: "Required Information",
+        description: "Please enter your name and email before proceeding.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const endpoint = planType === 'full' ? '/api/enroll-course-full' : '/api/enroll-course-plan';
+      
+      const response = await apiRequest("POST", endpoint, {
+        email,
+        name,
+        discountCode: discountCode.trim()
+      });
+      
+      const data = await response.json();
+      
+      setClientSecret(data.clientSecret);
+      setDiscountApplied(data.discounted);
+      setSelectedPlan(planType);
+      
+      if (data.discounted) {
+        toast({
+          title: "Discount Applied!",
+          description: "Early adopter discount (50% off) has been applied.",
+        });
+      }
+    } catch (error) {
+      console.error("Error creating enrollment:", error);
+      toast({
+        title: "Enrollment Error",
+        description: "Unable to process enrollment. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  if (selectedPlan && clientSecret) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50">
+        <NavigationHeader />
+        <section className="px-4 pt-8 pb-12">
+          <Elements stripe={stripePromise} options={{ clientSecret }}>
+            <EnrollmentForm 
+              paymentType={selectedPlan} 
+              onBack={() => {
+                setSelectedPlan(null);
+                setClientSecret("");
+              }} 
+            />
+          </Elements>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50">
+      <NavigationHeader />
+      
+      <section className="px-4 pt-8 pb-12">
+        <div className="max-w-4xl mx-auto">
+          {/* Back Button */}
+          <Link href="/course-invitation">
+            <Button variant="ghost" className="mb-6 text-green-700 hover:text-green-800 hover:bg-green-100">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Course Details
+            </Button>
+          </Link>
+
+          {/* Header */}
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-green-800 mb-4">Enroll in The EarthSong Course</h1>
+            <p className="text-xl text-gray-600">Choose your payment option and join the journey</p>
+          </div>
+
+          {/* Contact Information Form */}
+          <Card className="mb-8 border-2 border-green-200">
+            <CardHeader>
+              <CardTitle className="text-green-800">Your Information</CardTitle>
+              <CardDescription>We'll use this to send you course access and updates</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="name">Full Name *</Label>
+                  <Input
+                    id="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your full name"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="email">Email Address *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="your@email.com"
+                    required
+                  />
+                </div>
+              </div>
+              
+              {/* Discount Code */}
+              <div className="max-w-sm">
+                <Label htmlFor="discount">Discount Code</Label>
+                <Input
+                  id="discount"
+                  value={discountCode}
+                  onChange={(e) => setDiscountCode(e.target.value)}
+                  placeholder="Enter discount code"
+                />
+                {discountCode.toLowerCase().includes('early') && (
+                  <p className="text-sm text-green-600 mt-1 flex items-center">
+                    <Star className="w-4 h-4 mr-1" />
+                    50% early adopter discount will be applied!
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Pricing Options */}
+          <div className="grid md:grid-cols-2 gap-6 mb-8">
+            {/* Full Payment Option */}
+            <Card className="border-2 border-green-200 hover:border-green-400 transition-colors">
+              <CardHeader className="text-center">
+                <Badge variant="secondary" className="w-fit mx-auto mb-2">Most Popular</Badge>
+                <CardTitle className="text-2xl text-green-800">Full Payment</CardTitle>
+                <div className="text-4xl font-bold text-green-600">
+                  {discountCode.toLowerCase().includes('early') ? (
+                    <>
+                      <span className="line-through text-gray-400 text-2xl mr-2">$197</span>
+                      $98.50
+                    </>
+                  ) : (
+                    '$197'
+                  )}
+                </div>
+                <CardDescription>One-time payment for complete access</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  {[
+                    "Immediate full course access",
+                    "All 12 weeks of content",
+                    "Lifetime access to materials",
+                    "Community forum access",
+                    "Best value option"
+                  ].map((feature, index) => (
+                    <div key={index} className="flex items-center space-x-2">
+                      <CheckCircle className="w-4 h-4 text-green-600" />
+                      <span className="text-sm">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <Button 
+                  onClick={() => handlePlanSelection('full')}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white"
+                  size="lg"
+                >
+                  <DollarSign className="w-4 h-4 mr-2" />
+                  Pay Full Amount
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Payment Plan Option */}
+            <Card className="border-2 border-blue-200 hover:border-blue-400 transition-colors">
+              <CardHeader className="text-center">
+                <Badge variant="outline" className="w-fit mx-auto mb-2">Payment Plan</Badge>
+                <CardTitle className="text-2xl text-blue-800">3 Payments</CardTitle>
+                <div className="text-4xl font-bold text-blue-600">
+                  {discountCode.toLowerCase().includes('early') ? (
+                    <>
+                      <span className="line-through text-gray-400 text-2xl mr-2">$75</span>
+                      $37.50
+                    </>
+                  ) : (
+                    '$75'
+                  )}
+                  <span className="text-lg"> × 3</span>
+                </div>
+                <CardDescription>Spread payments over 3 months</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  {[
+                    "First payment today",
+                    "2nd payment in 30 days",
+                    "3rd payment in 60 days", 
+                    "Course access after first payment",
+                    "Flexible payment option"
+                  ].map((feature, index) => (
+                    <div key={index} className="flex items-center space-x-2">
+                      <CheckCircle className="w-4 h-4 text-blue-600" />
+                      <span className="text-sm">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <Button 
+                  onClick={() => handlePlanSelection('plan')}
+                  variant="outline"
+                  className="w-full border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                  size="lg"
+                >
+                  <CreditCard className="w-4 h-4 mr-2" />
+                  Start Payment Plan
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Early Adopter Discount Notice */}
+          <Card className="bg-yellow-50 border-yellow-200">
+            <CardContent className="pt-6">
+              <div className="flex items-start space-x-3">
+                <Star className="w-6 h-6 text-yellow-600 mt-1" />
+                <div>
+                  <h3 className="font-semibold text-yellow-800 mb-2">Early Adopter Special</h3>
+                  <p className="text-yellow-700 mb-2">
+                    Use discount code <strong>"early adopters"</strong> for 50% off your enrollment!
+                  </p>
+                  <p className="text-sm text-yellow-600">
+                    Limited time offer for the first cohort of plant consciousness explorers.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+    </div>
+  );
+}

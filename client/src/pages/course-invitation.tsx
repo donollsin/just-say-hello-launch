@@ -119,19 +119,79 @@ export default function CourseInvitation() {
                   Experience a profound shift in how you perceive and communicate with the plant kingdom through this transformative 12-week course
                 </p>
 
-                <div className="flex flex-col gap-4 justify-center pt-6 max-w-md mx-auto">
-                  <Link href="/courses" className="w-full">
-                    <Button 
-                      size="lg" 
-                      className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-4 py-4 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 min-h-[56px] whitespace-normal leading-tight"
-                    >
-                      <span className="flex items-center justify-center text-center">
-                        Enroll in The EarthSong Course
-                        <Sparkles className="ml-2 w-5 h-5 flex-shrink-0" />
-                      </span>
-                    </Button>
-                  </Link>
-                  
+                {/* Pricing Cards */}
+                <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto mb-8">
+                  {/* Full Payment Option */}
+                  <div className="bg-white border-2 border-green-200 rounded-xl p-6 text-center shadow-lg hover:shadow-xl transition-shadow">
+                    <div className="mb-4">
+                      <Badge className="bg-green-100 text-green-800 mb-2">Most Popular</Badge>
+                      <h4 className="text-xl font-bold text-green-800 mb-2">Full Payment</h4>
+                      <div className="text-3xl font-bold text-green-600 mb-1">$197</div>
+                      <div className="text-sm text-gray-600">One-time payment</div>
+                    </div>
+                    <div className="space-y-2 text-sm text-gray-700 mb-6">
+                      <div className="flex items-center justify-center space-x-2">
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                        <span>Immediate full access</span>
+                      </div>
+                      <div className="flex items-center justify-center space-x-2">
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                        <span>Best value option</span>
+                      </div>
+                      <div className="flex items-center justify-center space-x-2">
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                        <span>Lifetime access</span>
+                      </div>
+                    </div>
+                    <Link href="/course-enrollment" className="block">
+                      <Button className="w-full bg-green-600 hover:bg-green-700 text-white">
+                        Enroll Now - $197
+                      </Button>
+                    </Link>
+                  </div>
+
+                  {/* Payment Plan Option */}
+                  <div className="bg-white border-2 border-blue-200 rounded-xl p-6 text-center shadow-lg hover:shadow-xl transition-shadow">
+                    <div className="mb-4">
+                      <Badge variant="outline" className="border-blue-200 text-blue-800 mb-2">Payment Plan</Badge>
+                      <h4 className="text-xl font-bold text-blue-800 mb-2">3 Payments</h4>
+                      <div className="text-3xl font-bold text-blue-600 mb-1">$75 <span className="text-lg">× 3</span></div>
+                      <div className="text-sm text-gray-600">Monthly payments</div>
+                    </div>
+                    <div className="space-y-2 text-sm text-gray-700 mb-6">
+                      <div className="flex items-center justify-center space-x-2">
+                        <CheckCircle className="w-4 h-4 text-blue-600" />
+                        <span>Start with $75 today</span>
+                      </div>
+                      <div className="flex items-center justify-center space-x-2">
+                        <CheckCircle className="w-4 h-4 text-blue-600" />
+                        <span>2 more payments</span>
+                      </div>
+                      <div className="flex items-center justify-center space-x-2">
+                        <CheckCircle className="w-4 h-4 text-blue-600" />
+                        <span>Flexible option</span>
+                      </div>
+                    </div>
+                    <Link href="/course-enrollment" className="block">
+                      <Button variant="outline" className="w-full border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white">
+                        Start Plan - $75
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Early Adopter Discount Notice */}
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6 max-w-lg mx-auto">
+                  <div className="flex items-center justify-center space-x-2 text-yellow-800">
+                    <Star className="w-5 h-5 text-yellow-600" />
+                    <span className="font-semibold">Early Adopter Special: 50% Off!</span>
+                  </div>
+                  <p className="text-center text-yellow-700 text-sm mt-2">
+                    Use code <strong>"early adopters"</strong> at checkout
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-4 justify-center pt-2 max-w-md mx-auto">
                   <Link href="/membership" className="w-full">
                     <Button 
                       variant="outline" 
