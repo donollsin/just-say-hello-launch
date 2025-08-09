@@ -106,8 +106,12 @@ export default function CourseEnrollment() {
       return;
     }
 
+    console.log('Starting enrollment process for:', planType, { email, name, discountCode });
+
     try {
       const endpoint = planType === 'full' ? '/api/enroll-course-full' : '/api/enroll-course-plan';
+      
+      console.log('Calling endpoint:', endpoint);
       
       const response = await apiRequest("POST", endpoint, {
         email,
@@ -115,11 +119,22 @@ export default function CourseEnrollment() {
         discountCode: discountCode.trim()
       });
       
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+      
       const data = await response.json();
+      console.log('Enrollment response:', data);
+      
+      if (!data.clientSecret) {
+        throw new Error('No client secret received from server');
+      }
       
       setClientSecret(data.clientSecret);
       setDiscountApplied(data.discounted);
       setSelectedPlan(planType);
+      
+      console.log('Enrollment setup complete, showing payment form');
       
       if (data.discounted) {
         toast({
@@ -131,7 +146,7 @@ export default function CourseEnrollment() {
       console.error("Error creating enrollment:", error);
       toast({
         title: "Enrollment Error",
-        description: "Unable to process enrollment. Please try again.",
+        description: error instanceof Error ? error.message : "Unable to process enrollment. Please try again.",
         variant: "destructive",
       });
     }
@@ -318,6 +333,26 @@ export default function CourseEnrollment() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Testing Instructions */}
+          <Card className="bg-blue-50 border-blue-200 mb-6">
+            <CardContent className="pt-6">
+              <div className="flex items-start space-x-3">
+                <AlertCircle className="w-6 h-6 text-blue-600 mt-1" />
+                <div>
+                  <h3 className="font-semibold text-blue-800 mb-2">Testing Instructions</h3>
+                  <p className="text-blue-700 mb-3">
+                    Use these test card numbers to test the enrollment process:
+                  </p>
+                  <div className="space-y-2 text-sm text-blue-700 font-mono">
+                    <div><strong>Success:</strong> 4242 4242 4242 4242</div>
+                    <div><strong>Decline:</strong> 4000 0000 0000 0002</div>
+                    <div><strong>Any future date, any CVC (e.g., 12/34, 123)</strong></div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Early Adopter Discount Notice */}
           <Card className="bg-yellow-50 border-yellow-200">
