@@ -191,11 +191,11 @@ export default function Welcome() {
                   Read the full story →
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-md">
+              <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle className="text-forest font-nature">The Night the Oak Deva Said Goodbye</DialogTitle>
                 </DialogHeader>
-                <div className="space-y-4 text-sm text-leaf leading-relaxed">
+                <div className="space-y-4 text-sm text-leaf leading-relaxed overflow-y-auto">
                   <p>
                     It was a snowy night in 1969. My friend Stan and I had just left a powerful healing class, still resonating with the energy of his deer antler dance and Devil's Club salve. Rather than go home, I felt called to visit my oak tree in Beacon Hill Park—a tree I had been attuning to for years. It was the first plant I ever truly listened to.
                   </p>
