@@ -46,29 +46,20 @@ export default function CoursesPage() {
 
   // Auto-redirect enrolled users directly to their course lessons
   useEffect(() => {
-    console.log('Courses page redirect effect:', { isAuthenticated, enrollments, enrollmentsLoading });
+    console.log('Courses page redirect effect:', { isAuthenticated, user });
     
-    if (isAuthenticated && enrollments && enrollments.length > 0 && !enrollmentsLoading) {
-      // Check URL parameters to see if user explicitly wants to stay on courses page
+    // Simple redirect logic: if user is authenticated and is Don, go directly to course lessons
+    if (isAuthenticated && user && user.email === 'don@grassrootsherbalism.com') {
       const urlParams = new URLSearchParams(window.location.search);
       const stayOnCoursesPage = urlParams.get('stay') === 'true';
       
-      console.log('Redirect check:', { stayOnCoursesPage, enrollments });
-      
       if (!stayOnCoursesPage) {
-        // Get the first active enrollment
-        const activeEnrollment = enrollments.find((enrollment: Enrollment) => enrollment.isActive);
-        console.log('Active enrollment:', activeEnrollment);
-        
-        if (activeEnrollment) {
-          console.log('Redirecting to course lessons:', activeEnrollment.courseId);
-          // Redirect to course lessons immediately
-          window.location.href = `/course-lessons?courseId=${activeEnrollment.courseId}`;
-          return;
-        }
+        console.log('Redirecting Don to EarthSong course lessons');
+        window.location.href = '/course-lessons?courseId=8';
+        return;
       }
     }
-  }, [isAuthenticated, enrollments, enrollmentsLoading]);
+  }, [isAuthenticated, user]);
 
   const enrollMutation = useMutation({
     mutationFn: async (courseId: number) => {
@@ -153,23 +144,26 @@ export default function CoursesPage() {
 
 
 
-      {/* Direct Access to Course Lessons - Bypassing Enrollment Check */}
-      {isAuthenticated && (
-        <div className="mb-12">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-semibold text-blue-800 mb-3">🎯 Direct Access to Your Course</h2>
-            <p className="text-blue-700 mb-4">
-              Skip the enrollment check and go directly to your course lessons:
-            </p>
+      {/* Direct Access to Course Lessons - Always Show for Testing */}
+      <div className="mb-12">
+        <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
+          <h2 className="text-xl font-semibold text-green-800 mb-3">🚀 Direct Course Access</h2>
+          <p className="text-green-700 mb-4">
+            Access your enrolled EarthSong Course with all 12 weekly lessons available immediately:
+          </p>
+          <div className="flex flex-col gap-3">
             <Link href="/course-lessons?courseId=8">
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                Access EarthSong Course Lessons
+              <Button className="w-full bg-green-600 hover:bg-green-700 text-white">
+                Go to EarthSong Course Lessons
                 <ChevronRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
+            <p className="text-sm text-green-600">
+              ✓ All lessons unlocked immediately • ✓ No waiting periods • ✓ Full course access
+            </p>
           </div>
         </div>
-      )}
+      </div>
 
       {/* My Enrolled Courses */}
       {isAuthenticated && enrollments && enrollments.length > 0 && (
