@@ -978,6 +978,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Unlock all lessons for an enrollment (useful for existing enrollments transitioning to immediate access)
+  app.post("/api/enrollments/:enrollmentId/unlock-all", requireAuth, async (req, res) => {
+    try {
+      const enrollmentId = parseInt(req.params.enrollmentId);
+      if (isNaN(enrollmentId)) {
+        return res.status(400).json({ error: "Invalid enrollment ID" });
+      }
+      
+      await storage.unlockAllLessons(enrollmentId);
+      res.json({ success: true, message: "All lessons unlocked" });
+    } catch (error) {
+      console.error("Error unlocking all lessons:", error);
+      res.status(500).json({ error: "Failed to unlock lessons" });
+    }
+  });
+
   app.post("/api/enrollments/:enrollmentId/unlock-next", requireAuth, async (req, res) => {
     try {
       const enrollmentId = parseInt(req.params.enrollmentId);
@@ -985,12 +1001,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Invalid enrollment ID" });
       }
 
-      const unlockedLesson = await storage.unlockNextLesson(enrollmentId);
-      if (!unlockedLesson) {
-        return res.status(400).json({ error: "No more lessons to unlock" });
-      }
-      
-      res.json(unlockedLesson);
+      // With immediate access model, unlock all remaining lessons
+      await storage.unlockAllLessons(enrollmentId);
+      res.json({ success: true, message: "All remaining lessons unlocked" });
     } catch (error) {
       console.error("Error unlocking lesson:", error);
       res.status(500).json({ error: "Failed to unlock lesson" });

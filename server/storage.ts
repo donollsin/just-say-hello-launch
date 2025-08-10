@@ -417,7 +417,7 @@ export class DatabaseStorage implements IStorage {
     return enrollment || undefined;
   }
 
-  // Student Progress Implementation - Weekly unlocking system
+  // Student Progress Implementation - Immediate access to all lessons
   async initializeStudentProgress(enrollmentId: number): Promise<void> {
     // Get the enrollment and course info
     const [enrollment] = await db
@@ -434,12 +434,12 @@ export class DatabaseStorage implements IStorage {
       .where(eq(lessons.courseId, enrollment.courseId))
       .orderBy(lessons.weekNumber);
 
-    // Create progress records for all lessons
+    // Create progress records for all lessons - UNLOCK ALL IMMEDIATELY
     const progressRecords = courseLessons.map(lesson => ({
       enrollmentId,
       lessonId: lesson.id,
       weekNumber: lesson.weekNumber,
-      unlockedAt: lesson.weekNumber === 1 ? new Date() : undefined, // Only unlock week 1 immediately
+      unlockedAt: new Date(), // Unlock all lessons immediately upon enrollment
     }));
 
     if (progressRecords.length > 0) {
@@ -455,28 +455,22 @@ export class DatabaseStorage implements IStorage {
       .orderBy(studentProgress.weekNumber);
   }
 
-  async unlockNextLesson(enrollmentId: number): Promise<StudentProgress | null> {
-    // Find the next locked lesson
-    const [nextLocked] = await db
-      .select()
-      .from(studentProgress)
+  // Unlock all remaining lessons for an enrollment (useful for existing enrollments)
+  async unlockAllLessons(enrollmentId: number): Promise<void> {
+    await db
+      .update(studentProgress)
+      .set({ unlockedAt: new Date() })
       .where(and(
         eq(studentProgress.enrollmentId, enrollmentId),
         sql`${studentProgress.unlockedAt} IS NULL`
-      ))
-      .orderBy(studentProgress.weekNumber)
-      .limit(1);
+      ));
+  }
 
-    if (!nextLocked) return null;
-
-    // Unlock it
-    const [unlocked] = await db
-      .update(studentProgress)
-      .set({ unlockedAt: new Date() })
-      .where(eq(studentProgress.id, nextLocked.id))
-      .returning();
-
-    return unlocked;
+  async unlockNextLesson(enrollmentId: number): Promise<StudentProgress | null> {
+    // This method is kept for backwards compatibility but not needed with immediate access
+    // Instead, unlock all remaining lessons
+    await this.unlockAllLessons(enrollmentId);
+    return null;
   }
 
   async markLessonViewed(enrollmentId: number, lessonId: number): Promise<void> {

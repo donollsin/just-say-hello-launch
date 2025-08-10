@@ -122,15 +122,15 @@ export default function CourseLessonsPage() {
     enabled: !!enrollment?.id,
   });
 
-  const unlockMutation = useMutation({
+  const unlockAllMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest(`/api/enrollments/${enrollment?.id}/unlock-next`, "POST");
+      return apiRequest(`/api/enrollments/${enrollment?.id}/unlock-all`, "POST");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/enrollments", enrollment?.id] });
       toast({
-        title: "Next Lesson Unlocked!",
-        description: "Your next weekly lesson is now available.",
+        title: "All Lessons Unlocked!",
+        description: "You now have immediate access to all course lessons.",
       });
     },
     onError: (error: Error) => {
@@ -169,9 +169,11 @@ export default function CourseLessonsPage() {
     if (hasDemoAccess) {
       return lesson.weekNumber === 1;
     }
-    // For enrolled users, check if lesson progress exists (indicates it's unlocked)
-    const lessonProgress = progress?.find((p: Progress) => p.lessonId === lesson.id);
-    return !!lessonProgress;
+    // For enrolled users, all lessons are immediately available
+    if (enrollment) {
+      return true; // All lessons are available immediately upon enrollment
+    }
+    return false;
   };
 
   const getLessonProgress = (lessonId: number) => {
@@ -269,17 +271,12 @@ export default function CourseLessonsPage() {
         <div>
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-semibold text-green-700">
-              {hasDemoAccess ? "Demo Lesson" : "Weekly Lessons"}
+              {hasDemoAccess ? "Demo Lesson" : "All Weekly Lessons"}
             </h2>
             {enrollment && (
-              <Button 
-                onClick={() => unlockMutation.mutate()}
-                disabled={unlockMutation.isPending}
-                variant="outline"
-                size="sm"
-              >
-                {unlockMutation.isPending ? "Unlocking..." : "Unlock Next"}
-              </Button>
+              <Badge variant="secondary" className="bg-green-100 text-green-800">
+                All lessons available immediately
+              </Badge>
             )}
           </div>
 
