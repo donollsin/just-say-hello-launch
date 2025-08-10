@@ -260,8 +260,9 @@ export function useOnboardingTutorial() {
     const completed = localStorage.getItem('onboardingCompleted') === 'true';
     setIsCompleted(completed);
     
-    // Auto-show tutorial for new users
-    if (!completed) {
+    // Auto-show tutorial for new users - TEMPORARILY DISABLED
+    // Tutorial functionality preserved but hidden for testing
+    if (false && !completed) {
       const timer = setTimeout(() => {
         setIsOpen(true);
       }, 1000); // Show after 1 second
