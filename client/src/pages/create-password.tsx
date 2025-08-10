@@ -57,10 +57,27 @@ export default function CreatePassword() {
 
       toast({
         title: "Password Created Successfully!",
-        description: "Welcome to your EarthSong Course. You can now access all course materials.",
+        description: "Welcome to your EarthSong Course. Taking you to your lessons...",
       });
 
-      // Redirect to course materials
+      // Check for course enrollment and redirect directly to course lessons
+      try {
+        const enrollments = await fetch('/api/my-enrollments', { credentials: 'include' });
+        if (enrollments.ok) {
+          const enrollmentData = await enrollments.json();
+          if (enrollmentData && enrollmentData.length > 0) {
+            const activeEnrollment = enrollmentData.find((e: any) => e.isActive);
+            if (activeEnrollment) {
+              setLocation(`/course-lessons?courseId=${activeEnrollment.courseId}`);
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.log("Could not fetch enrollments, redirecting to courses");
+      }
+
+      // Fallback redirect
       setLocation("/courses");
     } catch (error: any) {
       toast({

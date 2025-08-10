@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
+import { useEffect } from "react";
 
 interface Course {
   id: number;
@@ -42,6 +43,25 @@ export default function CoursesPage() {
     queryKey: ["/api/my-enrollments"],
     enabled: isAuthenticated,
   });
+
+  // Auto-redirect enrolled users directly to their course lessons
+  useEffect(() => {
+    if (isAuthenticated && enrollments && enrollments.length > 0) {
+      // Check URL parameters to see if user explicitly wants to stay on courses page
+      const urlParams = new URLSearchParams(window.location.search);
+      const stayOnCoursesPage = urlParams.get('stay') === 'true';
+      
+      if (!stayOnCoursesPage) {
+        // Get the first active enrollment
+        const activeEnrollment = enrollments.find((enrollment: Enrollment) => enrollment.isActive);
+        if (activeEnrollment) {
+          // Redirect to course lessons immediately
+          window.location.href = `/course-lessons?courseId=${activeEnrollment.courseId}`;
+          return;
+        }
+      }
+    }
+  }, [isAuthenticated, enrollments]);
 
   const enrollMutation = useMutation({
     mutationFn: async (courseId: number) => {

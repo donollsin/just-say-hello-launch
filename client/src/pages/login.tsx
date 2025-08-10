@@ -32,22 +32,37 @@ export default function Login() {
 
   const onSubmit = async (data: LoginForm) => {
     try {
-      const result = await login.mutateAsync(data);
-      // Check if user has active subscription or course access
-      const user = (result as any)?.user;
-      if (user?.subscriptionStatus === 'active') {
-        toast({
-          title: "Welcome back!",
-          description: "Taking you to your courses...",
-        });
-        setLocation("/courses");
-      } else {
-        toast({
-          title: "Welcome back!",
-          description: "Taking you to course enrollment...",
-        });
-        setLocation("/course-invitation");
+      await login.mutateAsync(data);
+      
+      // Check if user has course enrollment by making a quick API call
+      try {
+        const enrollments = await fetch('/api/my-enrollments', { credentials: 'include' });
+        if (enrollments.ok) {
+          const enrollmentData = await enrollments.json();
+          if (enrollmentData && enrollmentData.length > 0) {
+            // User has course enrollment, redirect directly to course lessons
+            const activeEnrollment = enrollmentData.find((e: any) => e.isActive);
+            if (activeEnrollment) {
+              toast({
+                title: "Welcome back!",
+                description: "Taking you to your course lessons...",
+              });
+              setLocation(`/course-lessons?courseId=${activeEnrollment.courseId}`);
+              return;
+            }
+          }
+        }
+      } catch (enrollmentError) {
+        console.log("Could not fetch enrollments, redirecting to courses page");
       }
+
+      // Default redirect to courses page
+      toast({
+        title: "Welcome back!",
+        description: "Welcome to EarthSong courses.",
+      });
+      setLocation("/courses");
+      
     } catch (error: any) {
       toast({
         title: "Sign In Failed", 
