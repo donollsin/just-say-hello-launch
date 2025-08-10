@@ -83,14 +83,17 @@ export default function Home() {
             )}
 
             {/* Tutorial Button */}
-            <Button 
-              onClick={() => startTutorial()}
-              variant="outline" 
-              className="border-sage text-sage hover:bg-sage hover:text-white px-8 py-3 text-sm font-medium shadow-lg w-full"
-            >
-              <HelpCircle className="w-4 h-4 mr-2" />
-              How EarthSong Works
-            </Button>
+            {/* Tutorial button temporarily hidden - can be reinstated later */}
+            {false && (
+              <Button 
+                onClick={() => startTutorial()}
+                variant="outline" 
+                className="border-sage text-sage hover:bg-sage hover:text-white px-8 py-3 text-sm font-medium shadow-lg w-full"
+              >
+                <HelpCircle className="w-4 h-4 mr-2" />
+                How EarthSong Works
+              </Button>
+            )}
             
             {/* Demo Access for Testers */}
             {!membershipStatus.isActive && !membershipStatus.isDemoAccess && (
