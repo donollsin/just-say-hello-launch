@@ -407,13 +407,13 @@ export default function CourseLessonsPage() {
                     </p>
                   </div>
                 )}
-                <div className="prose prose-sm max-w-none">
+                <div className="prose prose-lg max-w-none">
                   {selectedLesson.content.split('[VIDEO_BREAK]').map((section, sectionIndex) => (
                     <div key={sectionIndex}>
                       {/* Render content section */}
                       {section.split('\n').map((paragraph, paragraphIndex) => (
                         paragraph.trim() && (
-                          <p key={`${sectionIndex}-${paragraphIndex}`} className="mb-3 text-gray-700 leading-relaxed">
+                          <p key={`${sectionIndex}-${paragraphIndex}`} className="mb-4 text-gray-700 leading-relaxed text-lg">
                             {paragraph}
                           </p>
                         )
