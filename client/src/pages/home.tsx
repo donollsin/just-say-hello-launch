@@ -47,6 +47,19 @@ export default function Home() {
                 Plant Connection Experience
               </Button>
             </Link>
+
+            {/* EarthSong Journey Description */}
+            <div className="bg-gradient-to-br from-green-50 to-sage-50 border border-green-200 rounded-lg p-6 shadow-sm">
+              <h3 className="text-xl font-semibold text-green-800 mb-4">
+                The EarthSong Personal and Collective Plant Journey
+              </h3>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                Welcome to this journey of connection and celebration! With our app, you're stepping into a world where you tune into the life of plants whether those are your beloved houseplants, your garden friends, or the plants in your community. You can choose to start small with just one plant or dive into as many as your heart can hold.
+              </p>
+              <p className="text-gray-700 leading-relaxed">
+                And as you embark on this journey, we encourage you to share your experiences on our world map and comment on other's reflections. You may even be the first person in your area to "just say hello" and help spark your local "plant whispers" community into life. You may want to print a poster(s) (provided) to put up at your favourite hangouts. We're here to assist you in making your plant journey: easy, deep, meaningful and rich.
+              </p>
+            </div>
             
             <Link href="/membership">
               <Button variant="outline" className="border-forest text-forest hover:bg-forest hover:text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
