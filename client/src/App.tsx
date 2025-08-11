@@ -31,7 +31,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/plant-experience" component={Welcome} />
+
       <Route path="/welcome" component={Welcome} />
       <Route path="/challenge" component={ChallengeSimple} />
       <Route path="/daily-greeting" component={DailyGreeting} />

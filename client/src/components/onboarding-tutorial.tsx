@@ -45,9 +45,9 @@ const tutorialSteps: TutorialStep[] = [
     description: "Your core mindfulness practice with plants",
     icon: <Leaf className="w-8 h-8 text-sage" />,
     content: "The heart of EarthSong is our 3-day challenge where you'll greet different plants each day, capture their essence through photos, and reflect on your connection. This practice builds conscious awareness of plant sentience.",
-    actionText: "Try Plant Experience",
-    actionPath: "/plant-experience",
-    highlight: "Plant Connection Experience"
+    actionText: "Explore Courses",
+    actionPath: "/course-invitation",
+    highlight: "Discover Plant Wisdom Courses"
   },
   {
     id: "daily-greeting",
