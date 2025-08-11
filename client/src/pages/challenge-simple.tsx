@@ -226,7 +226,7 @@ export default function Challenge() {
           <Card className="shadow-sm border-sage/10">
             <CardContent className="p-6">
               <h2 className="text-xl font-nature font-semibold text-forest mb-6 text-center">
-                Plant Communication Journey
+                Plant Connection Experience
               </h2>
               
               <div className="flex items-center justify-center mb-6">

@@ -42,6 +42,11 @@ export default function Home() {
           </p>
           
           <div className="space-y-3">
+            <Link href="/plant-experience">
+              <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
+                Plant Connection Experience
+              </Button>
+            </Link>
 
             {/* EarthSong Journey Description */}
             <div className="bg-gradient-to-br from-green-50 to-sage-50 border border-green-200 rounded-lg p-6 shadow-sm">
