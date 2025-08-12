@@ -51,7 +51,7 @@ export default function Membership() {
   return (
     <div className="min-h-screen bg-natural">
       {/* Header */}
-      <div className="max-w-md mx-auto px-4 pt-4">
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 pt-4">
         <Link href="/">
           <Button variant="ghost" className="text-leaf hover:bg-sage/10 mb-4">
             <Home className="w-4 h-4 mr-2" />
@@ -61,7 +61,7 @@ export default function Membership() {
       </div>
 
       {/* Hero Section */}
-      <div className="max-w-md mx-auto px-4 text-center mb-8">
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 text-center mb-8">
         <h1 className="font-nature text-3xl font-bold text-forest mb-4">
           Join the EarthSong Community
         </h1>
@@ -71,7 +71,7 @@ export default function Membership() {
       </div>
 
       {/* Benefits Section */}
-      <div className="max-w-md mx-auto px-4 mb-8">
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 mb-8">
         <h2 className="font-nature text-xl font-semibold text-forest mb-4 text-center">
           What You'll Get
         </h2>
@@ -99,7 +99,7 @@ export default function Membership() {
       </div>
 
       {/* Pricing Section */}
-      <div className="max-w-md mx-auto px-4 mb-8">
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 mb-8">
         <h2 className="font-nature text-xl font-semibold text-forest mb-4 text-center">
           Choose Your Plan
         </h2>
@@ -147,7 +147,7 @@ export default function Membership() {
       </div>
 
       {/* Demo Access Section */}
-      <div className="max-w-md mx-auto px-4 mb-8">
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 mb-8">
         <Card className="border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50">
           <CardContent className="p-4 text-center">
             <div className="flex items-center justify-center mb-2">
@@ -174,7 +174,7 @@ export default function Membership() {
       </div>
 
       {/* Support Section */}
-      <div className="max-w-md mx-auto px-4 mb-8">
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 mb-8">
         <Card className="border-sage/20 bg-sage/5">
           <CardContent className="p-4 text-center">
             <h3 className="font-semibold text-forest mb-2">

@@ -200,7 +200,7 @@ export default function Community() {
     <div className="min-h-screen bg-natural">
       <NavigationHeader />
       
-      <div className="max-w-md mx-auto px-4 py-6">
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 py-6">
         {/* Demo Access Banner for non-members */}
         {membershipStatus.isDemoAccess && (
           <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-4 mb-4">

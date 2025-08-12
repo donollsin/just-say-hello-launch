@@ -42,7 +42,7 @@ export default function Challenge() {
 
       {/* Welcome Hero */}
       <section className="px-4 pt-8 pb-6">
-        <div className="max-w-md mx-auto text-center">
+        <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto text-center">
           <div className="relative mb-6 rounded-3xl overflow-hidden shadow-lg">
             <img 
               src={pathImagePath}
@@ -59,7 +59,7 @@ export default function Challenge() {
 
       {/* Day Navigation */}
       <section className="px-4 pb-4">
-        <div className="max-w-md mx-auto">
+        <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto">
           <div className="flex justify-center space-x-2 mb-4">
             {[1, 2, 3].map(day => {
               const dayGreetings = greetings.filter(g => g.day === day);
@@ -95,7 +95,7 @@ export default function Challenge() {
 
       {/* Progress Overview */}
       <section className="px-4 pb-6">
-        <div className="max-w-md mx-auto">
+        <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto">
           <Card className="shadow-sm border-sage/10">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
@@ -202,7 +202,7 @@ export default function Challenge() {
 
       {/* Photo Gallery Preview */}
       <section className="px-4 pb-6">
-        <div className="max-w-md mx-auto">
+        <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto">
           <Card className="shadow-sm border-sage/10">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
