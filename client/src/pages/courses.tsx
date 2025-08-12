@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Users, BookOpen, ChevronRight } from "lucide-react";
+import { Clock, Users, BookOpen, ChevronRight, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
@@ -127,20 +127,31 @@ export default function CoursesPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* DEBUG BANNER - REMOVE AFTER TESTING */}
-      <div className="mb-4 p-3 bg-yellow-200 border-2 border-yellow-400 rounded text-center text-black font-bold">
-        🔄 UPDATED: {new Date().toLocaleTimeString()} - CoursesPage Component Loaded
+    <div className="min-h-screen bg-natural">
+      {/* Navigation Header */}
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 pt-4">
+        <Link href="/">
+          <Button variant="ghost" className="text-leaf hover:bg-sage/10 mb-4">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Home
+          </Button>
+        </Link>
       </div>
-      
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-green-800 mb-2">
-          Plant Wisdom Courses
-        </h1>
-        <p className="text-gray-600">
-          Deepen your connection with the plant kingdom through structured learning journeys
-        </p>
-      </div>
+
+      <div className="container mx-auto px-4 pb-8">
+        {/* DEBUG BANNER - REMOVE AFTER TESTING */}
+        <div className="mb-4 p-3 bg-yellow-200 border-2 border-yellow-400 rounded text-center text-black font-bold">
+          🔄 UPDATED: {new Date().toLocaleTimeString()} - CoursesPage Component Loaded
+        </div>
+        
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-green-800 mb-2">
+            Plant Wisdom Courses
+          </h1>
+          <p className="text-gray-600">
+            Deepen your connection with the plant kingdom through structured learning journeys
+          </p>
+        </div>
 
 
 
@@ -345,6 +356,7 @@ export default function CoursesPage() {
           <p className="text-gray-600">Check back soon for new course offerings!</p>
         </div>
       )}
+      </div>
     </div>
   );
 }
