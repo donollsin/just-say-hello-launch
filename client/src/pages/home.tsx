@@ -25,7 +25,7 @@ export default function Home() {
       
       {/* Hero Section */}
       <section className="px-4 pt-8 pb-6">
-        <div className="max-w-md md:max-w-2xl lg:max-w-4xl mx-auto text-center">
+        <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto text-center">
           <div className="w-full aspect-square mx-auto mb-6 rounded-full overflow-hidden max-w-sm md:max-w-md lg:max-w-lg">
             <img 
               src={logoImagePath} 

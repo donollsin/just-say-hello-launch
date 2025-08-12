@@ -44,7 +44,7 @@ export default function Welcome() {
             {/* Start Experience button moved here after Sacred Reminder */}
             <div className="mt-6 text-center">
               <Link href="/challenge">
-                <Button className="bg-forest hover:bg-forest/90 text-lg px-8 py-3">
+                <Button className="bg-forest hover:bg-forest/90 text-lg md:text-xl px-8 py-3 w-full md:max-w-md mx-auto">
                   Start the Experience
                 </Button>
               </Link>
@@ -161,7 +161,7 @@ export default function Welcome() {
       description: "",
       content: (
         <div className="text-center space-y-6">
-          <div className="w-48 h-48 rounded-full flex items-center justify-center mx-auto overflow-hidden">
+          <div className="w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80 rounded-full flex items-center justify-center mx-auto overflow-hidden">
             <img 
               src={logoImagePath} 
               alt="Earthsong Movement Logo" 
@@ -225,7 +225,7 @@ export default function Welcome() {
   return (
     <div className="min-h-screen bg-natural">
       {/* Back to Home Button */}
-      <div className="max-w-md mx-auto px-4 pt-4">
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 pt-4">
         <Link href="/">
           <Button
             variant="ghost"
@@ -237,9 +237,9 @@ export default function Welcome() {
         </Link>
       </div>
       
-      <div className="max-w-md mx-auto px-4 pb-8">
+      <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 pb-8">
         <Card className="shadow-lg border-sage/20">
-          <CardContent className="p-6">
+          <CardContent className="p-6 md:p-8 lg:p-12">
             {/* Progress indicators */}
             <div className="flex justify-center space-x-2 mb-6">
               {steps.map((_, index) => (
@@ -258,10 +258,10 @@ export default function Welcome() {
 
             {/* Step content */}
             <div className="mb-8">
-              <h1 className="font-nature text-2xl font-bold text-forest mb-2 text-center">
+              <h1 className="font-nature text-2xl md:text-3xl lg:text-4xl font-bold text-forest mb-2 text-center">
                 {currentStepData.title}
               </h1>
-              <div className="text-leaf/60 text-center mb-6">
+              <div className="text-leaf/60 text-center mb-6 text-base md:text-lg lg:text-xl">
                 {currentStepData.description}
               </div>
               {currentStepData.content}
@@ -272,13 +272,13 @@ export default function Welcome() {
               {currentStep < steps.length - 1 ? (
                 <Button
                   onClick={() => setCurrentStep(currentStep + 1)}
-                  className="bg-forest hover:bg-forest/90"
+                  className="bg-forest hover:bg-forest/90 text-lg md:text-xl px-8 py-3 w-full md:max-w-md mx-auto"
                 >
                   Next
                 </Button>
               ) : (
                 <Link href="/challenge">
-                  <Button className="bg-forest hover:bg-forest/90">
+                  <Button className="bg-forest hover:bg-forest/90 text-lg md:text-xl px-8 py-3 w-full md:max-w-md mx-auto">
                     Start the Experience
                   </Button>
                 </Link>
