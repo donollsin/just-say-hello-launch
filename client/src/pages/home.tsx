@@ -152,7 +152,7 @@ export default function Home() {
 
       {/* Main Sections */}
       <section className="px-4 pb-8">
-        <div className="max-w-md mx-auto space-y-4">
+        <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto space-y-4 md:grid md:grid-cols-2 lg:grid-cols-3 md:space-y-0 md:gap-6">
           
 
 
@@ -165,8 +165,8 @@ export default function Home() {
                     <Heart className="w-6 h-6 text-rose-600" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-nature text-lg font-semibold text-forest">Your Garden Gallery</h3>
-                    <p className="text-sm text-leaf/60">View your collection of plant connections</p>
+                    <h3 className="font-nature text-lg md:text-xl font-semibold text-forest">Your Garden Gallery</h3>
+                    <p className="text-sm md:text-base text-leaf/60">View your collection of plant connections</p>
                   </div>
                 </div>
               </CardContent>
@@ -185,10 +185,10 @@ export default function Home() {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center space-x-2">
-                          <h3 className="font-nature text-lg font-semibold text-forest">Plant Community</h3>
+                          <h3 className="font-nature text-lg md:text-xl font-semibold text-forest">Plant Community</h3>
                           <Crown className="w-4 h-4 text-amber-600" />
                         </div>
-                        <p className="text-sm text-leaf/60">Connect with fellow plant lovers worldwide</p>
+                        <p className="text-sm md:text-base text-leaf/60">Connect with fellow plant lovers worldwide</p>
                         <p className="text-xs text-amber-700 mt-1">Member Access</p>
                       </div>
                     </div>
@@ -228,8 +228,8 @@ export default function Home() {
                     <Gift className="w-6 h-6 text-amber-600" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-nature text-lg font-semibold text-forest">Support Our Mission</h3>
-                    <p className="text-sm text-leaf/60">Help us grow the movement of plant connection</p>
+                    <h3 className="font-nature text-lg md:text-xl font-semibold text-forest">Support Our Mission</h3>
+                    <p className="text-sm md:text-base text-leaf/60">Help us grow the movement of plant connection</p>
                   </div>
                 </div>
               </CardContent>
@@ -245,8 +245,8 @@ export default function Home() {
                     <Settings className="w-6 h-6 text-slate-600" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-nature text-lg font-semibold text-forest">Settings</h3>
-                    <p className="text-sm text-leaf/60">Customize your experience and preferences</p>
+                    <h3 className="font-nature text-lg md:text-xl font-semibold text-forest">Settings</h3>
+                    <p className="text-sm md:text-base text-leaf/60">Customize your experience and preferences</p>
                   </div>
                 </div>
               </CardContent>
@@ -261,11 +261,11 @@ export default function Home() {
 
       {/* About Section */}
       <section className="px-4 pb-8">
-        <div className="max-w-md mx-auto">
+        <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto">
           <Card className="bg-sage/10 border-sage/20">
             <CardContent className="p-6">
-              <h3 className="font-nature text-lg font-semibold text-forest mb-3">About EarthSong</h3>
-              <p className="text-sm text-leaf/70 leading-relaxed mb-4">
+              <h3 className="font-nature text-lg md:text-xl lg:text-2xl font-semibold text-forest mb-3">About EarthSong</h3>
+              <p className="text-sm md:text-base lg:text-lg text-leaf/70 leading-relaxed mb-4">
                 A movement rooted in attunement, reverence, and the sacred presence of the living world. 
                 Through simple practices of connection, we remember our kinship with the plant kingdom.
               </p>
