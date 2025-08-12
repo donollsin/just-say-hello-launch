@@ -25,8 +25,8 @@ export default function Home() {
       
       {/* Hero Section */}
       <section className="px-4 pt-8 pb-6">
-        <div className="max-w-md mx-auto text-center">
-          <div className="w-full aspect-square mx-auto mb-6 rounded-full overflow-hidden max-w-sm">
+        <div className="max-w-md md:max-w-2xl lg:max-w-4xl mx-auto text-center">
+          <div className="w-full aspect-square mx-auto mb-6 rounded-full overflow-hidden max-w-sm md:max-w-md lg:max-w-lg">
             <img 
               src={logoImagePath} 
               alt="Just Say Hello to a Plant Today" 
@@ -34,16 +34,16 @@ export default function Home() {
             />
           </div>
           
-          <h1 className="font-nature text-3xl font-bold text-forest mb-3">
+          <h1 className="font-nature text-3xl md:text-4xl lg:text-5xl font-bold text-forest mb-3">
             EarthSong Movement
           </h1>
-          <p className="text-lg text-leaf/70 mb-6 leading-relaxed">
+          <p className="text-lg md:text-xl lg:text-2xl text-leaf/70 mb-6 leading-relaxed">
             Collectively awakening humanity's conscious relationship with plants and connecting with a community of other plant lovers who honour plants as sentient beings.
           </p>
           
-          <div className="space-y-3">
+          <div className="space-y-3 md:space-y-4">
             <Link href="/plant-experience">
-              <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
+              <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-lg md:text-xl font-semibold shadow-lg w-full md:max-w-md mx-auto">
                 Plant Connection Experience
               </Button>
             </Link>
@@ -65,14 +65,14 @@ export default function Home() {
             </div>
             
             <Link href="/membership">
-              <Button variant="outline" className="border-forest text-forest hover:bg-forest hover:text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
+              <Button variant="outline" className="border-forest text-forest hover:bg-forest hover:text-white px-8 py-3 text-lg md:text-xl font-semibold shadow-lg w-full md:max-w-md mx-auto">
                 Join the Community
               </Button>
             </Link>
 
             {/* Course Invitation Button */}
             <Link href="/course-invitation">
-              <Button className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white px-8 py-3 text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
+              <Button className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white px-8 py-3 text-lg md:text-xl font-semibold shadow-lg w-full md:max-w-md mx-auto transform hover:scale-105 transition-all duration-200">
                 <GraduationCap className="w-5 h-5 mr-2" />
                 Discover Plant Wisdom Courses
               </Button>
@@ -81,7 +81,7 @@ export default function Home() {
             {/* Sign In Button - Show for non-authenticated users */}
             {!isAuthenticated && (
               <Link href="/login">
-                <Button variant="outline" className="border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white px-8 py-3 text-lg font-semibold shadow-lg w-full">
+                <Button variant="outline" className="border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white px-8 py-3 text-lg md:text-xl font-semibold shadow-lg w-full md:max-w-md mx-auto">
                   <LogIn className="w-5 h-5 mr-2" />
                   Course Student? Sign In Here
                 </Button>
@@ -91,7 +91,7 @@ export default function Home() {
             {/* Course Access Button - Show for authenticated users */}
             {isAuthenticated && (
               <Link href="/courses">
-                <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-8 py-3 text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
+                <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-8 py-3 text-lg md:text-xl font-semibold shadow-lg w-full md:max-w-md mx-auto transform hover:scale-105 transition-all duration-200">
                   <GraduationCap className="w-5 h-5 mr-2" />
                   Access My Courses
                 </Button>
@@ -115,7 +115,7 @@ export default function Home() {
             {!membershipStatus.isActive && !membershipStatus.isDemoAccess && (
               <Button 
                 onClick={handleDemoAccess}
-                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-8 py-3 text-lg font-semibold shadow-lg w-full"
+                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-8 py-3 text-lg md:text-xl font-semibold shadow-lg w-full md:max-w-md mx-auto"
               >
                 <Crown className="w-5 h-5 mr-2" />
                 Try Demo Access
