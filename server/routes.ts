@@ -16,20 +16,7 @@ import {
   insertCourseEnrollmentSchema,
   insertLessonDiscussionSchema
 } from "@shared/schema";
-import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership, validatePasswordStrength, hashPassword } from "./auth";
-import { 
-  authLimiter, 
-  paymentLimiter, 
-  authBruteForce, 
-  paymentBruteForce, 
-  validateRegistration, 
-  validateLogin, 
-  validateGreeting, 
-  validateComment, 
-  validatePaymentAmount, 
-  handleValidationErrors,
-  financialSecurity 
-} from "./security";
+import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import bcrypt from "bcryptjs";
 import Stripe from "stripe";
 
@@ -37,7 +24,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-07-30.basil",
+  apiVersion: "2025-01-27.acacia",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -68,7 +55,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/greetings", validateGreeting, handleValidationErrors, async (req, res) => {
+  app.post("/api/greetings", async (req, res) => {
     try {
       const validatedData = insertPlantGreetingSchema.parse(req.body);
       const greeting = await storage.createPlantGreeting(validatedData);
@@ -143,102 +130,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Authentication routes
-  app.post("/api/register", authLimiter, authBruteForce.prevent, validateRegistration, handleValidationErrors, async (req, res) => {
+  app.post("/api/register", async (req, res) => {
     try {
-      const { name, email, password } = req.body;
+      const validatedData = registerUserSchema.parse(req.body);
       
       // Check if user already exists
-      const existingUser = await storage.getUserByEmail(email);
+      const existingUser = await storage.getUserByEmail(validatedData.email);
       if (existingUser) {
         return res.status(400).json({ error: "User already exists with this email" });
       }
 
-      // Validate password strength
-      const passwordValidation = validatePasswordStrength(password);
-      if (!passwordValidation.isValid) {
-        return res.status(400).json({ 
-          error: "Password does not meet security requirements",
-          details: passwordValidation.errors
-        });
-      }
-
-      // Hash password securely
-      const hashedPassword = await hashPassword(password);
-
-      const user = await storage.createUser({
-        name,
-        email,
-        password: hashedPassword,
-        bio: ""
+      const user = await storage.createUser(validatedData);
+      req.session.userId = user.id;
+      
+      res.json({ 
+        user: { 
+          id: user.id, 
+          name: user.name, 
+          email: user.email, 
+          bio: user.bio 
+        } 
       });
-
-      // Reset brute force counter on successful registration
-      if (req.brute?.reset) {
-        req.brute.reset(() => {
-          req.session.userId = user.id;
-          
-          res.json({ 
-            user: { 
-              id: user.id, 
-              name: user.name, 
-              email: user.email, 
-              bio: user.bio 
-            } 
-          });
-        });
-      } else {
-        req.session.userId = user.id;
-        
-        res.json({ 
-          user: { 
-            id: user.id, 
-            name: user.name, 
-            email: user.email, 
-            bio: user.bio 
-          } 
-        });
-      }
     } catch (error: any) {
       console.error("Error registering user:", error);
       res.status(400).json({ error: "Registration failed" });
     }
   });
 
-  app.post("/api/login", authLimiter, authBruteForce.prevent, validateLogin, handleValidationErrors, async (req, res) => {
+  app.post("/api/login", async (req, res) => {
     try {
-      const { email, password } = req.body;
-      const user = await authenticateUser(email, password);
+      const validatedData = loginUserSchema.parse(req.body);
+      const user = await authenticateUser(validatedData.email, validatedData.password);
       
       if (!user) {
         return res.status(401).json({ error: "Invalid email or password" });
       }
 
-      // Reset brute force counter on successful login
-      if (req.brute?.reset) {
-        req.brute.reset(() => {
-          req.session.userId = user.id;
-          res.json({ 
-            user: { 
-              id: user.id, 
-              name: user.name, 
-              email: user.email, 
-              bio: user.bio,
-              subscriptionStatus: user.subscriptionStatus 
-            } 
-          });
-        });
-      } else {
-        req.session.userId = user.id;
-        res.json({ 
-          user: { 
-            id: user.id, 
-            name: user.name, 
-            email: user.email, 
-            bio: user.bio,
-            subscriptionStatus: user.subscriptionStatus 
-          } 
-        });
-      }
+      req.session.userId = user.id;
+      res.json({ 
+        user: { 
+          id: user.id, 
+          name: user.name, 
+          email: user.email, 
+          bio: user.bio,
+          subscriptionStatus: user.subscriptionStatus 
+        } 
+      });
     } catch (error: any) {
       console.error("Error logging in:", error);
       res.status(400).json({ error: "Login failed" });
@@ -366,7 +303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Subscription management routes
-  app.post("/api/create-subscription", paymentLimiter, paymentBruteForce.prevent, financialSecurity, requireAuth, async (req, res) => {
+  app.post("/api/create-subscription", requireAuth, async (req, res) => {
     try {
       const { planType } = req.body;
       console.log("Creating subscription for user ID:", req.session.userId, "plan:", planType);
@@ -432,7 +369,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Quick checkout endpoint - register user and create subscription in one step
-  app.post("/api/quick-checkout", paymentLimiter, paymentBruteForce.prevent, financialSecurity, validateRegistration, handleValidationErrors, async (req, res) => {
+  app.post("/api/quick-checkout", async (req, res) => {
     try {
       const { name, email, planType } = req.body;
       console.log("Quick checkout for:", email, "plan:", planType);
@@ -535,8 +472,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Donation payment intent endpoint  
-  app.post("/api/create-donation-intent", paymentLimiter, financialSecurity, validatePaymentAmount, handleValidationErrors, async (req, res) => {
+  // Donation payment intent endpoint
+  app.post("/api/create-donation-intent", async (req, res) => {
     try {
       const { amount } = req.body;
       if (!amount || amount < 50) {
@@ -560,7 +497,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // EarthSong Course Enrollment - One-time payment $197
-  app.post("/api/enroll-course-full", paymentLimiter, paymentBruteForce.prevent, financialSecurity, async (req, res) => {
+  app.post("/api/enroll-course-full", async (req, res) => {
     try {
       const { email, name, discountCode } = req.body;
       
