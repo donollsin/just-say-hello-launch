@@ -1,10 +1,22 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { setupSecurity, anomalyDetection } from "./security";
 
 const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+
+// Enable trust proxy for rate limiting behind reverse proxies (Replit)
+app.set('trust proxy', 1);
+
+// Security setup must come first
+setupSecurity(app);
+
+// Add anomaly detection
+app.use(anomalyDetection);
+
+// JSON parsing with size limits for security
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 
 app.use((req, res, next) => {
   const start = Date.now();
