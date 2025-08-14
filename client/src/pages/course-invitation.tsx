@@ -170,7 +170,7 @@ export default function CourseInvitation() {
                       </div>
                     </div>
                     <Link href="/course-enrollment" className="block">
-                      <Button variant="outline" className="w-full border-2 border-earth text-earth hover:bg-earth hover:text-leaf text-lg py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+                      <Button className="w-full bg-earth hover:bg-earth/90 text-leaf text-lg py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
                         Start Plan - $75
                       </Button>
                     </Link>
@@ -199,7 +199,7 @@ export default function CourseInvitation() {
                       Sign in here to access your EarthSong Course materials and continue your learning
                     </p>
                     <Link href="/login">
-                      <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-earth">
+                      <Button className="bg-earth hover:bg-earth/90 text-leaf">
                         Course Student Sign In
                       </Button>
                     </Link>
@@ -210,9 +210,8 @@ export default function CourseInvitation() {
                   <div className="bg-earth border border-earth/60 rounded-lg p-4">
                     <Link href="/membership" className="block">
                       <Button 
-                        variant="ghost" 
                         size="lg" 
-                        className="w-full text-leaf hover:bg-leaf/10 px-4 py-4 text-base sm:text-lg font-semibold min-h-[56px]"
+                        className="w-full bg-earth hover:bg-earth/90 text-leaf px-4 py-4 text-base sm:text-lg font-semibold min-h-[56px]"
                       >
                         Learn About Membership
                       </Button>
