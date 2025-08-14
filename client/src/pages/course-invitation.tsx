@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Clock, Users, Star, CheckCircle, Sparkles, Heart, Leaf, LogIn } from "lucide-react";
+import logoImagePath from "@assets/Don_Path.jpeg";
 
 export default function CourseInvitation() {
   return (
@@ -26,9 +27,14 @@ export default function CourseInvitation() {
             <CardHeader className="text-center pb-8 pt-12">
               <div className="flex justify-center mb-6">
                 <div className="relative">
-                  <div className="w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full flex items-center justify-center shadow-lg">
-                    <Sparkles className="w-12 h-12 text-white" />
-                  </div>
+                  <img 
+                    src={logoImagePath} 
+                    alt="EarthSong Course" 
+                    className="w-24 h-24 rounded-full object-cover shadow-lg"
+                    style={{
+                      mixBlendMode: 'multiply'
+                    }}
+                  />
                   <div className="absolute -top-2 -right-2 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center">
                     <Star className="w-4 h-4 text-yellow-800" />
                   </div>
