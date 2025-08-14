@@ -27,7 +27,7 @@
   /* Custom nature colors */
   --forest: 120 25% 35%; /* #4A7C59 */
   --sage: 120 25% 75%; /* #8FBC8F */
-  --earth: 36 30% 70%; /* #D2B48C */
+  --earth: 45 40% 75%; /* More golden, lighter brown */
   --natural: 46 20% 96%; /* #F5F5DC */
   --leaf: 120 25% 18%; /* #2F4F2F */
 }
@@ -56,7 +56,7 @@
   /* Custom nature colors for dark mode */
   --forest: 120 25% 45%;
   --sage: 120 20% 40%;
-  --earth: 36 20% 40%;
+  --earth: 45 30% 50%; /* More golden for dark mode */
   --natural: 120 15% 8%;
   --leaf: 120 10% 90%;
 }
