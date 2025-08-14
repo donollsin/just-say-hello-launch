@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Clock, Users, Star, CheckCircle, Sparkles, Heart, Leaf, LogIn } from "lucide-react";
-import logoImagePath from "@assets/Don_Path.jpeg";
+import logoImagePath from "@assets/2C0F8B31-1B80-4161-9256-3D6862B59E77_1754767415810.png";
 
 export default function CourseInvitation() {
   return (
@@ -28,11 +28,10 @@ export default function CourseInvitation() {
               <div className="flex justify-center mb-10">
                 <img 
                   src={logoImagePath} 
-                  alt="EarthSong Course" 
-                  className="w-64 h-48 rounded-lg object-cover opacity-90 drop-shadow-lg"
+                  alt="Just Say Hello to a Plant Today" 
+                  className="w-48 h-48 object-contain drop-shadow-lg"
                   style={{
-                    mixBlendMode: 'multiply',
-                    filter: 'contrast(1.1) saturate(0.9)'
+                    mixBlendMode: 'multiply'
                   }}
                 />
               </div>
