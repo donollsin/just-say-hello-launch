@@ -27,11 +27,11 @@ export default function CourseInvitation() {
             <CardHeader className="text-center pb-8 pt-12 bg-gradient-to-b from-green-50/80 to-white/90">
               <div className="flex justify-center mb-10">
                 <div className="relative">
-                  <div className="w-48 h-48 rounded-full bg-gradient-to-br from-green-100 to-emerald-100 p-2 shadow-2xl">
+                  <div className="w-64 h-48 rounded-lg bg-gradient-to-br from-green-100 to-emerald-100 p-2 shadow-2xl">
                     <img 
                       src={logoImagePath} 
                       alt="EarthSong Course" 
-                      className="w-full h-full rounded-full object-cover"
+                      className="w-full h-full rounded-lg object-cover"
                       style={{
                         mixBlendMode: 'multiply'
                       }}
