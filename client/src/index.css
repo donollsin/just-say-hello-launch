@@ -124,12 +124,15 @@
     background-color: hsl(var(--sage));
   }
   
-  .bg-earth {
-    background-color: hsl(var(--earth));
-  }
-  
   .bg-natural {
     background-color: hsl(var(--natural));
+    background-image: 
+      radial-gradient(circle at 1px 1px, rgba(123, 179, 123, 0.05) 1px, transparent 0);
+    background-size: 40px 40px;
+  }
+  
+  .bg-earth {
+    background-color: hsl(var(--earth));
   }
   
   .bg-leaf {
@@ -150,6 +153,13 @@
   
   .hover\:bg-sage\/10:hover {
     background-color: hsl(var(--sage) / 0.1);
+  }
+  
+  /* Custom font for nature themes */
+  .font-nature {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.025em;
   }
 }
 
