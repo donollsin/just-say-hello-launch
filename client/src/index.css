@@ -24,12 +24,12 @@
   --ring: 120 25% 35%;
   --radius: 0.75rem;
   
-  /* Custom nature colors from logo palette - using hex approximations */
-  --forest: 85 35% 40%; /* #6B8E3D - Forest green from logo */
-  --sage: 85 35% 40%; /* Same as forest for consistency */
-  --earth: 43 70% 91%; /* #f9f1da - Custom cream color */
-  --natural: 48 25% 95%; /* #F8F6F0 - Very light cream for page background */
-  --leaf: 30 45% 30%; /* #8B5A2B - Dark brown from logo text */
+  /* Custom nature colors from user's exact palette */
+  --forest: 85 62% 25%; /* #455e22 - Green from palette */
+  --sage: 85 62% 25%; /* Same as forest for consistency */
+  --earth: 43 70% 91%; /* #f9f1da - Cream from palette */
+  --natural: 43 70% 91%; /* Same cream for page background */
+  --leaf: 32 86% 24%; /* #724308 - Brown from palette */
 }
 
 .dark {

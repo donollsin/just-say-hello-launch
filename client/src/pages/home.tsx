@@ -20,7 +20,7 @@ export default function Home() {
   };
   
   return (
-    <div className="min-h-screen bg-natural">
+    <div className="min-h-screen bg-earth">
       <NavigationHeader />
       
       {/* Hero Section */}
@@ -43,7 +43,7 @@ export default function Home() {
               <h1 className="font-nature text-3xl md:text-4xl lg:text-6xl font-bold text-forest mb-4">
                 EarthSong Movement
               </h1>
-              <p className="text-lg md:text-xl lg:text-2xl text-leaf/70 mb-8 leading-relaxed max-w-2xl mx-auto md:mx-0">
+              <p className="text-lg md:text-xl lg:text-2xl text-leaf mb-8 leading-relaxed max-w-2xl mx-auto md:mx-0">
                 Collectively awakening humanity's conscious relationship with plants and connecting with a community of other plant lovers who honour plants as sentient beings.
               </p>
             </div>
@@ -51,82 +51,88 @@ export default function Home() {
             {/* Right Column - Action Buttons */}
             <div className="space-y-4">
               {/* Primary Action */}
-              <Link href="/plant-experience">
-                <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-4 text-lg md:text-xl font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
-                  <Sprout className="w-6 h-6 mr-3" />
-                  Plant Connection Experience
-                </Button>
-              </Link>
-
-              {/* Course Actions */}
-              <div className="grid gap-3">
-                <Link href="/course-invitation">
-                  <Button className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
-                    <GraduationCap className="w-5 h-5 mr-2" />
-                    Discover Plant Wisdom Courses
+              <div className="bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl p-6 shadow-lg">
+                <Link href="/plant-experience">
+                  <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-4 text-lg md:text-xl font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
+                    <Sprout className="w-6 h-6 mr-3" />
+                    Plant Connection Experience
                   </Button>
                 </Link>
+              </div>
 
-                {/* Course Access Button - Show for authenticated users */}
-                {isAuthenticated && (
-                  <Link href="/courses">
-                    <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
+              {/* Course Actions */}
+              <div className="bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl p-6 shadow-lg">
+                <div className="grid gap-3">
+                  <Link href="/course-invitation">
+                    <Button className="bg-forest hover:bg-forest/90 text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
                       <GraduationCap className="w-5 h-5 mr-2" />
-                      Access My Courses
+                      Discover Plant Wisdom Courses
                     </Button>
                   </Link>
-                )}
 
-                {/* Sign In Button - Show for non-authenticated users */}
-                {!isAuthenticated && (
-                  <Link href="/login">
-                    <Button variant="outline" className="border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full">
-                      <LogIn className="w-5 h-5 mr-2" />
-                      Course Student? Sign In Here
-                    </Button>
-                  </Link>
-                )}
+                  {/* Course Access Button - Show for authenticated users */}
+                  {isAuthenticated && (
+                    <Link href="/courses">
+                      <Button className="bg-leaf hover:bg-leaf/90 text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
+                        <GraduationCap className="w-5 h-5 mr-2" />
+                        Access My Courses
+                      </Button>
+                    </Link>
+                  )}
+
+                  {/* Sign In Button - Show for non-authenticated users */}
+                  {!isAuthenticated && (
+                    <Link href="/login">
+                      <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full bg-white/50">
+                        <LogIn className="w-5 h-5 mr-2" />
+                        Course Student? Sign In Here
+                      </Button>
+                    </Link>
+                  )}
+                </div>
               </div>
 
               {/* Community Actions */}
-              <div className="grid md:grid-cols-2 gap-3">
-                <Link href="/membership">
-                  <Button variant="outline" className="border-forest text-forest hover:bg-forest hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full">
-                    <Users className="w-5 h-5 mr-2" />
-                    Join Community
-                  </Button>
-                </Link>
-                
-                {/* Demo Access for Testers */}
-                {!membershipStatus.isActive && !membershipStatus.isDemoAccess && (
-                  <Button 
-                    onClick={handleDemoAccess}
-                    className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-6 py-3 text-base font-semibold shadow-lg w-full"
-                  >
-                    <Crown className="w-5 h-5 mr-2" />
-                    Try Demo
-                  </Button>
-                )}
+              <div className="bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl p-6 shadow-lg">
+                <div className="grid md:grid-cols-2 gap-3">
+                  <Link href="/membership">
+                    <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/50">
+                      <Users className="w-5 h-5 mr-2" />
+                      Join Community
+                    </Button>
+                  </Link>
+                  
+                  {/* Demo Access for Testers */}
+                  {!membershipStatus.isActive && !membershipStatus.isDemoAccess && (
+                    <Button 
+                      onClick={handleDemoAccess}
+                      className="bg-leaf hover:bg-leaf/90 text-white px-6 py-3 text-base font-semibold shadow-lg w-full"
+                    >
+                      <Crown className="w-5 h-5 mr-2" />
+                      Try Demo
+                    </Button>
+                  )}
+                </div>
               </div>
 
               {/* Demo Access Active State */}
               {membershipStatus.isDemoAccess && (
-                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-4">
+                <div className="bg-white/30 backdrop-blur-sm border border-white/40 rounded-xl p-6 shadow-lg">
                   <div className="flex items-center justify-center space-x-2 mb-2">
-                    <Crown className="w-4 h-4 text-amber-600" />
-                    <span className="text-sm font-medium text-amber-800">Demo Access Active</span>
+                    <Crown className="w-4 h-4 text-leaf" />
+                    <span className="text-sm font-medium text-leaf">Demo Access Active</span>
                   </div>
-                  <p className="text-xs text-amber-700 text-center mb-3">
+                  <p className="text-xs text-leaf text-center mb-3">
                     You can now access community features. Join as a member for full benefits.
                   </p>
                   <div className="flex space-x-2">
                     <Link href="/community" className="flex-1">
-                      <Button size="sm" className="w-full bg-amber-600 hover:bg-amber-700 text-white">
+                      <Button size="sm" className="w-full bg-forest hover:bg-forest/90 text-white">
                         View Community
                       </Button>
                     </Link>
                     <Link href="/membership" className="flex-1">
-                      <Button size="sm" variant="outline" className="w-full border-amber-600 text-amber-600 hover:bg-amber-600 hover:text-white">
+                      <Button size="sm" variant="outline" className="w-full border-leaf text-leaf hover:bg-leaf hover:text-white bg-white/50">
                         Upgrade
                       </Button>
                     </Link>
@@ -141,18 +147,18 @@ export default function Home() {
       {/* Journey Description Section */}
       <section className="px-4 pb-8">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto">
-          <Card className="bg-gradient-to-br from-green-50 to-sage-50 border border-green-200 shadow-lg">
+          <Card className="bg-white/30 backdrop-blur-sm border border-white/40 shadow-xl">
             <CardContent className="p-8">
-              <h3 className="text-2xl md:text-3xl font-nature font-semibold text-green-800 mb-6 text-center">
+              <h3 className="text-2xl md:text-3xl font-nature font-semibold text-forest mb-6 text-center">
                 The EarthSong Plant Journey
               </h3>
               <div className="grid md:grid-cols-3 gap-6 text-center">
                 <div className="space-y-3">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                    <Sprout className="w-8 h-8 text-green-600" />
+                  <div className="w-16 h-16 bg-white/40 rounded-full flex items-center justify-center mx-auto">
+                    <Sprout className="w-8 h-8 text-forest" />
                   </div>
-                  <h4 className="font-semibold text-green-800">Connect</h4>
-                  <p className="text-sm text-gray-700">
+                  <h4 className="font-semibold text-forest">Connect</h4>
+                  <p className="text-sm text-leaf">
                     Tune into your houseplants, garden friends, or community plants through daily greetings
                   </p>
                 </div>
