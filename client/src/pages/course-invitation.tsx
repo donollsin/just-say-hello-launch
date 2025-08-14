@@ -26,18 +26,15 @@ export default function CourseInvitation() {
           <Card className="border-0 shadow-xl bg-white/95 backdrop-blur-sm border border-green-200">
             <CardHeader className="text-center pb-8 pt-12 bg-gradient-to-b from-green-50/80 to-white/90">
               <div className="flex justify-center mb-10">
-                <div className="relative">
-                  <div className="w-64 h-48 rounded-lg bg-gradient-to-br from-green-100 to-emerald-100 p-2 shadow-2xl">
-                    <img 
-                      src={logoImagePath} 
-                      alt="EarthSong Course" 
-                      className="w-full h-full rounded-lg object-cover"
-                      style={{
-                        mixBlendMode: 'multiply'
-                      }}
-                    />
-                  </div>
-                </div>
+                <img 
+                  src={logoImagePath} 
+                  alt="EarthSong Course" 
+                  className="w-64 h-48 rounded-lg object-cover opacity-90 drop-shadow-lg"
+                  style={{
+                    mixBlendMode: 'multiply',
+                    filter: 'contrast(1.1) saturate(0.9)'
+                  }}
+                />
               </div>
               
               <CardTitle className="text-5xl font-bold text-green-800 mb-6">
