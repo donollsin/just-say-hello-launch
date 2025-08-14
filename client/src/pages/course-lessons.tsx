@@ -19,7 +19,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect } from "react";
-import plantImagePath from "@assets/IMG_0361.png";
+import oakPlantPath from "@assets/IMG_1679.png";
 
 interface Lesson {
   id: number;
@@ -423,26 +423,22 @@ export default function CourseLessonsPage() {
                       {/* Render video after first section if it exists */}
                       {sectionIndex === 0 && selectedLesson.videoUrl && (
                         <div className="space-y-4 my-8">
-                          <div className="flex items-center space-x-4 mb-4">
-                            <div className="w-16 h-16 rounded-full overflow-hidden shadow-lg">
-                              <img 
-                                src={plantImagePath} 
-                                alt="Plant meditation guide" 
-                                className="w-full h-full object-cover"
-                              />
-                            </div>
-                            <div>
-                              <h4 className="font-medium text-green-800 text-lg">Guided Plant Meditation</h4>
-                              <p className="text-sm text-gray-600">
-                                Connect with plant consciousness through guided practice
-                              </p>
-                            </div>
+                          <div className="mb-4">
+                            <h4 className="font-medium text-green-800 text-lg mb-2">Guided Plant Meditation</h4>
+                            <p className="text-sm text-gray-600">
+                              Connect with plant consciousness through guided practice
+                            </p>
                           </div>
-                          <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden shadow-lg">
+                          <div className="relative aspect-video bg-gray-900 rounded-lg overflow-hidden shadow-lg">
+                            <img 
+                              src={oakPlantPath} 
+                              alt="Oak plant meditation guide" 
+                              className="absolute inset-0 w-full h-full object-cover z-10"
+                            />
                             <video 
                               controls 
-                              className="w-full h-full"
-                              poster="/api/placeholder/800/450"
+                              className="w-full h-full relative z-20"
+                              poster={oakPlantPath}
                             >
                               <source src={selectedLesson.videoUrl} type="video/mp4" />
                               Your browser does not support the video tag.
