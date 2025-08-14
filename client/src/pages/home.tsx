@@ -20,7 +20,7 @@ export default function Home() {
   };
   
   return (
-    <div className="min-h-screen bg-earth">
+    <div className="min-h-screen bg-natural">
       <NavigationHeader />
       
       {/* Hero Section */}
@@ -51,7 +51,7 @@ export default function Home() {
             {/* Right Column - Action Buttons */}
             <div className="space-y-4">
               {/* Primary Action */}
-              <div className="bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl p-6 shadow-lg">
+              <div className="bg-earth border border-earth/60 rounded-xl p-6 shadow-lg">
                 <Link href="/plant-experience">
                   <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-4 text-lg md:text-xl font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
                     <Sprout className="w-6 h-6 mr-3" />
@@ -61,7 +61,7 @@ export default function Home() {
               </div>
 
               {/* Course Actions */}
-              <div className="bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl p-6 shadow-lg">
+              <div className="bg-earth border border-earth/60 rounded-xl p-6 shadow-lg">
                 <div className="grid gap-3">
                   <Link href="/course-invitation">
                     <Button className="bg-forest hover:bg-forest/90 text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
@@ -83,7 +83,7 @@ export default function Home() {
                   {/* Sign In Button - Show for non-authenticated users */}
                   {!isAuthenticated && (
                     <Link href="/login">
-                      <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full bg-white/50">
+                      <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full bg-white/70">
                         <LogIn className="w-5 h-5 mr-2" />
                         Course Student? Sign In Here
                       </Button>
@@ -93,10 +93,10 @@ export default function Home() {
               </div>
 
               {/* Community Actions */}
-              <div className="bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl p-6 shadow-lg">
+              <div className="bg-earth border border-earth/60 rounded-xl p-6 shadow-lg">
                 <div className="grid md:grid-cols-2 gap-3">
                   <Link href="/membership">
-                    <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/50">
+                    <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70">
                       <Users className="w-5 h-5 mr-2" />
                       Join Community
                     </Button>
@@ -117,7 +117,7 @@ export default function Home() {
 
               {/* Demo Access Active State */}
               {membershipStatus.isDemoAccess && (
-                <div className="bg-white/30 backdrop-blur-sm border border-white/40 rounded-xl p-6 shadow-lg">
+                <div className="bg-earth border border-earth/60 rounded-xl p-6 shadow-lg">
                   <div className="flex items-center justify-center space-x-2 mb-2">
                     <Crown className="w-4 h-4 text-leaf" />
                     <span className="text-sm font-medium text-leaf">Demo Access Active</span>
@@ -132,7 +132,7 @@ export default function Home() {
                       </Button>
                     </Link>
                     <Link href="/membership" className="flex-1">
-                      <Button size="sm" variant="outline" className="w-full border-leaf text-leaf hover:bg-leaf hover:text-white bg-white/50">
+                      <Button size="sm" variant="outline" className="w-full border-leaf text-leaf hover:bg-leaf hover:text-white bg-white/70">
                         Upgrade
                       </Button>
                     </Link>
@@ -147,14 +147,14 @@ export default function Home() {
       {/* Journey Description Section */}
       <section className="px-4 pb-8">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto">
-          <Card className="bg-white/30 backdrop-blur-sm border border-white/40 shadow-xl">
+          <Card className="bg-earth border border-earth/60 shadow-xl">
             <CardContent className="p-8">
               <h3 className="text-2xl md:text-3xl font-nature font-semibold text-forest mb-6 text-center">
                 The EarthSong Plant Journey
               </h3>
               <div className="grid md:grid-cols-3 gap-6 text-center">
                 <div className="space-y-3">
-                  <div className="w-16 h-16 bg-white/40 rounded-full flex items-center justify-center mx-auto">
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto">
                     <Sprout className="w-8 h-8 text-forest" />
                   </div>
                   <h4 className="font-semibold text-forest">Connect</h4>
