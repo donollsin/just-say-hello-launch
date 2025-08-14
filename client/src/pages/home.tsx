@@ -30,16 +30,15 @@ export default function Home() {
           <div className="md:grid md:grid-cols-2 md:gap-12 lg:gap-16 md:items-center">
             {/* Left Column - Logo and Text */}
             <div className="text-center md:text-left">
-              <div className="w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 mx-auto md:mx-0 mb-6 rounded-full overflow-hidden shadow-2xl bg-natural">
-                <img 
-                  src={logoImagePath} 
-                  alt="Just Say Hello to a Plant Today" 
-                  className="w-full h-full object-contain object-center"
-                  style={{
-                    objectPosition: 'center center'
-                  }}
-                />
-              </div>
+              <img 
+                src={logoImagePath} 
+                alt="Just Say Hello to a Plant Today" 
+                className="w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 mx-auto md:mx-0 mb-6 drop-shadow-lg"
+                style={{
+                  mixBlendMode: 'multiply',
+                  filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.15))'
+                }}
+              />
               
               <h1 className="font-nature text-3xl md:text-4xl lg:text-6xl font-bold text-forest mb-4">
                 EarthSong Movement
