@@ -37,11 +37,11 @@ export default function CourseInvitation() {
                 />
               </div>
               
-              <CardTitle className="text-5xl font-bold text-amber-900 mb-6">
+              <CardTitle className="text-5xl font-bold text-green-800 mb-6">
                 The EarthSong Course
               </CardTitle>
               
-              <CardDescription className="text-xl text-stone-700 max-w-3xl mx-auto leading-relaxed font-medium">
+              <CardDescription className="text-xl text-gray-700 max-w-3xl mx-auto leading-relaxed font-medium">
                 A transformative 12-week journey into plant consciousness and communication. Discover the profound intelligence that surrounds us in the natural world through guided meditation, telepathic practice, and deep nature connection.
               </CardDescription>
             </CardHeader>
@@ -50,8 +50,8 @@ export default function CourseInvitation() {
               {/* Course Benefits */}
               <div className="grid md:grid-cols-2 gap-10 mb-16">
                 <div className="space-y-8">
-                  <h3 className="text-3xl font-bold text-amber-900 mb-6 flex items-center">
-                    <Heart className="w-8 h-8 mr-4 text-amber-700" />
+                  <h3 className="text-3xl font-bold text-green-800 mb-6 flex items-center">
+                    <Heart className="w-8 h-8 mr-4 text-green-600" />
                     What You'll Experience
                   </h3>
                   
@@ -63,42 +63,42 @@ export default function CourseInvitation() {
                       "Build lasting relationships with plant allies",
                       "Receive guidance from tree and plant wisdom"
                     ].map((benefit, index) => (
-                      <div key={index} className="flex items-start space-x-4 p-4 bg-amber-50/40 rounded-lg border border-amber-300/50 hover:shadow-md transition-all duration-200">
-                        <CheckCircle className="w-6 h-6 text-amber-700 mt-0.5 flex-shrink-0" />
-                        <span className="text-stone-800 font-medium leading-relaxed">{benefit}</span>
+                      <div key={index} className="flex items-start space-x-4 p-4 bg-green-50/60 rounded-lg border border-green-200/40 hover:shadow-md transition-all duration-200">
+                        <CheckCircle className="w-6 h-6 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span className="text-gray-800 font-medium leading-relaxed">{benefit}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 <div className="space-y-8">
-                  <h3 className="text-3xl font-bold text-amber-900 mb-6 flex items-center">
-                    <Leaf className="w-8 h-8 mr-4 text-amber-700" />
+                  <h3 className="text-3xl font-bold text-green-800 mb-6 flex items-center">
+                    <Leaf className="w-8 h-8 mr-4 text-green-600" />
                     Course Features
                   </h3>
                   
                   <div className="space-y-4">
-                    <div className="flex items-center space-x-4 p-6 bg-amber-50/40 rounded-lg border border-amber-300/50 hover:shadow-md transition-all duration-200">
-                      <Clock className="w-8 h-8 text-amber-700" />
+                    <div className="flex items-center space-x-4 p-6 bg-green-50/60 rounded-lg border border-green-200/40 hover:shadow-md transition-all duration-200">
+                      <Clock className="w-8 h-8 text-green-600" />
                       <div>
-                        <p className="font-bold text-amber-900 text-lg">12-Week Journey</p>
-                        <p className="text-stone-700 font-medium">Progressive weekly lessons unlock automatically</p>
+                        <p className="font-bold text-green-800 text-lg">12-Week Journey</p>
+                        <p className="text-gray-700 font-medium">Progressive weekly lessons unlock automatically</p>
                       </div>
                     </div>
                     
-                    <div className="flex items-center space-x-4 p-6 bg-amber-50/40 rounded-lg border border-amber-300/50 hover:shadow-md transition-all duration-200">
-                      <Users className="w-8 h-8 text-amber-700" />
+                    <div className="flex items-center space-x-4 p-6 bg-green-50/60 rounded-lg border border-green-200/40 hover:shadow-md transition-all duration-200">
+                      <Users className="w-8 h-8 text-green-600" />
                       <div>
-                        <p className="font-bold text-amber-900 text-lg">Guided by Don</p>
-                        <p className="text-stone-700 font-medium">Expert plant communication teacher</p>
+                        <p className="font-bold text-green-800 text-lg">Guided by Don</p>
+                        <p className="text-gray-700 font-medium">Expert plant communication teacher</p>
                       </div>
                     </div>
                     
-                    <div className="flex items-center space-x-4 p-6 bg-amber-50/40 rounded-lg border border-amber-300/50 hover:shadow-md transition-all duration-200">
-                      <Star className="w-8 h-8 text-amber-700" />
+                    <div className="flex items-center space-x-4 p-6 bg-green-50/60 rounded-lg border border-green-200/40 hover:shadow-md transition-all duration-200">
+                      <Star className="w-8 h-8 text-green-600" />
                       <div>
-                        <p className="font-bold text-amber-900 text-lg">Lifetime Access</p>
-                        <p className="text-stone-700 font-medium">Return to lessons anytime</p>
+                        <p className="font-bold text-green-800 text-lg">Lifetime Access</p>
+                        <p className="text-gray-700 font-medium">Return to lessons anytime</p>
                       </div>
                     </div>
                   </div>
@@ -124,54 +124,54 @@ export default function CourseInvitation() {
                 {/* Pricing Cards */}
                 <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-12">
                   {/* Full Payment Option */}
-                  <div className="bg-gradient-to-br from-white to-amber-50/30 border-2 border-amber-300 rounded-2xl p-8 text-center shadow-lg hover:shadow-xl transition-all duration-300">
-                    <Badge className="bg-amber-800 text-white mb-4 px-4 py-2 text-sm font-semibold">Most Popular</Badge>
-                    <h4 className="text-2xl font-bold text-amber-900 mb-4">Full Payment</h4>
-                    <div className="text-5xl font-bold text-amber-900 mb-2">$197</div>
-                    <div className="text-lg text-stone-600 font-medium mb-6">One-time payment</div>
-                    <div className="space-y-3 text-stone-700 mb-8">
+                  <div className="bg-gradient-to-br from-white to-blue-50/30 border-2 border-blue-200 rounded-2xl p-8 text-center shadow-lg hover:shadow-xl transition-all duration-300" style={{borderColor: '#a8dadcff'}}>
+                    <Badge className="text-white mb-4 px-4 py-2 text-sm font-semibold" style={{backgroundColor: '#1d3557ff'}}>Most Popular</Badge>
+                    <h4 className="text-2xl font-bold text-green-800 mb-4">Full Payment</h4>
+                    <div className="text-5xl font-bold text-green-800 mb-2">$197</div>
+                    <div className="text-lg text-gray-600 font-medium mb-6">One-time payment</div>
+                    <div className="space-y-3 text-gray-700 mb-8">
                       <div className="flex items-center justify-center space-x-3">
-                        <CheckCircle className="w-5 h-5 text-amber-700" />
+                        <CheckCircle className="w-5 h-5" style={{color: '#457b9dff'}} />
                         <span className="font-medium">Immediate full access</span>
                       </div>
                       <div className="flex items-center justify-center space-x-3">
-                        <CheckCircle className="w-5 h-5 text-amber-700" />
+                        <CheckCircle className="w-5 h-5" style={{color: '#457b9dff'}} />
                         <span className="font-medium">Best value option</span>
                       </div>
                       <div className="flex items-center justify-center space-x-3">
-                        <CheckCircle className="w-5 h-5 text-amber-700" />
+                        <CheckCircle className="w-5 h-5" style={{color: '#457b9dff'}} />
                         <span className="font-medium">Lifetime access</span>
                       </div>
                     </div>
                     <Link href="/course-enrollment" className="block">
-                      <Button className="w-full bg-amber-800 hover:bg-amber-900 text-white text-lg py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+                      <Button className="w-full text-white text-lg py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300" style={{backgroundColor: '#457b9dff', ':hover': {backgroundColor: '#1d3557ff'}}}>
                         Enroll Now - $197
                       </Button>
                     </Link>
                   </div>
 
                   {/* Payment Plan Option */}
-                  <div className="bg-gradient-to-br from-white to-yellow-50/30 border-2 border-yellow-300 rounded-2xl p-8 text-center shadow-lg hover:shadow-xl transition-all duration-300">
-                    <Badge variant="outline" className="border-yellow-700 text-yellow-800 mb-4 px-4 py-2 text-sm font-semibold">Payment Plan</Badge>
-                    <h4 className="text-2xl font-bold text-amber-900 mb-4">3 Payments</h4>
-                    <div className="text-5xl font-bold text-amber-900 mb-2">$75 <span className="text-2xl">× 3</span></div>
-                    <div className="text-lg text-stone-600 font-medium mb-6">Monthly payments</div>
-                    <div className="space-y-3 text-stone-700 mb-8">
+                  <div className="bg-gradient-to-br from-white to-blue-50/20 border-2 rounded-2xl p-8 text-center shadow-lg hover:shadow-xl transition-all duration-300" style={{borderColor: '#a8dadcff', backgroundColor: '#f1faeeff'}}>
+                    <Badge variant="outline" className="mb-4 px-4 py-2 text-sm font-semibold" style={{borderColor: '#457b9dff', color: '#1d3557ff'}}>Payment Plan</Badge>
+                    <h4 className="text-2xl font-bold text-green-800 mb-4">3 Payments</h4>
+                    <div className="text-5xl font-bold text-green-800 mb-2">$75 <span className="text-2xl">× 3</span></div>
+                    <div className="text-lg text-gray-600 font-medium mb-6">Monthly payments</div>
+                    <div className="space-y-3 text-gray-700 mb-8">
                       <div className="flex items-center justify-center space-x-3">
-                        <CheckCircle className="w-5 h-5 text-yellow-700" />
+                        <CheckCircle className="w-5 h-5" style={{color: '#457b9dff'}} />
                         <span className="font-medium">Start with $75 today</span>
                       </div>
                       <div className="flex items-center justify-center space-x-3">
-                        <CheckCircle className="w-5 h-5 text-yellow-700" />
+                        <CheckCircle className="w-5 h-5" style={{color: '#457b9dff'}} />
                         <span className="font-medium">2 more payments</span>
                       </div>
                       <div className="flex items-center justify-center space-x-3">
-                        <CheckCircle className="w-5 h-5 text-yellow-700" />
+                        <CheckCircle className="w-5 h-5" style={{color: '#457b9dff'}} />
                         <span className="font-medium">Flexible option</span>
                       </div>
                     </div>
                     <Link href="/course-enrollment" className="block">
-                      <Button variant="outline" className="w-full border-2 border-yellow-700 text-yellow-800 hover:bg-yellow-700 hover:text-white text-lg py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+                      <Button variant="outline" className="w-full border-2 text-lg py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 hover:text-white" style={{borderColor: '#457b9dff', color: '#457b9dff'}}>
                         Start Plan - $75
                       </Button>
                     </Link>
