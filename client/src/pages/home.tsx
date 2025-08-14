@@ -30,7 +30,7 @@ export default function Home() {
           <div className="md:grid md:grid-cols-2 md:gap-12 lg:gap-16 md:items-center">
             {/* Left Column - Logo and Text */}
             <div className="text-center md:text-left">
-              <div className="w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 mx-auto md:mx-0 mb-6 rounded-full overflow-hidden shadow-2xl" style={{ backgroundColor: '#F5F5DC' }}>
+              <div className="w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 mx-auto md:mx-0 mb-6 rounded-full overflow-hidden shadow-2xl bg-natural">
                 <img 
                   src={logoImagePath} 
                   alt="Just Say Hello to a Plant Today" 
