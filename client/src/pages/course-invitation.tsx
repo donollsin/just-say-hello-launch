@@ -179,28 +179,28 @@ export default function CourseInvitation() {
                 </div>
 
                 {/* Early Adopter Discount Notice */}
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6 max-w-lg mx-auto">
-                  <div className="flex items-center justify-center space-x-2 text-yellow-800">
-                    <Star className="w-5 h-5 text-yellow-600" />
+                <div className="bg-earth border border-earth/60 rounded-lg p-4 mb-6 max-w-lg mx-auto">
+                  <div className="flex items-center justify-center space-x-2 text-leaf">
+                    <Star className="w-5 h-5 text-leaf" />
                     <span className="font-semibold">Early Adopter Special: 50% Off!</span>
                   </div>
-                  <p className="text-center text-yellow-700 text-sm mt-2">
+                  <p className="text-center text-leaf text-sm mt-2">
                     Use code <strong>"early adopters"</strong> at checkout
                   </p>
                 </div>
 
                 {/* Already a Course Student - Sign In */}
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 max-w-lg mx-auto">
+                <div className="bg-earth border border-earth/60 rounded-lg p-4 mb-6 max-w-lg mx-auto">
                   <div className="text-center">
-                    <div className="flex items-center justify-center space-x-2 text-blue-800 mb-2">
-                      <LogIn className="w-5 h-5 text-blue-600" />
+                    <div className="flex items-center justify-center space-x-2 text-leaf mb-2">
+                      <LogIn className="w-5 h-5 text-leaf" />
                       <span className="font-semibold">Already a Course Student?</span>
                     </div>
-                    <p className="text-blue-700 text-sm mb-3">
+                    <p className="text-leaf text-sm mb-3">
                       Sign in here to access your EarthSong Course materials and continue your learning
                     </p>
                     <Link href="/login">
-                      <Button variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white">
+                      <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-earth">
                         Course Student Sign In
                       </Button>
                     </Link>
@@ -208,30 +208,32 @@ export default function CourseInvitation() {
                 </div>
 
                 <div className="flex flex-col gap-4 justify-center pt-2 max-w-md mx-auto">
-                  <Link href="/membership" className="w-full">
-                    <Button 
-                      variant="outline" 
-                      size="lg" 
-                      className="w-full border-2 border-green-600 text-green-700 hover:bg-green-50 px-4 py-4 text-base sm:text-lg font-semibold min-h-[56px]"
-                    >
-                      Learn About Membership
-                    </Button>
-                  </Link>
+                  <div className="bg-earth border border-earth/60 rounded-lg p-4">
+                    <Link href="/membership" className="block">
+                      <Button 
+                        variant="ghost" 
+                        size="lg" 
+                        className="w-full text-leaf hover:bg-leaf/10 px-4 py-4 text-base sm:text-lg font-semibold min-h-[56px]"
+                      >
+                        Learn About Membership
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
 
               {/* Testimonial Placeholder */}
-              <div className="mt-16 p-8 bg-gradient-to-r from-green-100 to-emerald-100 rounded-2xl">
+              <div className="mt-16 p-8 bg-earth rounded-2xl border border-earth/60">
                 <div className="text-center">
                   <div className="flex justify-center mb-4">
                     {[1, 2, 3, 4, 5].map((star) => (
-                      <Star key={star} className="w-6 h-6 text-yellow-500 fill-current" />
+                      <Star key={star} className="w-6 h-6 text-leaf fill-current" />
                     ))}
                   </div>
-                  <blockquote className="text-lg italic text-green-800 mb-4 max-w-2xl mx-auto">
+                  <blockquote className="text-lg italic text-leaf mb-4 max-w-2xl mx-auto">
                     "The EarthSong Course opened my heart to the profound intelligence of plants. The guided meditation in lesson one alone transformed my entire understanding of consciousness."
                   </blockquote>
-                  <cite className="text-green-700 font-medium">— Sarah M., EarthSong Graduate</cite>
+                  <cite className="text-leaf font-medium">— Sarah M., EarthSong Graduate</cite>
                 </div>
               </div>
             </CardContent>
