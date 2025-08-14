@@ -19,7 +19,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect } from "react";
-import oakPlantPath from "@assets/IMG_1679.png";
+import meditationImagePath from "@assets/pexels-nikon-105198443-9504047 (1)_1755208844581.jpg";
 
 interface Lesson {
   id: number;
@@ -429,16 +429,11 @@ export default function CourseLessonsPage() {
                               Connect with plant consciousness through guided practice
                             </p>
                           </div>
-                          <div className="relative aspect-video bg-gray-900 rounded-lg overflow-hidden shadow-lg">
-                            <img 
-                              src={oakPlantPath} 
-                              alt="Oak plant meditation guide" 
-                              className="absolute inset-0 w-full h-full object-cover z-10"
-                            />
+                          <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden shadow-lg">
                             <video 
                               controls 
-                              className="w-full h-full relative z-20"
-                              poster={oakPlantPath}
+                              className="w-full h-full"
+                              poster={meditationImagePath}
                             >
                               <source src={selectedLesson.videoUrl} type="video/mp4" />
                               Your browser does not support the video tag.
