@@ -196,13 +196,13 @@ export default function Home() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Gallery */}
             <Link href="/gallery">
-              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-sage/20 h-full">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
                 <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Heart className="w-8 h-8 text-rose-600" />
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Heart className="w-8 h-8 text-forest" />
                   </div>
                   <h3 className="font-nature text-lg font-semibold text-forest mb-2">Your Garden Gallery</h3>
-                  <p className="text-sm text-leaf/60">View your collection of plant connections and memories</p>
+                  <p className="text-sm text-leaf">View your collection of plant connections and memories</p>
                 </CardContent>
               </Card>
             </Link>
@@ -247,26 +247,26 @@ export default function Home() {
 
             {/* Support Mission */}
             <Link href="/donate">
-              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-sage/20 h-full">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
                 <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Gift className="w-8 h-8 text-amber-600" />
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Gift className="w-8 h-8 text-forest" />
                   </div>
                   <h3 className="font-nature text-lg font-semibold text-forest mb-2">Support Our Mission</h3>
-                  <p className="text-sm text-leaf/60">Help us grow the movement of plant connection</p>
+                  <p className="text-sm text-leaf">Help us grow the movement of plant connection</p>
                 </CardContent>
               </Card>
             </Link>
 
             {/* Settings */}
             <Link href="/settings">
-              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-sage/20 h-full">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
                 <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Settings className="w-8 h-8 text-slate-600" />
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Settings className="w-8 h-8 text-forest" />
                   </div>
                   <h3 className="font-nature text-lg font-semibold text-forest mb-2">Settings</h3>
-                  <p className="text-sm text-leaf/60">Customize your experience and preferences</p>
+                  <p className="text-sm text-leaf">Customize your experience and preferences</p>
                 </CardContent>
               </Card>
             </Link>
@@ -277,17 +277,17 @@ export default function Home() {
       {/* About Section */}
       <section className="px-4 pb-12">
         <div className="max-w-md md:max-w-6xl lg:max-w-7xl mx-auto">
-          <Card className="bg-gradient-to-br from-sage/10 to-green-50 border-sage/20 shadow-lg">
+          <Card className="bg-earth border-earth/60 shadow-lg">
             <CardContent className="p-8 md:p-12">
               <div className="text-center md:text-left">
                 <div className="flex items-center justify-center md:justify-start mb-6">
-                  <div className="w-12 h-12 bg-sage/20 rounded-full flex items-center justify-center mr-4">
+                  <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center mr-4">
                     <Leaf className="w-6 h-6 text-forest" />
                   </div>
                   <h3 className="font-nature text-2xl md:text-3xl lg:text-4xl font-semibold text-forest">About EarthSong</h3>
                 </div>
                 
-                <p className="text-base md:text-lg lg:text-xl text-leaf/70 leading-relaxed mb-8 max-w-4xl">
+                <p className="text-base md:text-lg lg:text-xl text-leaf leading-relaxed mb-8 max-w-4xl">
                   A movement rooted in attunement, reverence, and the sacred presence of the living world. 
                   Through simple practices of connection, we remember our kinship with the plant kingdom.
                 </p>
