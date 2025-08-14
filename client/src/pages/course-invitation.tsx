@@ -13,7 +13,7 @@ export default function CourseInvitation() {
       
       {/* Hero Section */}
       <section className="px-4 pt-8 pb-12">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           {/* Back Button */}
           <Link href="/">
             <Button variant="ghost" className="mb-6 text-forest hover:text-forest hover:bg-white/50">
