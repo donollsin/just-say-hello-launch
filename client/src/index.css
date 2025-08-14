@@ -27,8 +27,8 @@
   /* Custom nature colors from logo palette */
   --forest: 88 28% 42%; /* Forest green from logo */
   --sage: 88 28% 42%; /* Same as forest for consistency */
-  --earth: 35 35% 80%; /* Light cream/beige from logo background */
-  --natural: 35 35% 92%; /* Very light cream for page background */
+  --earth: 45 25% 85%; /* Light cream/beige matching logo background */
+  --natural: 45 15% 94%; /* Very light cream for page background */
   --leaf: 25 60% 25%; /* Dark brown from logo text */
 }
 
@@ -56,8 +56,8 @@
   /* Custom nature colors for dark mode from logo palette */
   --forest: 88 28% 52%;
   --sage: 88 28% 52%;
-  --earth: 35 25% 30%;
-  --natural: 35 25% 12%;
+  --earth: 45 20% 35%;
+  --natural: 45 20% 15%;
   --leaf: 35 35% 85%;
 }
 
