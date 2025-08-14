@@ -180,7 +180,6 @@ export default function CourseInvitation() {
                 {/* Early Adopter Discount Notice */}
                 <div className="bg-earth border border-earth/60 rounded-lg p-4 mb-6 max-w-lg mx-auto">
                   <div className="flex items-center justify-center space-x-2 text-leaf">
-                    <Star className="w-5 h-5 text-leaf" />
                     <span className="font-semibold">Early Adopter Special: 50% Off!</span>
                   </div>
                   <p className="text-center text-leaf text-sm mt-2">
@@ -192,7 +191,6 @@ export default function CourseInvitation() {
                 <div className="bg-earth border border-earth/60 rounded-lg p-4 mb-6 max-w-lg mx-auto">
                   <div className="text-center">
                     <div className="flex items-center justify-center space-x-2 text-leaf mb-2">
-                      <LogIn className="w-5 h-5 text-leaf" />
                       <span className="font-semibold">Already a Course Student?</span>
                     </div>
                     <p className="text-leaf text-sm mb-3">
@@ -223,11 +221,6 @@ export default function CourseInvitation() {
               {/* Testimonial Placeholder */}
               <div className="mt-16 p-8 bg-earth rounded-2xl border border-earth/60">
                 <div className="text-center">
-                  <div className="flex justify-center mb-4">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star key={star} className="w-6 h-6 text-leaf fill-current" />
-                    ))}
-                  </div>
                   <blockquote className="text-lg italic text-leaf mb-4 max-w-2xl mx-auto">
                     "The EarthSong Course opened my heart to the profound intelligence of plants. The guided meditation in lesson one alone transformed my entire understanding of consciousness."
                   </blockquote>
