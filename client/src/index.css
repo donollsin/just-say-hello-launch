@@ -72,12 +72,23 @@
     -webkit-text-size-adjust: 100%;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
+    width: 100vw;
+    overflow-x: hidden;
   }
   
   /* iOS Safari viewport fix */
   html {
     height: 100%;
+    width: 100vw;
     -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+  
+  /* Force full width on all main containers */
+  #root {
+    width: 100vw;
+    min-height: 100vh;
+    overflow-x: hidden;
   }
 
   /* Ensure text selection works properly */
