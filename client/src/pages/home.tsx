@@ -188,7 +188,7 @@ export default function Home() {
 
       {/* Features Section */}
       <section className="px-4 pb-12">
-        <div className="max-w-md md:max-w-6xl lg:max-w-7xl mx-auto">
+        <div className="max-w-full sm:max-w-6xl lg:max-w-7xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-nature font-bold text-forest text-center mb-8">
             Explore Your Plant Connection Tools
           </h2>
@@ -276,7 +276,7 @@ export default function Home() {
 
       {/* About Section */}
       <section className="px-4 pb-12">
-        <div className="max-w-md md:max-w-6xl lg:max-w-7xl mx-auto">
+        <div className="max-w-full sm:max-w-6xl lg:max-w-7xl mx-auto">
           <Card className="bg-earth border-earth/60 shadow-lg">
             <CardContent className="p-8 md:p-12">
               <div className="text-center md:text-left">
