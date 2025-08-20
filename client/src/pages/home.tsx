@@ -51,21 +51,21 @@ export default function Home() {
             {/* Right Column - Action Buttons */}
             <div className="space-y-4">
               {/* Primary Action */}
-              <div className="bg-earth border border-earth/60 rounded-xl p-6 shadow-lg">
+              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                 <Link href="/plant-experience">
-                  <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-4 text-lg md:text-xl font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
-                    <Sprout className="w-6 h-6 mr-3" />
+                  <Button className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-8 py-4 text-base sm:text-lg md:text-xl font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200">
+                    <Sprout className="w-4 h-4 sm:w-6 sm:h-6 mr-2 sm:mr-3" />
                     Plant Connection Experience
                   </Button>
                 </Link>
               </div>
 
               {/* Course Actions */}
-              <div className="bg-earth border border-earth/60 rounded-xl p-6 shadow-lg">
+              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                 <div className="grid gap-3">
                   <Link href="/course-invitation">
-                    <Button className="bg-forest hover:bg-forest/90 text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
-                      <GraduationCap className="w-5 h-5 mr-2" />
+                    <Button className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200">
+                      <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
                       Discover Plant Wisdom Courses
                     </Button>
                   </Link>
@@ -73,8 +73,8 @@ export default function Home() {
                   {/* Course Access Button - Show for authenticated users */}
                   {isAuthenticated && (
                     <Link href="/courses">
-                      <Button className="bg-leaf hover:bg-leaf/90 text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full transform hover:scale-105 transition-all duration-200">
-                        <GraduationCap className="w-5 h-5 mr-2" />
+                      <Button className="bg-leaf hover:bg-leaf/90 text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200">
+                        <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
                         Access My Courses
                       </Button>
                     </Link>
@@ -83,8 +83,8 @@ export default function Home() {
                   {/* Sign In Button - Show for non-authenticated users */}
                   {!isAuthenticated && (
                     <Link href="/login">
-                      <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base md:text-lg font-semibold shadow-lg w-full bg-white/70">
-                        <LogIn className="w-5 h-5 mr-2" />
+                      <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full bg-white/70">
+                        <LogIn className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
                         Course Student? Sign In Here
                       </Button>
                     </Link>
@@ -93,7 +93,7 @@ export default function Home() {
               </div>
 
               {/* Community Actions */}
-              <div className="bg-earth border border-earth/60 rounded-xl p-6 shadow-lg">
+              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                 <div className="grid md:grid-cols-2 gap-3">
                   <Link href="/membership">
                     <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70">
@@ -117,7 +117,7 @@ export default function Home() {
 
               {/* Demo Access Active State */}
               {membershipStatus.isDemoAccess && (
-                <div className="bg-earth border border-earth/60 rounded-xl p-6 shadow-lg">
+                <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                   <div className="flex items-center justify-center space-x-2 mb-2">
                     <Crown className="w-4 h-4 text-leaf" />
                     <span className="text-sm font-medium text-leaf">Demo Access Active</span>
