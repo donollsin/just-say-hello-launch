@@ -32,14 +32,14 @@ export default function Home() {
       {/* Hero Section */}
       <section className="px-4 pt-8 pb-12">
         <div className="w-full">
-          {/* Desktop Grid Layout */}
-          <div className="md:grid md:grid-cols-2 md:gap-12 lg:gap-16 md:items-center">
-            {/* Left Column - Logo and Text */}
-            <div className="text-center md:text-left">
+          {/* Force mobile layout on all touch devices */}
+          <div className="block space-y-8">
+            {/* Logo and Text - Always centered on touch devices */}
+            <div className="text-center">
               <img 
                 src={logoImagePath} 
                 alt="Just Say Hello to a Plant Today" 
-                className="w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 mx-auto md:mx-0 mb-6 drop-shadow-lg"
+                className="w-64 h-64 mx-auto mb-6 drop-shadow-lg"
                 style={{
                   mixBlendMode: 'multiply',
                   filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.15))'
@@ -49,7 +49,7 @@ export default function Home() {
               <h1 className="font-nature text-3xl md:text-4xl lg:text-6xl font-bold text-forest mb-4">
                 EarthSong Movement
               </h1>
-              <p className="text-lg md:text-xl lg:text-2xl text-leaf mb-8 leading-relaxed max-w-2xl mx-auto md:mx-0">
+              <p className="text-lg text-leaf mb-8 leading-relaxed max-w-2xl mx-auto">
                 Collectively awakening humanity's conscious relationship with plants and connecting with a community of other plant lovers who honour plants as sentient beings.
               </p>
             </div>

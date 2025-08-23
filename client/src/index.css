@@ -254,43 +254,11 @@
   font-family: 'Inter', sans-serif;
 }
 
-/* iPad-specific optimizations */
-@media (min-width: 768px) and (max-width: 1024px) {
-  /* iPad viewport fixes */
-  html, body {
-    width: 100% !important;
-    max-width: 100% !important;
-  }
+/* Force ALL touch devices (including iPads) to behave like mobile */
+@supports (-webkit-touch-callout: none) {
+  /* This targets all iOS devices including iPads */
   
-  /* Improve touch targets for iPad */
-  button, a {
-    min-height: 44px;
-    cursor: pointer;
-    -webkit-appearance: none;
-    -webkit-tap-highlight-color: rgba(0,0,0,0.1);
-  }
-  
-  /* Fix potential layout issues on iPad */
-  .space-y-4 > * + * {
-    margin-top: 1rem;
-  }
-  
-  /* Ensure proper touch scrolling on iPad */
-  * {
-    -webkit-overflow-scrolling: touch;
-  }
-  
-  /* Force touch-friendly interactions */
-  [role="button"], .cursor-pointer {
-    cursor: pointer !important;
-    -webkit-tap-highlight-color: rgba(0,0,0,0.1);
-    touch-action: manipulation;
-  }
-}
-
-/* iPad Portrait Mode Specific Fixes */
-@media (max-width: 834px) and (orientation: portrait) and (min-height: 1000px) {
-  /* Force mobile-like behavior in iPad portrait */
+  /* Force mobile layout on iPads */
   .md\:grid {
     display: block !important;
   }
@@ -303,21 +271,26 @@
     text-align: center !important;
   }
   
-  /* Ensure buttons work properly in portrait */
-  button, a {
-    min-height: 48px;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: rgba(0,0,0,0.2);
+  .md\:text-xl, .lg\:text-2xl, .md\:text-4xl, .lg\:text-6xl {
+    font-size: inherit !important;
   }
-}
-
-/* Universal iPad detection and fixes */
-@supports (-webkit-touch-callout: none) {
-  /* This targets all iOS devices including iPads */
+  
+  .md\:w-80, .md\:h-80, .lg\:w-96, .lg\:h-96 {
+    width: 16rem !important;
+    height: 16rem !important;
+  }
+  
+  .md\:mx-0 {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  
+  /* Touch-friendly buttons */
   button, a, [role="button"] {
-    -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+    -webkit-tap-highlight-color: rgba(0,0,0,0.2);
     -webkit-touch-callout: none;
     touch-action: manipulation;
     cursor: pointer;
+    min-height: 48px;
   }
 }
