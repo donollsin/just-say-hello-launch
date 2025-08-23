@@ -72,21 +72,23 @@
     -webkit-text-size-adjust: 100%;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
-    width: 100vw;
+    width: 100%;
     overflow-x: hidden;
+    /* iPad-specific fixes */
+    -webkit-overflow-scrolling: touch;
   }
   
   /* iOS Safari viewport fix */
   html {
     height: 100%;
-    width: 100vw;
+    width: 100%;
     -webkit-text-size-adjust: 100%;
     overflow-x: hidden;
   }
   
   /* Force full width on all main containers */
   #root {
-    width: 100vw;
+    width: 100%;
     min-height: 100vh;
     overflow-x: hidden;
   }
@@ -235,4 +237,29 @@
 
 .font-clean {
   font-family: 'Inter', sans-serif;
+}
+
+/* iPad-specific optimizations */
+@media (min-width: 768px) and (max-width: 1024px) {
+  /* iPad viewport fixes */
+  html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  
+  /* Improve touch targets for iPad */
+  button, a {
+    min-height: 44px;
+    cursor: pointer;
+  }
+  
+  /* Fix potential layout issues on iPad */
+  .space-y-4 > * + * {
+    margin-top: 1rem;
+  }
+  
+  /* Ensure proper touch scrolling on iPad */
+  * {
+    -webkit-overflow-scrolling: touch;
+  }
 }
