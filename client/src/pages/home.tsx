@@ -18,6 +18,12 @@ export default function Home() {
     enableDemoAccess();
     window.location.href = '/community';
   };
+
+  // iPad touch fix - ensure touch events work properly
+  const handleTouchStart = (e: React.TouchEvent) => {
+    // Prevent zoom on double tap for iOS devices
+    e.preventDefault();
+  };
   
   return (
     <div className="min-h-screen bg-natural w-full">
@@ -53,7 +59,10 @@ export default function Home() {
               {/* Primary Action */}
               <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                 <Link href="/plant-experience">
-                  <Button className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-8 py-4 text-base sm:text-lg md:text-xl font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200">
+                  <Button 
+                    className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-8 py-4 text-base sm:text-lg md:text-xl font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200"
+                    onTouchStart={handleTouchStart}
+                  >
                     <Sprout className="w-4 h-4 sm:w-6 sm:h-6 mr-2 sm:mr-3" />
                     Plant Connection Experience
                   </Button>
@@ -64,7 +73,10 @@ export default function Home() {
               <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                 <div className="grid gap-3">
                   <Link href="/course-invitation">
-                    <Button className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200">
+                    <Button 
+                      className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200"
+                      onTouchStart={handleTouchStart}
+                    >
                       <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
                       Discover Plant Wisdom Courses
                     </Button>
