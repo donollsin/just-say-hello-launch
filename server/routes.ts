@@ -24,7 +24,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-01-27.acacia",
+  apiVersion: "2025-07-30.basil",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -88,6 +88,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching community greetings:", error);
       res.status(500).json({ error: "Failed to fetch community greetings" });
+    }
+  });
+
+  // Map data endpoint - only greetings with location data
+  app.get("/api/map-data", async (req, res) => {
+    try {
+      const greetings = await storage.getCommunityGreetings();
+      // Filter to only include greetings with valid latitude and longitude
+      const mapData = greetings
+        .filter(greeting => greeting.latitude !== null && greeting.longitude !== null)
+        .map(greeting => ({
+          id: greeting.id,
+          latitude: parseFloat(greeting.latitude!),
+          longitude: parseFloat(greeting.longitude!),
+          plantName: greeting.plantName,
+          locationName: greeting.locationName,
+          day: greeting.day,
+          createdAt: greeting.createdAt
+        }));
+      res.json(mapData);
+    } catch (error) {
+      console.error("Error fetching map data:", error);
+      res.status(500).json({ error: "Failed to fetch map data" });
     }
   });
 
@@ -660,7 +683,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // EarthSong Circles API - Members Only
   app.get("/api/earthsong-circles", requireActiveMembership, async (req, res) => {
     try {
-      const circles = await storage.getAllEarthSongCircles();
+      const circles = await storage.getAllPlantAttunementSessions();
       res.json(circles);
     } catch (error) {
       console.error("Error fetching EarthSong circles:", error);
@@ -674,7 +697,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         hostId: req.session.userId
       });
-      const circle = await storage.createEarthSongCircle(validatedData);
+      const circle = await storage.createPlantAttunementSession(validatedData);
       res.json(circle);
     } catch (error) {
       console.error("Error creating EarthSong circle:", error);
@@ -688,7 +711,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (isNaN(id)) {
         return res.status(400).json({ error: "Invalid circle ID" });
       }
-      const circle = await storage.getEarthSongCircleById(id);
+      const circle = await storage.getPlantAttunementSessionById(id);
       if (!circle) {
         return res.status(404).json({ error: "Circle not found" });
       }
@@ -699,59 +722,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Circle Bookings API - Members Only
-  app.get("/api/circle-bookings/:circleId", requireActiveMembership, async (req, res) => {
+  // Circle Connection Requests API - Members Only
+  app.post("/api/circle-connections", requireActiveMembership, async (req, res) => {
     try {
-      const circleId = parseInt(req.params.circleId);
-      if (isNaN(circleId)) {
-        return res.status(400).json({ error: "Invalid circle ID" });
-      }
-      const bookings = await storage.getCircleBookings(circleId);
-      res.json(bookings);
-    } catch (error) {
-      console.error("Error fetching bookings:", error);
-      res.status(500).json({ error: "Failed to fetch bookings" });
-    }
-  });
-
-  app.get("/api/my-bookings", requireActiveMembership, async (req, res) => {
-    try {
-      const userId = req.session.userId;
-      const bookings = await storage.getUserBookings(userId);
-      res.json(bookings);
-    } catch (error) {
-      console.error("Error fetching user bookings:", error);
-      res.status(500).json({ error: "Failed to fetch bookings" });
-    }
-  });
-
-  app.post("/api/circle-bookings", requireActiveMembership, async (req, res) => {
-    try {
-      const validatedData = insertCircleBookingSchema.parse({
+      const validatedData = insertCircleConnectionSchema.parse({
         ...req.body,
-        participantId: req.session.userId
+        requesterId: req.session.userId
       });
-      const booking = await storage.createCircleBooking(validatedData);
-      res.json(booking);
+      const connection = await storage.createPlantConnectionRequest(validatedData);
+      res.json(connection);
     } catch (error) {
-      console.error("Error creating booking:", error);
-      res.status(400).json({ error: "Invalid booking data" });
+      console.error("Error creating connection request:", error);
+      res.status(400).json({ error: "Invalid connection data" });
     }
   });
 
-  app.delete("/api/circle-bookings/:id", requireActiveMembership, async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      if (isNaN(id)) {
-        return res.status(400).json({ error: "Invalid booking ID" });
-      }
-      await storage.cancelCircleBooking(id);
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error cancelling booking:", error);
-      res.status(500).json({ error: "Failed to cancel booking" });
-    }
-  });
+  // TODO: Implement connection cancellation endpoint when needed
 
   // Plant Communication Calendar endpoints
   

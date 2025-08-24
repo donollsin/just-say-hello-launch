@@ -19,6 +19,7 @@ import ThankYou from "@/pages/thank-you";
 import Community from "@/pages/community";
 import PlantAttunementCircles from "@/pages/plant-attunement-circles";
 import PlantCalendar from "@/pages/plant-calendar";
+import WorldMap from "@/pages/world-map";
 import Courses from "@/pages/courses";
 import CourseInvitation from "@/pages/course-invitation";
 import CourseEnrollment from "@/pages/course-enrollment";
@@ -47,6 +48,7 @@ function Router() {
       <Route path="/community" component={Community} />
       <Route path="/earthsong-circles" component={PlantAttunementCircles} />
       <Route path="/plant-calendar" component={PlantCalendar} />
+      <Route path="/world-map" component={WorldMap} />
       <Route path="/course-invitation" component={CourseInvitation} />
       <Route path="/course-enrollment" component={CourseEnrollment} />
       <Route path="/courses" component={Courses} />
