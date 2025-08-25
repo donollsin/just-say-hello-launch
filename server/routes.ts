@@ -296,16 +296,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/me", async (req, res) => {
-    // For Don's enrolled course access, bypass auth temporarily
-    if (!req.session.userId) {
-      // Auto-login Don for course access
-      const donUser = await storage.getUserByEmail('don@grassrootsherbalism.com');
-      if (donUser) {
-        req.session.userId = donUser.id;
-      }
-    }
     try {
-      const user = await storage.getUserById(req.session.userId!);
+      if (!req.session.userId) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+
+      const user = await storage.getUserById(req.session.userId);
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
