@@ -1,5 +1,6 @@
 import session from 'express-session';
 import connectPg from 'connect-pg-simple';
+import MemoryStore from 'memorystore';
 import bcrypt from 'bcryptjs';
 import { storage } from './storage';
 import type { Request, Response, NextFunction } from 'express';
@@ -12,12 +13,11 @@ declare module 'express-session' {
 
 export function getSessionMiddleware() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: true,
-    ttl: sessionTtl,
-    tableName: "sessions",
+  
+  // Use memory store to avoid database connection issues
+  const memoryStore = MemoryStore(session);
+  const sessionStore = new memoryStore({
+    checkPeriod: sessionTtl // prune expired entries every week
   });
 
   return session({
