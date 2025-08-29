@@ -3,7 +3,7 @@ import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
-import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap, LogIn } from "lucide-react";
+import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap, LogIn, Share2 } from "lucide-react";
 import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
 import { useAuth } from "@/hooks/useAuth";
 import logoImagePath from "@assets/2C0F8B31-1B80-4161-9256-3D6862B59E77_1754767415810.png";
@@ -17,6 +17,48 @@ export default function Home() {
   const handleDemoAccess = () => {
     enableDemoAccess();
     window.location.href = '/community';
+  };
+
+  const handleShare = async () => {
+    const shareText = `Join me in awakening humanity's conscious relationship with plants! 🌱 The EarthSong Movement connects plant lovers worldwide to honor plants as sentient beings.\n\nExperience plant connection at: ${window.location.origin}`;
+    
+    try {
+      // Try native sharing first (mobile devices)
+      if (navigator.share) {
+        await navigator.share({
+          title: 'EarthSong Movement - Plant Connection',
+          text: shareText,
+          url: window.location.origin
+        });
+        return;
+      }
+    } catch (error) {
+      console.log('Native sharing not available or cancelled');
+    }
+
+    // Fallback: Create shareable text and show modal
+    const shareModal = document.createElement('div');
+    shareModal.style.cssText = `
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
+      background: rgba(0,0,0,0.5); z-index: 1000; display: flex; 
+      align-items: center; justify-content: center; padding: 20px;
+    `;
+    
+    shareModal.innerHTML = `
+      <div style="background: white; padding: 20px; border-radius: 12px; max-width: 400px; text-align: center;">
+        <h3 style="margin: 0 0 15px 0; color: #2d5016;">Share EarthSong Movement</h3>
+        <textarea readonly style="width: 100%; height: 120px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; resize: none;">${shareText}</textarea>
+        <div style="margin-top: 15px;">
+          <button onclick="navigator.clipboard.writeText('${shareText.replace(/'/g, "\\'")}').then(() => alert('Copied to clipboard!')).catch(() => alert('Please copy the text manually'))" style="background: #2d5016; color: white; border: none; padding: 8px 16px; border-radius: 6px; margin-right: 10px; cursor: pointer;">Copy Text</button>
+          <button onclick="this.closest('div').parentElement.remove()" style="background: #6b7280; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Close</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(shareModal);
+    shareModal.onclick = (e) => {
+      if (e.target === shareModal) shareModal.remove();
+    };
   };
 
   // iPad touch fix - ensure touch events work properly
@@ -125,6 +167,18 @@ export default function Home() {
                     </Button>
                   )}
                 </div>
+              </div>
+
+              {/* Share Button */}
+              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
+                <Button 
+                  onClick={handleShare}
+                  variant="outline" 
+                  className="border-forest text-forest hover:bg-forest hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70"
+                >
+                  <Share2 className="w-5 h-5 mr-2" />
+                  Share EarthSong Movement
+                </Button>
               </div>
 
               {/* Demo Access Active State */}
