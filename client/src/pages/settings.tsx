@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useToast } from "@/hooks/use-toast";
+import { NotificationSetup } from "@/components/notification-setup";
 
 export default function Settings() {
   const [, setLocation] = useLocation();
@@ -47,6 +48,9 @@ export default function Settings() {
         </div>
 
         <div className="space-y-6">
+          {/* Notification Setup */}
+          <NotificationSetup />
+          
           {/* Challenge Info */}
           <Card className="shadow-sm border-sage/10">
             <CardHeader>
