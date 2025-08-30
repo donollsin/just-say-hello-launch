@@ -53,6 +53,8 @@ export interface IStorage {
   getAllPlantGreetings(): Promise<PlantGreeting[]>;
   deletePlantGreeting(id: number): Promise<void>;
   getCommunityGreetings(): Promise<PlantGreeting[]>;
+  getCommunityGreetingsWithUsers(): Promise<(PlantGreeting & { userName?: string; userBio?: string })[]>;
+  getUserPlantGreetings(userId: number): Promise<PlantGreeting[]>;
   
   // Challenge Progress
   getChallengeProgress(): Promise<ChallengeProgress | undefined>;
@@ -123,6 +125,14 @@ export class DatabaseStorage implements IStorage {
     return greeting || undefined;
   }
 
+  async getUserPlantGreetings(userId: number): Promise<PlantGreeting[]> {
+    return await db
+      .select()
+      .from(plantGreetings)
+      .where(eq(plantGreetings.userId, userId))
+      .orderBy(plantGreetings.createdAt);
+  }
+
   async createPlantGreeting(insertGreeting: InsertPlantGreeting): Promise<PlantGreeting> {
     const [greeting] = await db
       .insert(plantGreetings)
@@ -181,6 +191,33 @@ export class DatabaseStorage implements IStorage {
       .from(plantGreetings)
       .where(eq(plantGreetings.isLocationShared, true))
       .orderBy(plantGreetings.createdAt);
+  }
+
+  async getCommunityGreetingsWithUsers(): Promise<(PlantGreeting & { userName?: string; userBio?: string })[]> {
+    const result = await db
+      .select({
+        id: plantGreetings.id,
+        userId: plantGreetings.userId,
+        day: plantGreetings.day,
+        plantNumber: plantGreetings.plantNumber,
+        plantName: plantGreetings.plantName,
+        photoPath: plantGreetings.photoPath,
+        reflection: plantGreetings.reflection,
+        latitude: plantGreetings.latitude,
+        longitude: plantGreetings.longitude,
+        locationName: plantGreetings.locationName,
+        isLocationShared: plantGreetings.isLocationShared,
+        isPublic: plantGreetings.isPublic,
+        createdAt: plantGreetings.createdAt,
+        userName: users.name,
+        userBio: users.bio
+      })
+      .from(plantGreetings)
+      .leftJoin(users, eq(plantGreetings.userId, users.id))
+      .where(eq(plantGreetings.isLocationShared, true))
+      .orderBy(plantGreetings.createdAt);
+    
+    return result as (PlantGreeting & { userName?: string; userBio?: string })[];
   }
 
   // User Management Methods

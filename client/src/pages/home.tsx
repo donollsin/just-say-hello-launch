@@ -3,7 +3,7 @@ import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
-import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap, LogIn, Share2 } from "lucide-react";
+import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap, LogIn, Share2, Globe } from "lucide-react";
 import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
 import { useAuth } from "@/hooks/useAuth";
 import logoImagePath from "@assets/2C0F8B31-1B80-4161-9256-3D6862B59E77_1754767415810.png";
@@ -234,7 +234,7 @@ export default function Home() {
                   </div>
                   <h4 className="font-semibold text-green-800">Share</h4>
                   <p className="text-sm text-gray-700">
-                    Share experiences on our world map and spark your local plant whisperers community
+                    Share experiences on our interactive world map and connect with plant lovers globally
                   </p>
                 </div>
                 <div className="space-y-3">
@@ -269,6 +269,19 @@ export default function Home() {
                   </div>
                   <h3 className="font-nature text-lg font-semibold text-forest mb-2">Your Garden Gallery</h3>
                   <p className="text-sm text-leaf">View your collection of plant connections and memories</p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* World Map */}
+            <Link href="/world-map">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
+                <CardContent className="p-6 text-center">
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Globe className="w-8 h-8 text-forest" />
+                  </div>
+                  <h3 className="font-nature text-lg font-semibold text-forest mb-2">World Plant Map</h3>
+                  <p className="text-sm text-leaf">Explore plant connections from around the globe</p>
                 </CardContent>
               </Card>
             </Link>

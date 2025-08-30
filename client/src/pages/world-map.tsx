@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Map, Marker } from "pigeon-maps";
-import { ArrowLeft, MapPin, Leaf, Users, Globe } from "lucide-react";
+import { ArrowLeft, MapPin, Leaf, Users, Globe, X, Calendar, MessageCircle, User, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { useLocation } from "wouter";
 
 interface MapGreeting {
@@ -13,6 +16,10 @@ interface MapGreeting {
   plantName: string;
   locationName: string;
   day: number;
+  reflection?: string;
+  userName: string;
+  userBio?: string;
+  userId?: number;
   createdAt: string;
 }
 
@@ -20,6 +27,8 @@ export default function WorldMap() {
   const [, setLocation] = useLocation();
   const [mapCenter, setMapCenter] = useState<[number, number]>([20, 0]); // World center
   const [mapZoom, setMapZoom] = useState(2);
+  const [selectedGreeting, setSelectedGreeting] = useState<MapGreeting | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const { data: mapData = [], isLoading } = useQuery({
     queryKey: ['/api/map-data'],
@@ -50,9 +59,31 @@ export default function WorldMap() {
   }, []);
 
   const handleMarkerClick = (greeting: MapGreeting) => {
+    setSelectedGreeting(greeting);
+    setIsDialogOpen(true);
     // Center map on clicked location
     setMapCenter([greeting.latitude, greeting.longitude]);
     setMapZoom(10);
+  };
+
+  // Query for user's other greetings when dialog opens
+  const { data: userGreetings = [] } = useQuery({
+    queryKey: ['/api/users', selectedGreeting?.userId, 'greetings'],
+    enabled: !!selectedGreeting?.userId,
+    queryFn: async () => {
+      if (!selectedGreeting?.userId) return [];
+      const response = await fetch(`/api/users/${selectedGreeting.userId}/greetings`);
+      if (!response.ok) throw new Error('Failed to fetch user greetings');
+      return response.json();
+    }
+  });
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
   };
 
   return (
@@ -185,10 +216,10 @@ export default function WorldMap() {
             <div className="flex items-start space-x-3">
               <Users className="w-5 h-5 text-forest mt-0.5" />
               <div>
-                <h3 className="font-medium text-forest mb-1">How to Share Your Location</h3>
+                <h3 className="font-medium text-forest mb-1">Interactive Plant Map</h3>
                 <p className="text-xs text-leaf/70 leading-relaxed">
-                  When you greet a plant, you'll be asked if you'd like to share your location with the community. 
-                  Shared greetings appear on this map as plant icons, creating a global network of plant connections. 
+                  Click on any plant icon to see who shared it and explore their plant connection journey. 
+                  When you greet a plant, you can choose to share your location and join this global network of plant lovers.
                   Your exact location is approximate for privacy.
                 </p>
               </div>
@@ -196,6 +227,100 @@ export default function WorldMap() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Interactive Plant Greeting Dialog */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          {selectedGreeting && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center space-x-2 text-forest">
+                  <Leaf className="w-5 h-5" />
+                  <span>{selectedGreeting.plantName || 'Plant Greeting'}</span>
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-4">
+                {/* User Info */}
+                <div className="flex items-start space-x-4 p-4 bg-sage/5 rounded-lg">
+                  <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
+                    <User className="w-6 h-6 text-forest" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-forest">{selectedGreeting.userName}</h3>
+                    {selectedGreeting.userBio && (
+                      <p className="text-sm text-leaf/80 mt-1">{selectedGreeting.userBio}</p>
+                    )}
+                    <div className="flex items-center space-x-4 mt-2 text-xs text-leaf/60">
+                      <div className="flex items-center space-x-1">
+                        <MapPin className="w-3 h-3" />
+                        <span>{selectedGreeting.locationName}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Calendar className="w-3 h-3" />
+                        <span>{formatDate(selectedGreeting.createdAt)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="bg-earth/20 text-forest border-forest/20">
+                    Day {selectedGreeting.day}
+                  </Badge>
+                </div>
+
+                {/* Plant Reflection */}
+                {selectedGreeting.reflection && (
+                  <div className="p-4 bg-earth/5 rounded-lg">
+                    <h4 className="font-medium text-forest mb-2 flex items-center space-x-2">
+                      <MessageCircle className="w-4 h-4" />
+                      <span>Plant Connection Reflection</span>
+                    </h4>
+                    <p className="text-sm text-leaf leading-relaxed">
+                      "{selectedGreeting.reflection}"
+                    </p>
+                  </div>
+                )}
+
+                <Separator />
+
+                {/* User's Other Plant Greetings */}
+                <div>
+                  <h4 className="font-medium text-forest mb-3 flex items-center space-x-2">
+                    <Heart className="w-4 h-4" />
+                    <span>{selectedGreeting.userName}'s Plant Journey ({userGreetings.length} greetings)</span>
+                  </h4>
+                  
+                  {userGreetings.length > 0 ? (
+                    <div className="space-y-2 max-h-40 overflow-y-auto">
+                      {userGreetings.map((greeting: any) => (
+                        <div key={greeting.id} className="flex items-center space-x-3 p-2 bg-white/50 rounded">
+                          <Badge variant="outline" className="text-xs">
+                            Day {greeting.day}
+                          </Badge>
+                          <div className="flex-1">
+                            <span className="text-sm font-medium text-forest">
+                              {greeting.plantName || `Plant ${greeting.plantNumber}`}
+                            </span>
+                            {greeting.locationName && (
+                              <span className="text-xs text-leaf/60 ml-2">• {greeting.locationName}</span>
+                            )}
+                          </div>
+                          <span className="text-xs text-leaf/50">
+                            {formatDate(greeting.createdAt)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-leaf/60 italic">
+                      This is {selectedGreeting.userName}'s first shared plant greeting!
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

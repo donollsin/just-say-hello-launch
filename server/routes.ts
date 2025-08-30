@@ -147,7 +147,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Map data endpoint - only greetings with location data
   app.get("/api/map-data", async (req, res) => {
     try {
-      const greetings = await storage.getCommunityGreetings();
+      const greetings = await storage.getCommunityGreetingsWithUsers();
       // Filter to only include greetings with valid latitude and longitude
       const mapData = greetings
         .filter(greeting => greeting.latitude !== null && greeting.longitude !== null)
@@ -158,12 +158,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
           plantName: greeting.plantName,
           locationName: greeting.locationName,
           day: greeting.day,
+          reflection: greeting.reflection,
+          userName: greeting.userName || 'Anonymous',
+          userBio: greeting.userBio,
+          userId: greeting.userId,
           createdAt: greeting.createdAt
         }));
       res.json(mapData);
     } catch (error) {
       console.error("Error fetching map data:", error);
       res.status(500).json({ error: "Failed to fetch map data" });
+    }
+  });
+  
+  // Get all greetings for a specific user
+  app.get("/api/users/:userId/greetings", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+      const greetings = await storage.getUserPlantGreetings(userId);
+      res.json(greetings);
+    } catch (error) {
+      console.error("Error fetching user greetings:", error);
+      res.status(500).json({ error: "Failed to fetch user greetings" });
     }
   });
 
