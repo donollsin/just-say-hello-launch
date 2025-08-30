@@ -181,18 +181,12 @@ export default function WorldMap() {
                   {mapData.map((greeting) => (
                     <Marker
                       key={greeting.id}
-                      width={50}
+                      width={40}
                       anchor={[greeting.latitude, greeting.longitude]}
+                      onClick={() => handleMarkerClick(greeting)}
                     >
-                      <div 
-                        className="w-10 h-10 bg-green-600 rounded-full border-2 border-white shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700"
-                        onPointerUp={() => {
-                          console.log('Plant clicked:', greeting.userName, greeting.locationName);
-                          handleMarkerClick(greeting);
-                        }}
-                        title={`${greeting.userName} in ${greeting.locationName} - Day ${greeting.day}`}
-                      >
-                        <Leaf className="w-5 h-5 text-white" />
+                      <div className="w-8 h-8 bg-green-600 rounded-full border-2 border-white shadow-lg flex items-center justify-center hover:scale-110 transition-transform">
+                        <Leaf className="w-4 h-4 text-white" />
                       </div>
                     </Marker>
                   ))}
