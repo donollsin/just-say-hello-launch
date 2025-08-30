@@ -168,48 +168,69 @@ export default function WorldMap() {
                 </div>
               </div>
             ) : (
-              <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg bg-gradient-to-b from-blue-50 to-green-50">
-                {/* Simple Grid-Based World Map View */}
-                <div className="w-full h-full relative">
-                  {/* World regions as background */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-100 via-green-50 to-blue-100 opacity-60"></div>
-                  <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyIiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KICA8L3N2Zz4=')] opacity-30"></div>
-                  
-                  {/* Plant greetings as clickable cards */}
-                  <div className="absolute inset-0 p-4 overflow-y-auto">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {mapData.map((greeting) => (
+              <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg">
+                <Map 
+                  height={500} 
+                  center={mapCenter} 
+                  zoom={mapZoom}
+                  onBoundsChanged={({ center, zoom }) => {
+                    setMapCenter(center);
+                    setMapZoom(zoom);
+                  }}
+                >
+                  {mapData.map((greeting) => (
+                    <Marker
+                      key={greeting.id}
+                      width={50}
+                      anchor={[greeting.latitude, greeting.longitude]}
+                    >
+                      <div 
+                        className="w-10 h-10 bg-green-600 rounded-full border-2 border-white shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700"
+                        onPointerUp={() => {
+                          console.log('Plant clicked:', greeting.userName, greeting.locationName);
+                          handleMarkerClick(greeting);
+                        }}
+                        title={`${greeting.userName} in ${greeting.locationName} - Day ${greeting.day}`}
+                      >
+                        <Leaf className="w-5 h-5 text-white" />
+                      </div>
+                    </Marker>
+                  ))}
+                </Map>
+                
+                {/* Plant Cards Below Map */}
+                <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-sage/20 max-h-32 overflow-y-auto">
+                  <div className="p-3">
+                    <div className="text-xs font-medium text-forest mb-2">Plant Greetings ({mapData.length})</div>
+                    <div className="space-y-1">
+                      {mapData.slice(0, 5).map((greeting) => (
                         <button
                           key={greeting.id}
                           onClick={() => {
-                            console.log('Card clicked:', greeting.userName, greeting.locationName);
+                            console.log('List item clicked:', greeting.userName);
                             handleMarkerClick(greeting);
+                            // Also center map on this location
+                            setMapCenter([greeting.latitude, greeting.longitude]);
+                            setMapZoom(8);
                           }}
-                          className="bg-white/90 backdrop-blur-sm rounded-lg p-4 shadow-lg border border-sage/20 hover:shadow-xl hover:scale-105 transition-all duration-200 text-left group"
+                          className="w-full text-left p-2 bg-white rounded border hover:bg-sage/5 transition-colors text-xs group"
                         >
-                          <div className="flex items-start space-x-3">
-                            <div className="w-10 h-10 bg-green-600 rounded-full border-2 border-white shadow-md flex items-center justify-center group-hover:bg-green-700 transition-colors">
-                              <Leaf className="w-5 h-5 text-white" />
+                          <div className="flex items-center space-x-2">
+                            <div className="w-4 h-4 bg-green-600 rounded-full flex items-center justify-center group-hover:bg-green-700">
+                              <Leaf className="w-2 h-2 text-white" />
                             </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="font-medium text-forest text-sm truncate">
-                                {greeting.userName || 'Plant Lover'}
-                              </div>
-                              <div className="text-xs text-leaf/70 truncate">
-                                {greeting.locationName}
-                              </div>
-                              <div className="text-xs text-sage/60 mt-1">
-                                Day {greeting.day} • {greeting.createdAt ? new Date(greeting.createdAt).toLocaleDateString() : 'Recent'}
-                              </div>
-                              {greeting.reflection && (
-                                <div className="text-xs text-forest/60 mt-2 line-clamp-2">
-                                  "{greeting.reflection.substring(0, 80)}..."
-                                </div>
-                              )}
+                            <div className="flex-1 truncate">
+                              <span className="font-medium text-forest">{greeting.userName}</span>
+                              <span className="text-leaf/70 ml-1">• {greeting.locationName}</span>
                             </div>
                           </div>
                         </button>
                       ))}
+                      {mapData.length > 5 && (
+                        <div className="text-xs text-sage/60 text-center pt-1">
+                          +{mapData.length - 5} more plant greetings
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
