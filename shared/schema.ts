@@ -1,10 +1,11 @@
 import { pgTable, text, serial, integer, boolean, timestamp, decimal, varchar, index, jsonb, date } from "drizzle-orm/pg-core";
+import { relations } from 'drizzle-orm';
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const plantGreetings = pgTable("plant_greetings", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").references(() => users.id), // Add user reference
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
   day: integer("day").notNull(),
   plantNumber: integer("plant_number").notNull(),
   plantName: text("plant_name"), // Name/type of plant user is working with
@@ -16,16 +17,28 @@ export const plantGreetings = pgTable("plant_greetings", {
   isLocationShared: boolean("is_location_shared").default(false),
   isPublic: boolean("is_public").default(true), // All reflections appear on map
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  // Performance indexes for common queries
+  index("idx_plant_greetings_user_id").on(table.userId),
+  index("idx_plant_greetings_created_at").on(table.createdAt),
+  index("idx_plant_greetings_is_public").on(table.isPublic),
+  index("idx_plant_greetings_location").on(table.latitude, table.longitude),
+  index("idx_plant_greetings_user_day").on(table.userId, table.day),
+]);
 
 // Comments table for member-only commenting
 export const comments = pgTable("comments", {
   id: serial("id").primaryKey(),
-  greetingId: integer("greeting_id").references(() => plantGreetings.id),
-  userId: integer("user_id").references(() => users.id),
+  greetingId: integer("greeting_id").references(() => plantGreetings.id, { onDelete: "cascade" }).notNull(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  // Indexes for comment queries
+  index("idx_comments_greeting_id").on(table.greetingId),
+  index("idx_comments_user_id").on(table.userId),
+  index("idx_comments_created_at").on(table.createdAt),
+]);
 
 // EarthSong Circles - Plant Attunement & Communication Sessions
 export const earthSongCircles = pgTable("earthsong_circles", {
@@ -90,7 +103,13 @@ export const users = pgTable("users", {
   subscriptionPlan: varchar("subscription_plan", { length: 50 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  // Performance indexes
+  index("idx_users_email").on(table.email),
+  index("idx_users_stripe_customer_id").on(table.stripeCustomerId),
+  index("idx_users_subscription_status").on(table.subscriptionStatus),
+  index("idx_users_created_at").on(table.createdAt),
+]);
 
 export const insertPlantGreetingSchema = createInsertSchema(plantGreetings).omit({
   id: true,
@@ -126,7 +145,7 @@ export const insertCircleConnectionSchema = createInsertSchema(circleConnections
 // Plant Communication Calendar Availability
 export const plantCalendarSlots = pgTable("plant_calendar_slots", {
   id: serial("id").primaryKey(),
-  hostId: integer("host_id").notNull(),
+  hostId: integer("host_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   hostName: varchar("host_name", { length: 255 }).notNull(),
   hostEmail: varchar("host_email", { length: 255 }).notNull(),
   date: varchar("date", { length: 20 }).notNull(), // YYYY-MM-DD format
@@ -139,7 +158,13 @@ export const plantCalendarSlots = pgTable("plant_calendar_slots", {
   meetingLink: varchar("meeting_link", { length: 500 }), // Zoom, Google Meet, etc.
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
-});
+}, (table) => [
+  // Indexes for calendar queries
+  index("idx_calendar_slots_host_id").on(table.hostId),
+  index("idx_calendar_slots_date").on(table.date),
+  index("idx_calendar_slots_available").on(table.isAvailable),
+  index("idx_calendar_slots_date_available").on(table.date, table.isAvailable),
+]);
 
 export const insertPlantCalendarSlotSchema = createInsertSchema(plantCalendarSlots).omit({
   id: true,
@@ -151,15 +176,20 @@ export const insertPlantCalendarSlotSchema = createInsertSchema(plantCalendarSlo
 // Plant Communication Meeting Confirmations
 export const plantMeetingConfirmations = pgTable("plant_meeting_confirmations", {
   id: serial("id").primaryKey(),
-  slotId: integer("slot_id").references(() => plantCalendarSlots.id).notNull(),
-  participantId: integer("participant_id").notNull(),
+  slotId: integer("slot_id").references(() => plantCalendarSlots.id, { onDelete: "cascade" }).notNull(),
+  participantId: integer("participant_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   participantName: varchar("participant_name", { length: 255 }).notNull(),
   participantEmail: varchar("participant_email", { length: 255 }).notNull(),
   personalMessage: text("personal_message"),
   status: varchar("status", { length: 50 }).default("confirmed"), // confirmed, cancelled
   confirmedAt: timestamp("confirmed_at").defaultNow(),
   createdAt: timestamp("created_at").defaultNow()
-});
+}, (table) => [
+  // Indexes for meeting confirmations
+  index("idx_meeting_confirmations_slot_id").on(table.slotId),
+  index("idx_meeting_confirmations_participant_id").on(table.participantId),
+  index("idx_meeting_confirmations_status").on(table.status),
+]);
 
 export const insertPlantMeetingConfirmationSchema = createInsertSchema(plantMeetingConfirmations).omit({
   id: true,
@@ -265,6 +295,76 @@ export const loginUserSchema = z.object({
   email: z.string().email("Valid email is required"),
   password: z.string().min(1, "Password is required"),
 });
+
+// Database Relations for enhanced querying
+
+export const usersRelations = relations(users, ({ many }) => ({
+  plantGreetings: many(plantGreetings),
+  comments: many(comments),
+  hostedCircles: many(earthSongCircles),
+  circleConnections: many(circleConnections),
+  calendarSlots: many(plantCalendarSlots),
+  meetingConfirmations: many(plantMeetingConfirmations),
+  courseEnrollments: many(courseEnrollments),
+  lessonDiscussions: many(lessonDiscussions),
+}));
+
+export const plantGreetingsRelations = relations(plantGreetings, ({ one, many }) => ({
+  user: one(users, {
+    fields: [plantGreetings.userId],
+    references: [users.id],
+  }),
+  comments: many(comments),
+}));
+
+export const commentsRelations = relations(comments, ({ one }) => ({
+  greeting: one(plantGreetings, {
+    fields: [comments.greetingId],
+    references: [plantGreetings.id],
+  }),
+  user: one(users, {
+    fields: [comments.userId],
+    references: [users.id],
+  }),
+}));
+
+export const earthSongCirclesRelations = relations(earthSongCircles, ({ one, many }) => ({
+  host: one(users, {
+    fields: [earthSongCircles.hostId],
+    references: [users.id],
+  }),
+  connections: many(circleConnections),
+}));
+
+export const circleConnectionsRelations = relations(circleConnections, ({ one }) => ({
+  circle: one(earthSongCircles, {
+    fields: [circleConnections.circleId],
+    references: [earthSongCircles.id],
+  }),
+  requester: one(users, {
+    fields: [circleConnections.requesterId],
+    references: [users.id],
+  }),
+}));
+
+export const plantCalendarSlotsRelations = relations(plantCalendarSlots, ({ one, many }) => ({
+  host: one(users, {
+    fields: [plantCalendarSlots.hostId],
+    references: [users.id],
+  }),
+  confirmations: many(plantMeetingConfirmations),
+}));
+
+export const plantMeetingConfirmationsRelations = relations(plantMeetingConfirmations, ({ one }) => ({
+  slot: one(plantCalendarSlots, {
+    fields: [plantMeetingConfirmations.slotId],
+    references: [plantCalendarSlots.id],
+  }),
+  participant: one(users, {
+    fields: [plantMeetingConfirmations.participantId],
+    references: [users.id],
+  }),
+}));
 
 export type InsertPlantGreeting = z.infer<typeof insertPlantGreetingSchema>;
 export type PlantGreeting = typeof plantGreetings.$inferSelect;

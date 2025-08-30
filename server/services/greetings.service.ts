@@ -8,8 +8,18 @@ import type { InsertPlantGreeting, PlantGreeting } from "@shared/schema";
 export class GreetingsService {
   async getAllGreetings(): Promise<PlantGreeting[]> {
     try {
+      // Use index on created_at for optimal performance
       return await db.query.plantGreetings.findMany({
-        orderBy: (greetings, { desc }) => [desc(greetings.createdAt)]
+        orderBy: (greetings, { desc }) => [desc(greetings.createdAt)],
+        with: {
+          user: {
+            columns: {
+              id: true,
+              name: true,
+              bio: true
+            }
+          }
+        }
       });
     } catch (error) {
       logger.error("Failed to fetch all greetings", { error });
@@ -19,9 +29,30 @@ export class GreetingsService {
 
   async getGreetingsByDay(day: number): Promise<PlantGreeting[]> {
     try {
+      // Optimized query using indexed columns
       return await db.query.plantGreetings.findMany({
         where: (greetings, { eq }) => eq(greetings.day, day),
-        orderBy: (greetings, { desc }) => [desc(greetings.createdAt)]
+        orderBy: (greetings, { desc }) => [desc(greetings.createdAt)],
+        with: {
+          user: {
+            columns: {
+              id: true,
+              name: true,
+              bio: true
+            }
+          },
+          comments: {
+            orderBy: (comments, { asc }) => [asc(comments.createdAt)],
+            with: {
+              user: {
+                columns: {
+                  id: true,
+                  name: true
+                }
+              }
+            }
+          }
+        }
       });
     } catch (error) {
       logger.error("Failed to fetch greetings by day", { day, error });
@@ -50,22 +81,52 @@ export class GreetingsService {
     }
   }
 
+  async getUserGreetings(userId: number): Promise<PlantGreeting[]> {
+    try {
+      // Optimized query using user_id index
+      return await db.query.plantGreetings.findMany({
+        where: (greetings, { eq }) => eq(greetings.userId, userId),
+        orderBy: (greetings, { desc }) => [desc(greetings.createdAt)],
+        with: {
+          comments: {
+            orderBy: (comments, { asc }) => [asc(comments.createdAt)],
+            with: {
+              user: {
+                columns: {
+                  id: true,
+                  name: true
+                }
+              }
+            }
+          }
+        }
+      });
+    } catch (error) {
+      logger.error("Failed to fetch user greetings", { userId, error });
+      throw new Error("Failed to fetch user greetings");
+    }
+  }
+
   async getMapData(): Promise<any[]> {
     try {
-      // Use raw SQL to avoid Drizzle relations issues
-      const result = await db.execute(sql`
-        SELECT 
-          pg.id, pg.day, pg.plant_number, pg.plant_name, 
-          pg.photo_path, pg.reflection, pg.latitude, pg.longitude, 
-          pg.location_name, pg.user_id, pg.created_at,
-          u.name as user_name, u.bio as user_bio
-        FROM plant_greetings pg
-        LEFT JOIN users u ON pg.user_id = u.id
-        WHERE pg.latitude IS NOT NULL AND pg.longitude IS NOT NULL
-        ORDER BY pg.created_at DESC
-      `);
-      
-      return result.rows;
+      // Optimized query using location and public indexes
+      return await db.query.plantGreetings.findMany({
+        where: (greetings, { and, isNotNull, eq }) => and(
+          isNotNull(greetings.latitude),
+          isNotNull(greetings.longitude),
+          eq(greetings.isPublic, true)
+        ),
+        orderBy: (greetings, { desc }) => [desc(greetings.createdAt)],
+        with: {
+          user: {
+            columns: {
+              id: true,
+              name: true,
+              bio: true
+            }
+          }
+        }
+      });
     } catch (error) {
       logger.error("Failed to fetch map data", { error });
       throw new Error("Failed to fetch map data");
