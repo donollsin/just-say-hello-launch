@@ -177,6 +177,25 @@ export default function CourseInvitation() {
                   </div>
                 </div>
 
+                {/* Try First Lesson Free */}
+                <div className="bg-gradient-to-r from-sage/30 to-earth/40 border border-sage/60 rounded-lg p-6 mb-8 max-w-lg mx-auto">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center space-x-2 text-forest mb-3">
+                      <Sparkles className="w-5 h-5" />
+                      <span className="font-bold text-lg">Try Before You Enroll</span>
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+                    <p className="text-leaf text-sm mb-4">
+                      Experience our guided plant meditation and see what the course offers
+                    </p>
+                    <Link href="/course-lessons?courseId=1&demo=true">
+                      <Button className="bg-sage hover:bg-sage/90 text-white px-6 py-3 text-base font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+                        Try First Lesson Free
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+
                 {/* Early Adopter Discount Notice */}
                 <div className="bg-earth border border-earth/60 rounded-lg p-4 mb-6 max-w-lg mx-auto">
                   <div className="flex items-center justify-center space-x-2 text-leaf">
