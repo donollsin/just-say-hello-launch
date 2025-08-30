@@ -192,19 +192,32 @@ export default function WorldMap() {
                 {/* Overlay with clickable plant markers */}
                 <div className="absolute inset-0 pointer-events-none">
                   {mapData.map((greeting) => {
-                    // Calculate pixel position for this lat/lng at current zoom/center
+                    // Get map container dimensions
                     const mapWidth = 500;
                     const mapHeight = 500;
                     
-                    // Simple conversion from lat/lng to pixels (approximate)
-                    const latRange = 180 / Math.pow(2, mapZoom - 1);
-                    const lngRange = 360 / Math.pow(2, mapZoom - 1);
+                    // Use pigeon-maps built-in coordinate conversion
+                    // This matches exactly how pigeon-maps converts lat/lng to pixels
+                    const zoom = mapZoom;
+                    const centerLat = mapCenter[0];
+                    const centerLng = mapCenter[1];
                     
-                    const x = ((greeting.longitude - mapCenter[1]) / lngRange + 0.5) * mapWidth;
-                    const y = ((mapCenter[0] - greeting.latitude) / latRange + 0.5) * mapHeight;
+                    // Web Mercator projection (same as pigeon-maps)
+                    const latToY = (lat: number) => {
+                      const latRad = (lat * Math.PI) / 180;
+                      return Math.log(Math.tan(Math.PI / 4 + latRad / 2));
+                    };
+                    
+                    const scale = Math.pow(2, zoom);
+                    const centerY = latToY(centerLat);
+                    const greetingY = latToY(greeting.latitude);
+                    
+                    // Calculate pixel positions
+                    const pixelX = ((greeting.longitude - centerLng) * scale * 256 / 360) + mapWidth / 2;
+                    const pixelY = ((centerY - greetingY) * scale * 256 / (2 * Math.PI)) + mapHeight / 2;
                     
                     // Only show markers that are within the visible map area
-                    if (x < -25 || x > mapWidth + 25 || y < -25 || y > mapHeight + 25) {
+                    if (pixelX < -25 || pixelX > mapWidth + 25 || pixelY < -25 || pixelY > mapHeight + 25) {
                       return null;
                     }
                     
@@ -213,8 +226,8 @@ export default function WorldMap() {
                         key={greeting.id}
                         className="absolute bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95 pointer-events-auto"
                         style={{
-                          left: `${x - 20}px`,
-                          top: `${y - 20}px`,
+                          left: `${pixelX - 20}px`,
+                          top: `${pixelY - 20}px`,
                           zIndex: 1000,
                         }}
                         onClick={() => {
