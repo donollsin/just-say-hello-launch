@@ -1,7 +1,13 @@
 import type { Express } from "express";
 import express from "express";
 import { createServer, type Server } from "http";
+import helmet from "helmet";
+import cors from "cors";
 import { storage } from "./storage";
+import { requestLogger } from "../src/middleware/logging.js";
+import { globalErrorHandler, notFoundHandler } from "../src/middleware/errorHandler.js";
+import { healthzHandler, readyzHandler } from "../src/routes/health.js";
+import { config } from "../src/config/index.js";
 import { 
   insertPlantGreetingSchema, 
   insertChallengeProgressSchema, 
@@ -28,8 +34,56 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Security middleware (disabled in development to avoid Vite conflicts)
+  if (process.env.NODE_ENV === 'production') {
+    app.use(helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'", "https:"],
+          scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https:"],
+          imgSrc: ["'self'", "data:", "https:", "blob:"],
+          connectSrc: ["'self'", "https:", "wss:", "ws:"],
+          fontSrc: ["'self'", "https:", "data:"],
+          objectSrc: ["'none'"],
+          mediaSrc: ["'self'", "https:", "blob:"],
+          frameSrc: ["'self'", "https:"],
+        },
+      },
+      crossOriginEmbedderPolicy: false,
+    }));
+  }
+  
+  // CORS middleware
+  app.use(cors({
+    origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+      if (!origin) return callback(null, true);
+      
+      // In development, allow localhost and Replit origins
+      if (process.env.NODE_ENV === 'development') {
+        if (origin?.includes('localhost') || origin?.includes('replit') || origin?.includes('127.0.0.1')) {
+          return callback(null, true);
+        }
+      }
+      
+      if (config.corsOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+    credentials: true,
+    optionsSuccessStatus: 200,
+  }));
+  
+  // Request logging
+  app.use(requestLogger);
+  
   // Setup session middleware
   app.use(getSessionMiddleware());
+  
+  // Health check endpoints
+  app.get('/healthz', healthzHandler);
+  app.get('/readyz', readyzHandler);
   // Plant Greetings API
   app.get("/api/greetings", async (req, res) => {
     try {
