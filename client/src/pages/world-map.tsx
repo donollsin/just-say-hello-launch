@@ -187,21 +187,28 @@ export default function WorldMap() {
                       <div className="relative">
                         <div 
                           className="bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            console.log('Click on plant:', greeting.userName, greeting.plantName);
+                            handleMarkerClick(greeting);
+                          }}
+                          onTouchStart={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            console.log('Touch start on plant:', greeting.userName);
+                            handleMarkerClick(greeting);
+                          }}
                           onMouseDown={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
                             console.log('Mouse down on plant:', greeting.userName, greeting.plantName);
                             handleMarkerClick(greeting);
                           }}
-                          onPointerDown={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            console.log('Pointer down on plant:', greeting.userName);
-                            handleMarkerClick(greeting);
-                          }}
                           style={{
                             zIndex: 1000,
-                            position: 'relative'
+                            position: 'relative',
+                            touchAction: 'manipulation'
                           }}
                         >
                           <Leaf className="w-5 h-5 text-white" />
