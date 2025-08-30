@@ -141,19 +141,7 @@ export class NotificationManager {
       body: randomMessage,
       icon: "/icon-192x192.png",
       badge: "/icon-192x192.png",
-      tag: "daily-plant-greeting",
-      requireInteraction: false,
-      vibrate: [100, 50, 100],
-      actions: [
-        {
-          action: "greet",
-          title: "Start Greeting"
-        },
-        {
-          action: "later",
-          title: "Remind Later"
-        }
-      ]
+      tag: "daily-plant-greeting"
     });
   }
 
