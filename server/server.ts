@@ -7,8 +7,8 @@ import { env } from "./config/env";
 import { testConnection } from "./lib/db";
 import { getSessionMiddleware } from "./auth";
 import { healthzHandler, readyzHandler } from "./routes/health";
-import { errorHandler, notFoundHandler } from "./middleware/error";
 import apiRoutes from "./routes/index";
+export { errorHandler, notFoundHandler } from "./middleware/error";
 
 export function createApp(): express.Application {
   const app = express();
