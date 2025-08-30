@@ -4,10 +4,9 @@ import { createServer, type Server } from "http";
 import helmet from "helmet";
 import cors from "cors";
 import { storage } from "./storage";
-import { requestLogger } from "../src/middleware/logging.js";
-import { globalErrorHandler, notFoundHandler } from "../src/middleware/errorHandler.js";
-import { healthzHandler, readyzHandler } from "../src/routes/health.js";
-import { config } from "../src/config/index.js";
+import { requestLogger } from "./middleware/errorHandler.js";
+import { healthzHandler, readyzHandler } from "./routes/health.js";
+import { config } from "./config/index.js";
 import { 
   insertPlantGreetingSchema, 
   insertChallengeProgressSchema, 

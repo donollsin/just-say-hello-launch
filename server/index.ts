@@ -50,7 +50,7 @@ app.use((req, res, next) => {
 
   // Error handlers must be added AFTER Vite setup to avoid interfering with routing
   if (app.get("env") === "production") {
-    const { globalErrorHandler, notFoundHandler } = await import("../src/middleware/errorHandler.js");
+    const { globalErrorHandler, notFoundHandler } = await import("./middleware/errorHandler.js");
     app.use(notFoundHandler);
     app.use(globalErrorHandler);
   } else {
