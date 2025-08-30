@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Map, Marker } from "pigeon-maps";
 import { ArrowLeft, MapPin, Leaf, Users, Globe, X, Calendar, MessageCircle, User, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -168,42 +169,59 @@ export default function WorldMap() {
               </div>
             ) : (
               <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg">
-                {/* Beautiful Plant Greetings Display */}
-                <div className="w-full h-full bg-gradient-to-br from-green-50 via-blue-50 to-green-100 p-4 overflow-y-auto">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {mapData.map((greeting) => (
+                {/* Base Map */}
+                <Map 
+                  height={500} 
+                  center={mapCenter} 
+                  zoom={mapZoom}
+                  onBoundsChanged={({ center, zoom }) => {
+                    setMapCenter(center);
+                    setMapZoom(zoom);
+                  }}
+                />
+                
+                {/* Overlay with clickable plant markers */}
+                <div className="absolute inset-0 pointer-events-none">
+                  {mapData.map((greeting) => {
+                    // Calculate pixel position for this lat/lng at current zoom/center
+                    const mapWidth = 500;
+                    const mapHeight = 500;
+                    
+                    // Simple conversion from lat/lng to pixels (approximate)
+                    const latRange = 180 / Math.pow(2, mapZoom - 1);
+                    const lngRange = 360 / Math.pow(2, mapZoom - 1);
+                    
+                    const x = ((greeting.longitude - mapCenter[1]) / lngRange + 0.5) * mapWidth;
+                    const y = ((mapCenter[0] - greeting.latitude) / latRange + 0.5) * mapHeight;
+                    
+                    // Only show markers that are within the visible map area
+                    if (x < -25 || x > mapWidth + 25 || y < -25 || y > mapHeight + 25) {
+                      return null;
+                    }
+                    
+                    return (
                       <button
                         key={greeting.id}
+                        className="absolute bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95 pointer-events-auto"
+                        style={{
+                          left: `${x - 20}px`,
+                          top: `${y - 20}px`,
+                          zIndex: 1000,
+                        }}
                         onClick={() => {
-                          console.log('Plant greeting clicked:', greeting.userName, greeting.locationName);
+                          console.log('Overlay button clicked:', greeting.userName, greeting.plantName);
                           handleMarkerClick(greeting);
                         }}
-                        className="bg-white/90 backdrop-blur-sm rounded-lg p-4 shadow-lg border border-sage/20 hover:shadow-xl hover:scale-105 transition-all duration-200 text-left group"
+                        onTouchStart={() => {
+                          console.log('Overlay touch:', greeting.userName);
+                          handleMarkerClick(greeting);
+                        }}
+                        title={`${greeting.userName} • Day ${greeting.day} • ${greeting.locationName}`}
                       >
-                        <div className="flex items-start space-x-3">
-                          <div className="w-10 h-10 bg-green-600 rounded-full border-2 border-white shadow-md flex items-center justify-center group-hover:bg-green-700 transition-colors">
-                            <Leaf className="w-5 h-5 text-white" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="font-medium text-forest text-sm truncate">
-                              {greeting.userName || 'Plant Lover'}
-                            </div>
-                            <div className="text-xs text-leaf/70 truncate">
-                              {greeting.locationName}
-                            </div>
-                            <div className="text-xs text-sage/60 mt-1">
-                              Day {greeting.day} • {greeting.createdAt ? new Date(greeting.createdAt).toLocaleDateString() : 'Recent'}
-                            </div>
-                            {greeting.reflection && (
-                              <div className="text-xs text-forest/60 mt-2 line-clamp-2">
-                                "{greeting.reflection.substring(0, 80)}..."
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                        <Leaf className="w-5 h-5 text-white" />
                       </button>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -216,9 +234,9 @@ export default function WorldMap() {
             <div className="flex items-start space-x-3">
               <Users className="w-5 h-5 text-forest mt-0.5" />
               <div>
-                <h3 className="font-medium text-forest mb-1">Plant Connection Stories</h3>
+                <h3 className="font-medium text-forest mb-1">Interactive Plant Map</h3>
                 <p className="text-xs text-leaf/70 leading-relaxed">
-                  Click on any plant greeting card to see the full story and explore their plant connection journey. 
+                  Press and hold on any green plant icon to see who shared it and explore their plant connection journey. 
                   When you greet a plant, you can choose to share your location and join this global network of plant lovers.
                   Your exact location is approximate for privacy.
                 </p>
@@ -227,6 +245,36 @@ export default function WorldMap() {
           </CardContent>
         </Card>
 
+        {/* Test area for debugging */}
+        {mapData.length > 0 && (
+          <Card className="shadow-sm border-green-200 mt-4 bg-green-50">
+            <CardContent className="p-4">
+              <h3 className="font-medium text-green-800 mb-2">Test Plant Connection</h3>
+              <div className="space-y-2">
+                {mapData.slice(0, 3).map((greeting) => (
+                  <button
+                    key={greeting.id}
+                    onClick={() => {
+                      console.log('Test button clicked for:', greeting.userName);
+                      handleMarkerClick(greeting);
+                    }}
+                    className="w-full text-left p-3 bg-white rounded border hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center">
+                        <Leaf className="w-3 h-3 text-white" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-medium">{greeting.userName}</div>
+                        <div className="text-xs text-gray-600">{greeting.locationName} • Day {greeting.day}</div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {/* Interactive Plant Greeting Dialog */}
