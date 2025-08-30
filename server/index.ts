@@ -21,11 +21,11 @@ async function startServer() {
 
     // Error handlers must be added AFTER Vite setup
     if (env.NODE_ENV === "production") {
-      const { globalErrorHandler, notFoundHandler } = await import("./middleware/errorHandler.js");
+      const { errorHandler, notFoundHandler } = await import("./middleware/error.js");
       app.use(notFoundHandler);
-      app.use(globalErrorHandler);
+      app.use(errorHandler);
     } else {
-      // Development error handler
+      // Development error handler - simpler version to avoid conflicts with Vite
       app.use((err: any, _req: any, res: any, _next: any) => {
         const status = err.status || err.statusCode || 500;
         const message = err.message || "Internal Server Error";
