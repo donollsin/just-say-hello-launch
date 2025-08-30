@@ -181,22 +181,28 @@ export default function WorldMap() {
                   {mapData.map((greeting) => (
                     <Marker
                       key={greeting.id}
-                      width={30}
+                      width={40}
                       anchor={[greeting.latitude, greeting.longitude]}
+                      onClick={() => {
+                        console.log('Direct marker click:', greeting);
+                        handleMarkerClick(greeting);
+                      }}
                     >
-                      <div 
-                        className="relative group cursor-pointer"
+                      <button 
+                        className="relative group cursor-pointer bg-green-600 rounded-full border-2 border-white shadow-lg w-8 h-8 flex items-center justify-center hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-green-400"
                         onClick={(e) => {
+                          e.preventDefault();
                           e.stopPropagation();
+                          console.log('Button click:', greeting.plantName, greeting.userName);
                           handleMarkerClick(greeting);
                         }}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        style={{ zIndex: 1000 }}
                       >
-                        <div className="w-6 h-6 bg-green-600 rounded-full border-2 border-white shadow-lg flex items-center justify-center hover:scale-110 transition-transform">
-                          <Leaf className="w-3 h-3 text-white" />
-                        </div>
+                        <Leaf className="w-4 h-4 text-white" />
                         
                         {/* Tooltip */}
-                        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-white/95 backdrop-blur-sm p-2 rounded-lg shadow-lg border border-sage/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                        <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 bg-white/95 backdrop-blur-sm p-2 rounded-lg shadow-lg border border-sage/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
                           <div className="text-xs font-medium text-forest">
                             {greeting.plantName || 'Plant Greeting'}
                           </div>
@@ -207,7 +213,7 @@ export default function WorldMap() {
                             Day {greeting.day} • {greeting.userName}
                           </div>
                         </div>
-                      </div>
+                      </button>
                     </Marker>
                   ))}
                 </Map>
