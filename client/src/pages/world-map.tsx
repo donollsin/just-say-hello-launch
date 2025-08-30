@@ -169,6 +169,7 @@ export default function WorldMap() {
               </div>
             ) : (
               <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg">
+                {/* Base Map */}
                 <Map 
                   height={500} 
                   center={mapCenter} 
@@ -177,56 +178,51 @@ export default function WorldMap() {
                     setMapCenter(center);
                     setMapZoom(zoom);
                   }}
-                >
-                  {mapData.map((greeting) => (
-                    <Marker
-                      key={greeting.id}
-                      width={50}
-                      anchor={[greeting.latitude, greeting.longitude]}
-                    >
-                      <div className="relative">
-                        <div 
-                          className="bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            console.log('Click on plant:', greeting.userName, greeting.plantName);
-                            handleMarkerClick(greeting);
-                          }}
-                          onTouchStart={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            console.log('Touch start on plant:', greeting.userName);
-                            handleMarkerClick(greeting);
-                          }}
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            console.log('Mouse down on plant:', greeting.userName, greeting.plantName);
-                            handleMarkerClick(greeting);
-                          }}
-                          style={{
-                            zIndex: 1000,
-                            position: 'relative',
-                            touchAction: 'manipulation'
-                          }}
-                        >
-                          <Leaf className="w-5 h-5 text-white" />
-                        </div>
-                        
-                        {/* Quick info on hover */}
-                        <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 bg-white/95 backdrop-blur-sm p-2 rounded-lg shadow-lg border border-sage/20 opacity-0 hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
-                          <div className="text-xs font-medium text-forest">
-                            {greeting.userName} • Day {greeting.day}
-                          </div>
-                          <div className="text-xs text-leaf/70">
-                            {greeting.locationName}
-                          </div>
-                        </div>
-                      </div>
-                    </Marker>
-                  ))}
-                </Map>
+                />
+                
+                {/* Overlay with clickable plant markers */}
+                <div className="absolute inset-0 pointer-events-none">
+                  {mapData.map((greeting) => {
+                    // Calculate pixel position for this lat/lng at current zoom/center
+                    const mapWidth = 500;
+                    const mapHeight = 500;
+                    
+                    // Simple conversion from lat/lng to pixels (approximate)
+                    const latRange = 180 / Math.pow(2, mapZoom - 1);
+                    const lngRange = 360 / Math.pow(2, mapZoom - 1);
+                    
+                    const x = ((greeting.longitude - mapCenter[1]) / lngRange + 0.5) * mapWidth;
+                    const y = ((mapCenter[0] - greeting.latitude) / latRange + 0.5) * mapHeight;
+                    
+                    // Only show markers that are within the visible map area
+                    if (x < -25 || x > mapWidth + 25 || y < -25 || y > mapHeight + 25) {
+                      return null;
+                    }
+                    
+                    return (
+                      <button
+                        key={greeting.id}
+                        className="absolute bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95 pointer-events-auto"
+                        style={{
+                          left: `${x - 20}px`,
+                          top: `${y - 20}px`,
+                          zIndex: 1000,
+                        }}
+                        onClick={() => {
+                          console.log('Overlay button clicked:', greeting.userName, greeting.plantName);
+                          handleMarkerClick(greeting);
+                        }}
+                        onTouchStart={() => {
+                          console.log('Overlay touch:', greeting.userName);
+                          handleMarkerClick(greeting);
+                        }}
+                        title={`${greeting.userName} • Day ${greeting.day} • ${greeting.locationName}`}
+                      >
+                        <Leaf className="w-5 h-5 text-white" />
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </CardContent>
