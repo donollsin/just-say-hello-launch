@@ -37,7 +37,16 @@ export default function WorldMap() {
       if (!response.ok) {
         throw new Error('Failed to fetch map data');
       }
-      return response.json() as Promise<MapGreeting[]>;
+      const rawData = await response.json();
+      // Convert string coordinates to numbers
+      return rawData.map((greeting: any) => ({
+        ...greeting,
+        latitude: parseFloat(greeting.latitude),
+        longitude: parseFloat(greeting.longitude),
+        plantName: greeting.plant_name || `Plant ${greeting.plant_number}`,
+        userName: greeting.user_name || 'Anonymous',
+        userBio: greeting.user_bio
+      })) as MapGreeting[];
     }
   });
 
