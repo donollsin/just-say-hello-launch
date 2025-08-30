@@ -59,6 +59,7 @@ export default function WorldMap() {
   }, []);
 
   const handleMarkerClick = (greeting: MapGreeting) => {
+    console.log('Plant marker clicked:', greeting.plantName, greeting.userName);
     setSelectedGreeting(greeting);
     setIsDialogOpen(true);
     // Center map on clicked location
@@ -182,9 +183,14 @@ export default function WorldMap() {
                       key={greeting.id}
                       width={30}
                       anchor={[greeting.latitude, greeting.longitude]}
-                      onClick={() => handleMarkerClick(greeting)}
                     >
-                      <div className="relative group cursor-pointer">
+                      <div 
+                        className="relative group cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleMarkerClick(greeting);
+                        }}
+                      >
                         <div className="w-6 h-6 bg-green-600 rounded-full border-2 border-white shadow-lg flex items-center justify-center hover:scale-110 transition-transform">
                           <Leaf className="w-3 h-3 text-white" />
                         </div>
@@ -198,7 +204,7 @@ export default function WorldMap() {
                             {greeting.locationName}
                           </div>
                           <div className="text-xs text-sage/60">
-                            Day {greeting.day}
+                            Day {greeting.day} • {greeting.userName}
                           </div>
                         </div>
                       </div>
