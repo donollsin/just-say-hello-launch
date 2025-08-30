@@ -224,9 +224,9 @@ export default function WorldMap() {
             <div className="flex items-start space-x-3">
               <Users className="w-5 h-5 text-forest mt-0.5" />
               <div>
-                <h3 className="font-medium text-forest mb-1">Interactive Plant Map</h3>
+                <h3 className="font-medium text-forest mb-1">Plant Connection Stories</h3>
                 <p className="text-xs text-leaf/70 leading-relaxed">
-                  Press and hold on any green plant icon to see who shared it and explore their plant connection journey. 
+                  Click on any plant greeting card to see the full story and explore their plant connection journey. 
                   When you greet a plant, you can choose to share your location and join this global network of plant lovers.
                   Your exact location is approximate for privacy.
                 </p>
@@ -235,36 +235,6 @@ export default function WorldMap() {
           </CardContent>
         </Card>
 
-        {/* Test area for debugging */}
-        {mapData.length > 0 && (
-          <Card className="shadow-sm border-green-200 mt-4 bg-green-50">
-            <CardContent className="p-4">
-              <h3 className="font-medium text-green-800 mb-2">Test Plant Connection</h3>
-              <div className="space-y-2">
-                {mapData.slice(0, 3).map((greeting) => (
-                  <button
-                    key={greeting.id}
-                    onClick={() => {
-                      console.log('Test button clicked for:', greeting.userName);
-                      handleMarkerClick(greeting);
-                    }}
-                    className="w-full text-left p-3 bg-white rounded border hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center">
-                        <Leaf className="w-3 h-3 text-white" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-medium">{greeting.userName}</div>
-                        <div className="text-xs text-gray-600">{greeting.locationName} • Day {greeting.day}</div>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
       </div>
 
       {/* Interactive Plant Greeting Dialog */}
