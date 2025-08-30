@@ -1,7 +1,8 @@
 import { db } from "../lib/db";
 import { logger } from "../lib/logger";
-import { plantGreetings } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { plantGreetings, users } from "@shared/schema";
+import { eq, and, isNotNull, desc } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import type { InsertPlantGreeting, PlantGreeting } from "@shared/schema";
 
 export class GreetingsService {
@@ -51,23 +52,20 @@ export class GreetingsService {
 
   async getMapData(): Promise<any[]> {
     try {
-      // This joins plant greetings with user data for the map
-      return await db.query.plantGreetings.findMany({
-        where: (greetings, { and, isNotNull }) => and(
-          isNotNull(greetings.latitude),
-          isNotNull(greetings.longitude)
-        ),
-        with: {
-          user: {
-            columns: {
-              name: true,
-              bio: true,
-              id: true
-            }
-          }
-        },
-        orderBy: (greetings, { desc }) => [desc(greetings.createdAt)]
-      });
+      // Use raw SQL to avoid Drizzle relations issues
+      const result = await db.execute(sql`
+        SELECT 
+          pg.id, pg.day, pg.plant_number, pg.plant_name, 
+          pg.photo_path, pg.reflection, pg.latitude, pg.longitude, 
+          pg.location_name, pg.user_id, pg.created_at,
+          u.name as user_name, u.bio as user_bio
+        FROM plant_greetings pg
+        LEFT JOIN users u ON pg.user_id = u.id
+        WHERE pg.latitude IS NOT NULL AND pg.longitude IS NOT NULL
+        ORDER BY pg.created_at DESC
+      `);
+      
+      return result.rows;
     } catch (error) {
       logger.error("Failed to fetch map data", { error });
       throw new Error("Failed to fetch map data");
