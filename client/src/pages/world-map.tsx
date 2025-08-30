@@ -168,60 +168,50 @@ export default function WorldMap() {
                 </div>
               </div>
             ) : (
-              <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg">
-                {/* Base Map */}
-                <Map 
-                  height={500} 
-                  center={mapCenter} 
-                  zoom={mapZoom}
-                  onBoundsChanged={({ center, zoom }) => {
-                    setMapCenter(center);
-                    setMapZoom(zoom);
-                  }}
-                />
-                
-                {/* Overlay with clickable plant markers */}
-                <div className="absolute inset-0 pointer-events-none">
-                  {mapData.map((greeting) => {
-                    // Calculate pixel position for this lat/lng at current zoom/center
-                    const mapWidth = 500;
-                    const mapHeight = 500;
-                    
-                    // Simple conversion from lat/lng to pixels (approximate)
-                    const latRange = 180 / Math.pow(2, mapZoom - 1);
-                    const lngRange = 360 / Math.pow(2, mapZoom - 1);
-                    
-                    const x = ((greeting.longitude - mapCenter[1]) / lngRange + 0.5) * mapWidth;
-                    const y = ((mapCenter[0] - greeting.latitude) / latRange + 0.5) * mapHeight;
-                    
-                    // Only show markers that are within the visible map area
-                    if (x < -25 || x > mapWidth + 25 || y < -25 || y > mapHeight + 25) {
-                      return null;
-                    }
-                    
-                    return (
-                      <button
-                        key={greeting.id}
-                        className="absolute bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95 pointer-events-auto"
-                        style={{
-                          left: `${x - 20}px`,
-                          top: `${y - 20}px`,
-                          zIndex: 1000,
-                        }}
-                        onClick={() => {
-                          console.log('Overlay button clicked:', greeting.userName, greeting.plantName);
-                          handleMarkerClick(greeting);
-                        }}
-                        onTouchStart={() => {
-                          console.log('Overlay touch:', greeting.userName);
-                          handleMarkerClick(greeting);
-                        }}
-                        title={`${greeting.userName} • Day ${greeting.day} • ${greeting.locationName}`}
-                      >
-                        <Leaf className="w-5 h-5 text-white" />
-                      </button>
-                    );
-                  })}
+              <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg bg-gradient-to-b from-blue-50 to-green-50">
+                {/* Simple Grid-Based World Map View */}
+                <div className="w-full h-full relative">
+                  {/* World regions as background */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-100 via-green-50 to-blue-100 opacity-60"></div>
+                  <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyIiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KICA8L3N2Zz4=')] opacity-30"></div>
+                  
+                  {/* Plant greetings as clickable cards */}
+                  <div className="absolute inset-0 p-4 overflow-y-auto">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {mapData.map((greeting) => (
+                        <button
+                          key={greeting.id}
+                          onClick={() => {
+                            console.log('Card clicked:', greeting.userName, greeting.locationName);
+                            handleMarkerClick(greeting);
+                          }}
+                          className="bg-white/90 backdrop-blur-sm rounded-lg p-4 shadow-lg border border-sage/20 hover:shadow-xl hover:scale-105 transition-all duration-200 text-left group"
+                        >
+                          <div className="flex items-start space-x-3">
+                            <div className="w-10 h-10 bg-green-600 rounded-full border-2 border-white shadow-md flex items-center justify-center group-hover:bg-green-700 transition-colors">
+                              <Leaf className="w-5 h-5 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-medium text-forest text-sm truncate">
+                                {greeting.userName || 'Plant Lover'}
+                              </div>
+                              <div className="text-xs text-leaf/70 truncate">
+                                {greeting.locationName}
+                              </div>
+                              <div className="text-xs text-sage/60 mt-1">
+                                Day {greeting.day} • {greeting.createdAt ? new Date(greeting.createdAt).toLocaleDateString() : 'Recent'}
+                              </div>
+                              {greeting.reflection && (
+                                <div className="text-xs text-forest/60 mt-2 line-clamp-2">
+                                  "{greeting.reflection.substring(0, 80)}..."
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
