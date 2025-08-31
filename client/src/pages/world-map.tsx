@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Map } from "pigeon-maps";
+import { Map, Marker } from "pigeon-maps";
 import { ArrowLeft, MapPin, Leaf, Users, Globe, X, Calendar, MessageCircle, User, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -178,7 +178,6 @@ export default function WorldMap() {
               </div>
             ) : (
               <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg">
-                {/* Base Map */}
                 <Map 
                   height={500} 
                   center={mapCenter} 
@@ -187,64 +186,26 @@ export default function WorldMap() {
                     setMapCenter(center);
                     setMapZoom(zoom);
                   }}
-                />
-                
-                {/* Overlay with clickable plant markers */}
-                <div className="absolute inset-0 pointer-events-none">
-                  {mapData.map((greeting) => {
-                    // Get map container dimensions
-                    const mapWidth = 500;
-                    const mapHeight = 500;
-                    
-                    // Use pigeon-maps built-in coordinate conversion
-                    // This matches exactly how pigeon-maps converts lat/lng to pixels
-                    const zoom = mapZoom;
-                    const centerLat = mapCenter[0];
-                    const centerLng = mapCenter[1];
-                    
-                    // Web Mercator projection (same as pigeon-maps)
-                    const latToY = (lat: number) => {
-                      const latRad = (lat * Math.PI) / 180;
-                      return Math.log(Math.tan(Math.PI / 4 + latRad / 2));
-                    };
-                    
-                    const scale = Math.pow(2, zoom);
-                    const centerY = latToY(centerLat);
-                    const greetingY = latToY(greeting.latitude);
-                    
-                    // Calculate pixel positions
-                    const pixelX = ((greeting.longitude - centerLng) * scale * 256 / 360) + mapWidth / 2;
-                    const pixelY = ((centerY - greetingY) * scale * 256 / (2 * Math.PI)) + mapHeight / 2;
-                    
-                    // Only show markers that are within the visible map area
-                    if (pixelX < -25 || pixelX > mapWidth + 25 || pixelY < -25 || pixelY > mapHeight + 25) {
-                      return null;
-                    }
-                    
-                    return (
-                      <button
-                        key={greeting.id}
-                        className="absolute bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95 pointer-events-auto"
-                        style={{
-                          left: `${pixelX - 20}px`,
-                          top: `${pixelY - 20}px`,
-                          zIndex: 1000,
-                        }}
-                        onClick={() => {
-                          console.log('Overlay button clicked:', greeting.userName, greeting.plantName);
-                          handleMarkerClick(greeting);
-                        }}
-                        onTouchStart={() => {
-                          console.log('Overlay touch:', greeting.userName);
-                          handleMarkerClick(greeting);
-                        }}
+                  // Use OpenStreetMap tiles in English
+                  provider={(x, y, z) => {
+                    return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+                  }}
+                >
+                  {mapData.map((greeting) => (
+                    <Marker 
+                      key={greeting.id}
+                      anchor={[greeting.latitude, greeting.longitude]}
+                      onClick={() => handleMarkerClick(greeting)}
+                    >
+                      <div 
+                        className="bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95"
                         title={`${greeting.userName} • Day ${greeting.day} • ${greeting.locationName}`}
                       >
                         <Leaf className="w-5 h-5 text-white" />
-                      </button>
-                    );
-                  })}
-                </div>
+                      </div>
+                    </Marker>
+                  ))}
+                </Map>
               </div>
             )}
           </CardContent>
