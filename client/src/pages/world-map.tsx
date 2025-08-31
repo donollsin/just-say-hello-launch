@@ -190,19 +190,38 @@ export default function WorldMap() {
                   provider={(x, y, z) => {
                     return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
                   }}
+                  // Enable zooming and interaction
+                  minZoom={2}
+                  maxZoom={18}
+                  mouseEvents={true}
+                  touchEvents={true}
                 >
                   {mapData.map((greeting) => (
                     <Marker 
                       key={greeting.id}
                       anchor={[greeting.latitude, greeting.longitude]}
-                      onClick={() => handleMarkerClick(greeting)}
+                      onClick={() => {
+                        console.log('Marker clicked:', greeting.userName, greeting.plantName);
+                        handleMarkerClick(greeting);
+                      }}
                     >
-                      <div 
-                        className="bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95"
+                      <button 
+                        className="bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-green-400"
                         title={`${greeting.userName} • Day ${greeting.day} • ${greeting.locationName}`}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          console.log('Button clicked:', greeting.userName);
+                          handleMarkerClick(greeting);
+                        }}
+                        onTouchStart={(event) => {
+                          event.preventDefault();
+                          console.log('Touch started:', greeting.userName);
+                          handleMarkerClick(greeting);
+                        }}
                       >
                         <Leaf className="w-5 h-5 text-white" />
-                      </div>
+                      </button>
                     </Marker>
                   ))}
                 </Map>
