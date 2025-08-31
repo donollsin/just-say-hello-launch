@@ -88,7 +88,7 @@ export default function Home() {
                 }}
               />
               
-              <h1 className="font-nature text-3xl md:text-4xl lg:text-6xl font-bold text-forest mb-4">
+              <h1 className="font-nature text-4xl md:text-5xl lg:text-7xl font-bold text-forest mb-4">
                 EarthSong Movement
               </h1>
               <p className="text-lg text-leaf mb-8 leading-relaxed max-w-2xl mx-auto">
