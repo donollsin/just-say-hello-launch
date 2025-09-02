@@ -225,11 +225,11 @@ export default function Home() {
                 <Dialog open={isNotificationModalOpen} onOpenChange={setIsNotificationModalOpen}>
                   <DialogTrigger asChild>
                     <Button 
-                      className="bg-leaf hover:bg-leaf/90 text-white px-6 py-3 text-base font-semibold shadow-lg w-full"
+                      className="bg-leaf hover:bg-leaf/90 text-white px-4 py-4 text-sm sm:text-base font-semibold shadow-lg w-full h-auto leading-tight"
                       onTouchStart={handleTouchStart}
                     >
-                      <Bell className="w-5 h-5 mr-2" />
-                      🌿 Awaken Daily with the Plants — Join the Song of the Earth
+                      <Bell className="w-5 h-5 mr-2 flex-shrink-0" />
+                      <span className="text-left">🌿 Awaken Daily with the Plants — Join the Song of the Earth</span>
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="bg-earth border border-earth/60 max-w-md">
