@@ -214,6 +214,31 @@ export default function Rosemary() {
                 </Link>
               </div>
 
+              {/* Course Actions */}
+              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
+                <div className="grid gap-3">
+                  <Link href="/course-invitation">
+                    <Button 
+                      className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200"
+                      onTouchStart={handleTouchStart}
+                    >
+                      <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
+                      Discover Plant Wisdom Courses
+                    </Button>
+                  </Link>
+
+                  {/* Sign In Button - Show for non-authenticated users */}
+                  {!isAuthenticated && (
+                    <Link href="/login">
+                      <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full bg-white/70">
+                        <LogIn className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
+                        Course Student? Sign In Here
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              </div>
+
               {/* Community Actions */}
               <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                 <div className="grid md:grid-cols-2 gap-3">
@@ -236,12 +261,132 @@ export default function Rosemary() {
                   )}
                 </div>
               </div>
+
+              {/* Share Button */}
+              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
+                <Button 
+                  onClick={handleShare}
+                  variant="outline" 
+                  className="border-forest text-forest hover:bg-forest hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70"
+                >
+                  <Share2 className="w-5 h-5 mr-2" />
+                  Share EarthSong Movement
+                </Button>
+              </div>
+
+              {/* Daily Reminders Button */}
+              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
+                <Dialog open={isNotificationModalOpen} onOpenChange={setIsNotificationModalOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      className="bg-leaf hover:bg-leaf/90 text-white px-4 py-6 text-sm sm:text-base font-semibold shadow-lg w-full h-auto leading-relaxed"
+                      onTouchStart={handleTouchStart}
+                    >
+                      <div className="flex items-center justify-center w-full">
+                        <Bell className="w-5 h-5 mr-3 flex-shrink-0" />
+                        <span className="text-center flex-1">
+                          Awaken Daily with the Plants<br />
+                          Join the Song of the Earth
+                        </span>
+                      </div>
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="bg-earth border border-earth/60 max-w-md">
+                    <DialogHeader>
+                      <DialogTitle className="text-forest font-nature text-xl text-center">
+                        Awaken Daily with the Plants
+                      </DialogTitle>
+                      <DialogDescription className="text-leaf text-center leading-relaxed pt-4">
+                        Every day, people around the world pause to say hello to the plants.
+                        <br /><br />
+                        By turning on daily reminders, you'll be gently called to join this living ceremony — adding your voice to the great Song of the Earth.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="flex justify-center pt-4">
+                      <Button 
+                        onClick={handleEnableDailyReminders}
+                        className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-base font-semibold shadow-lg"
+                      >
+                        <Bell className="w-5 h-5 mr-2" />
+                        Enable Daily Reminders
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+
+              {/* Demo Access Active State */}
+              {membershipStatus.isDemoAccess && (
+                <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
+                  <div className="flex items-center justify-center space-x-2 mb-2">
+                    <Crown className="w-4 h-4 text-leaf" />
+                    <span className="text-sm font-medium text-leaf">Demo Access Active</span>
+                  </div>
+                  <p className="text-xs text-leaf text-center mb-3">
+                    You can now access community features. Join as a member for full benefits.
+                  </p>
+                  <div className="flex space-x-2">
+                    <Link href="/community" className="flex-1">
+                      <Button size="sm" className="w-full bg-forest hover:bg-forest/90 text-white">
+                        View Community
+                      </Button>
+                    </Link>
+                    <Link href="/membership" className="flex-1">
+                      <Button size="sm" variant="outline" className="w-full border-leaf text-leaf hover:bg-leaf hover:text-white bg-white/70">
+                        Upgrade
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Section - Reused from Home */}
+      {/* Journey Description Section */}
+      <section className="px-4 pb-8">
+        <div className="w-full">
+          <Card className="bg-earth border border-earth/60 shadow-xl">
+            <CardContent className="p-8">
+              <h3 className="text-2xl md:text-3xl font-nature font-semibold text-forest mb-6 text-center">
+                The EarthSong Plant Journey
+              </h3>
+              <div className="grid md:grid-cols-3 gap-6 text-center">
+                <div className="space-y-3">
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto">
+                    <Sprout className="w-8 h-8 text-forest" />
+                  </div>
+                  <h4 className="font-semibold text-forest">Connect</h4>
+                  <p className="text-sm text-leaf">
+                    Tune into your houseplants, garden friends, or community plants through daily greetings
+                  </p>
+                </div>
+                <div className="space-y-3">
+                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                    <Users className="w-8 h-8 text-green-600" />
+                  </div>
+                  <h4 className="font-semibold text-green-800">Share</h4>
+                  <p className="text-sm text-gray-700">
+                    Share experiences on our interactive world map and connect with plant lovers globally
+                  </p>
+                </div>
+                <div className="space-y-3">
+                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                    <Heart className="w-8 h-8 text-green-600" />
+                  </div>
+                  <h4 className="font-semibold text-green-800">Grow</h4>
+                  <p className="text-sm text-gray-700">
+                    Make your plant journey easy, deep, meaningful, and rich with our guided experience
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Features Section */}
       <section className="px-4 pb-12">
         <div className="max-w-full sm:max-w-6xl lg:max-w-7xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-nature font-bold text-forest text-center mb-8">
@@ -251,64 +396,134 @@ export default function Rosemary() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Gallery */}
             <Link href="/gallery">
-              <Card className="bg-earth border border-earth/60 hover:bg-sage/10 transition-colors cursor-pointer shadow-lg">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
                 <CardContent className="p-6 text-center">
                   <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Camera className="w-8 h-8 text-forest" />
+                    <Heart className="w-8 h-8 text-forest" />
                   </div>
-                  <h3 className="font-semibold text-forest mb-2">Your Garden Gallery</h3>
-                  <p className="text-sm text-leaf">
-                    View all your plant greeting photos and reflections in one beautiful gallery
-                  </p>
+                  <h3 className="font-nature text-lg font-semibold text-forest mb-2">Your Garden Gallery</h3>
+                  <p className="text-sm text-leaf">View your collection of plant connections and memories</p>
                 </CardContent>
               </Card>
             </Link>
 
             {/* World Map */}
             <Link href="/world-map">
-              <Card className="bg-earth border border-earth/60 hover:bg-sage/10 transition-colors cursor-pointer shadow-lg">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
                 <CardContent className="p-6 text-center">
                   <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Globe className="w-8 h-8 text-forest" />
                   </div>
-                  <h3 className="font-semibold text-forest mb-2">World Plant Map</h3>
-                  <p className="text-sm text-leaf">
-                    See plant connections from around the world and share your own location
-                  </p>
+                  <h3 className="font-nature text-lg font-semibold text-forest mb-2">World Plant Map</h3>
+                  <p className="text-sm text-leaf">Explore plant connections from around the globe</p>
                 </CardContent>
               </Card>
             </Link>
 
-            {/* Community */}
-            <Link href="/community">
-              <Card className="bg-earth border border-earth/60 hover:bg-sage/10 transition-colors cursor-pointer shadow-lg">
+            {/* Community Access - Members Only */}
+            {membershipStatus.isActive && (
+              <Link href="/community">
+                <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-amber-200 bg-gradient-to-br from-amber-50 to-yellow-50 h-full">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 relative">
+                      <Users className="w-8 h-8 text-amber-600" />
+                      <Crown className="w-4 h-4 text-amber-600 absolute -top-1 -right-1" />
+                    </div>
+                    <h3 className="font-nature text-lg font-semibold text-forest mb-2">Plant Community</h3>
+                    <p className="text-sm text-amber-700/80">Connect with fellow plant lovers worldwide</p>
+                    <span className="inline-block mt-2 px-2 py-1 bg-amber-200 text-xs font-medium text-amber-800 rounded-full">
+                      Member Access
+                    </span>
+                  </CardContent>
+                </Card>
+              </Link>
+            )}
+
+            {/* Plant Communication Calendar - Members Only */}
+            {membershipStatus.isActive && (
+              <Link href="/plant-calendar">
+                <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 h-full">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-16 h-16 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center mx-auto mb-4 relative">
+                      <Calendar className="w-8 h-8 text-white" />
+                      <Crown className="w-4 h-4 text-emerald-600 absolute -top-1 -right-1" />
+                    </div>
+                    <h3 className="font-nature text-lg font-semibold text-emerald-700 mb-2">Communication Calendar</h3>
+                    <p className="text-sm text-emerald-600/80">Schedule plant communication meetings</p>
+                    <span className="inline-block mt-2 px-2 py-1 bg-emerald-200 text-xs font-medium text-emerald-800 rounded-full">
+                      Member Access
+                    </span>
+                  </CardContent>
+                </Card>
+              </Link>
+            )}
+
+            {/* Support Mission */}
+            <Link href="/donate">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
                 <CardContent className="p-6 text-center">
                   <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Users className="w-8 h-8 text-forest" />
+                    <Gift className="w-8 h-8 text-forest" />
                   </div>
-                  <h3 className="font-semibold text-forest mb-2">Community Access</h3>
-                  <p className="text-sm text-leaf">
-                    Connect with other plant lovers and join the growing EarthSong community
-                  </p>
+                  <h3 className="font-nature text-lg font-semibold text-forest mb-2">Support Our Mission</h3>
+                  <p className="text-sm text-leaf">Help us grow the movement of plant connection</p>
                 </CardContent>
               </Card>
             </Link>
 
-            {/* Plant Calendar */}
-            <Link href="/plant-calendar">
-              <Card className="bg-earth border border-earth/60 hover:bg-sage/10 transition-colors cursor-pointer shadow-lg">
+            {/* Settings */}
+            <Link href="/settings">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
                 <CardContent className="p-6 text-center">
                   <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Calendar className="w-8 h-8 text-forest" />
+                    <Settings className="w-8 h-8 text-forest" />
                   </div>
-                  <h3 className="font-semibold text-forest mb-2">Plant Calendar</h3>
-                  <p className="text-sm text-leaf">
-                    Schedule and join plant communication sessions with other members
-                  </p>
+                  <h3 className="font-nature text-lg font-semibold text-forest mb-2">Settings</h3>
+                  <p className="text-sm text-leaf">Customize your experience and preferences</p>
                 </CardContent>
               </Card>
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section className="px-4 pb-12">
+        <div className="max-w-full sm:max-w-6xl lg:max-w-7xl mx-auto">
+          <Card className="bg-earth border-earth/60 shadow-lg">
+            <CardContent className="p-8 md:p-12">
+              <div className="text-center md:text-left">
+                <div className="flex items-center justify-center md:justify-start mb-6">
+                  <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center mr-4">
+                    <Leaf className="w-6 h-6 text-forest" />
+                  </div>
+                  <h3 className="font-nature text-2xl md:text-3xl lg:text-4xl font-semibold text-forest">About EarthSong</h3>
+                </div>
+                
+                <p className="text-base md:text-lg lg:text-xl text-leaf leading-relaxed mb-8 max-w-4xl">
+                  A movement rooted in attunement, reverence, and the sacred presence of the living world. 
+                  Through simple practices of connection, we remember our kinship with the plant kingdom.
+                </p>
+                
+                <div className="bg-white/50 rounded-lg p-6 border border-sage/30">
+                  <div className="flex items-center justify-center md:justify-start">
+                    <div className="w-16 h-16 bg-forest/10 rounded-full flex items-center justify-center mr-4">
+                      <Users className="w-8 h-8 text-forest" />
+                    </div>
+                    <div className="text-center md:text-left">
+                      <h4 className="font-nature text-xl font-semibold text-forest">Don Ollsin</h4>
+                      <p className="text-sm md:text-base text-leaf/80">
+                        Herbal Elder, Tree Whisperer
+                      </p>
+                      <p className="text-xs md:text-sm text-leaf/60">
+                        M.A. Environmental Education & Communication
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
