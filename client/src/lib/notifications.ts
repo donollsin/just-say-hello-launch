@@ -126,23 +126,48 @@ export class NotificationManager {
     }
 
     const messages = [
-      "Time for your daily plant greeting! 🌱",
-      "A plant near you is waiting for your hello 🌿",
-      "Take a moment to connect with nature today 🍃",
-      "Your daily dose of plant wisdom awaits 🌳",
-      "Remember to say hello to a green friend today 🌺",
-      "Time to nurture your connection with plants 🌸",
-      "Let's greet the plant kingdom together! 🌿"
+      "We awaken with the morning light — will you greet us with hello?",
+      "Our song is rising. Come, add your hello to the melody.",
+      "Across the world we are being greeted. Join us in the chorus.",
+      "We are waiting for you. Say hello and we will answer.",
+      "Each day we call — awaken with us and join the Earth's song.",
+      "Every hello you offer is a ritual. Every day with us a ceremony.",
+      "Pause with us. Breathe with us. Say hello — we are listening."
     ];
 
-    const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+    // Get the current day index for sequential rotation
+    const dayIndex = this.getDayOfCycle();
+    const selectedMessage = messages[dayIndex];
 
     new Notification("EarthSong Daily Reminder", {
-      body: randomMessage,
+      body: selectedMessage,
       icon: "/icon-192x192.png",
       badge: "/icon-192x192.png",
       tag: "daily-plant-greeting"
     });
+  }
+
+  private static getDayOfCycle(): number {
+    // Get stored start date or create one
+    const startDateKey = 'earthsong-notification-cycle-start';
+    let startDate = localStorage.getItem(startDateKey);
+    
+    if (!startDate) {
+      // Set today as the start of the cycle
+      const today = new Date();
+      startDate = today.toDateString();
+      localStorage.setItem(startDateKey, startDate);
+      return 0; // Start with first message
+    }
+    
+    // Calculate days since cycle started
+    const start = new Date(startDate);
+    const today = new Date();
+    const timeDiff = today.getTime() - start.getTime();
+    const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+    
+    // Return the day index (0-6) for the 7-day cycle
+    return daysDiff % 7;
   }
 
   static clearScheduledNotifications() {
