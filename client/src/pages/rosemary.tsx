@@ -1,0 +1,323 @@
+import { Link } from "wouter";
+import { NavigationHeader } from "@/components/navigation-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
+import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap, LogIn, Share2, Globe, Bell, Star, ExternalLink } from "lucide-react";
+import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
+import { useAuth } from "@/hooks/useAuth";
+import { useInfluencer } from "@/hooks/useInfluencer";
+import { NotificationManager } from "@/lib/notifications";
+import { useState } from "react";
+import logoImagePath from "@assets/2C0F8B31-1B80-4161-9256-3D6862B59E77_1754767415810.png";
+
+export default function Rosemary() {
+  const influencerConfig = useInfluencer();
+  const membershipStatus = getMembershipStatus();
+  const demoMembershipActive = localStorage.getItem('demoMembership') === 'active';
+  const { isOpen, startTutorial, closeTutorial, completeTutorial } = useOnboardingTutorial();
+  const { user, isAuthenticated, isActiveMember } = useAuth();
+  const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
+
+  const handleDemoAccess = () => {
+    enableDemoAccess();
+    window.location.href = '/community';
+  };
+
+  const handleEnableDailyReminders = async () => {
+    try {
+      const granted = await NotificationManager.requestPermission();
+      if (granted) {
+        NotificationManager.setPreferences({ enabled: true });
+        setIsNotificationModalOpen(false);
+        
+        // Show a confirmation
+        const confirmationModal = document.createElement('div');
+        confirmationModal.style.cssText = `
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
+          background: rgba(0,0,0,0.5); z-index: 1000; display: flex; 
+          align-items: center; justify-content: center; padding: 20px;
+        `;
+        
+        confirmationModal.innerHTML = `
+          <div style="background: white; padding: 25px; border-radius: 12px; max-width: 350px; text-align: center; border: 2px solid hsl(var(--primary));">
+            <div style="color: hsl(var(--primary)); font-size: 48px; margin-bottom: 15px;">🌱</div>
+            <h3 style="margin: 0 0 15px 0; color: hsl(var(--primary)); font-size: 18px;">Daily Reminders Enabled!</h3>
+            <p style="margin: 0 0 20px 0; color: #6b7280; font-size: 14px;">You'll receive gentle daily reminders to say hello to the plants. Your voice is now part of the Song of the Earth.</p>
+            <button onclick="this.closest('div').parentElement.remove()" style="background: hsl(var(--primary)); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 500;">Beautiful! ✨</button>
+          </div>
+        `;
+        
+        document.body.appendChild(confirmationModal);
+        setTimeout(() => confirmationModal.remove(), 5000);
+      } else {
+        alert('Please allow notifications in your browser settings to receive daily plant reminders.');
+      }
+    } catch (error) {
+      console.error('Error enabling notifications:', error);
+      alert('There was an issue setting up notifications. Please try again.');
+    }
+  };
+
+  const handleShare = async () => {
+    const shareText = `Join me in awakening humanity's conscious relationship with plants! 🌱 The EarthSong Movement connects plant lovers worldwide to honor plants as sentient beings.\n\nExperience plant connection at: ${window.location.origin}`;
+    
+    try {
+      // Try native sharing first (mobile devices)
+      if (navigator.share) {
+        await navigator.share({
+          title: 'EarthSong Movement - Plant Connection',
+          text: shareText,
+          url: window.location.origin
+        });
+        return;
+      }
+    } catch (error) {
+      console.log('Native sharing not available or cancelled');
+    }
+
+    // Fallback: Create shareable text and show modal
+    const shareModal = document.createElement('div');
+    shareModal.style.cssText = `
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
+      background: rgba(0,0,0,0.5); z-index: 1000; display: flex; 
+      align-items: center; justify-content: center; padding: 20px;
+    `;
+    
+    shareModal.innerHTML = `
+      <div style="background: white; padding: 20px; border-radius: 12px; max-width: 400px; text-align: center;">
+        <h3 style="margin: 0 0 15px 0; color: hsl(var(--primary));">Share EarthSong Movement</h3>
+        <textarea readonly style="width: 100%; height: 120px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; resize: none;">${shareText}</textarea>
+        <div style="margin-top: 15px;">
+          <button onclick="navigator.clipboard.writeText('${shareText.replace(/'/g, "\\'")}').then(() => alert('Copied to clipboard!')).catch(() => alert('Please copy the text manually'))" style="background: hsl(var(--primary)); color: white; border: none; padding: 8px 16px; border-radius: 6px; margin-right: 10px; cursor: pointer;">Copy Text</button>
+          <button onclick="this.closest('div').parentElement.remove()" style="background: #6b7280; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Close</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(shareModal);
+    shareModal.onclick = (e) => {
+      if (e.target === shareModal) shareModal.remove();
+    };
+  };
+
+  // iPad touch fix - ensure touch events work properly
+  const handleTouchStart = (e: React.TouchEvent) => {
+    // Prevent zoom on double tap for iOS devices
+    e.preventDefault();
+  };
+  
+  return (
+    <div className="min-h-screen bg-natural w-full">
+      <NavigationHeader />
+      
+      {/* Influencer Banner */}
+      <section className="px-4 pt-8 pb-6">
+        <div className="w-full">
+          <Card className="bg-forest border border-forest/60 shadow-xl text-white">
+            <CardContent className="p-8">
+              <div className="text-center">
+                {/* Avatar placeholder */}
+                <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Star className="w-10 h-10 text-white" />
+                </div>
+                
+                <h1 className="font-nature text-3xl md:text-4xl font-bold mb-2">
+                  {influencerConfig.displayName}
+                </h1>
+                <p className="text-white/90 text-lg">
+                  {influencerConfig.tagline}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Featured Course */}
+      <section className="px-4 pb-8">
+        <div className="w-full">
+          <Card className="bg-earth border border-earth/60 shadow-xl">
+            <CardContent className="p-8">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-forest/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <GraduationCap className="w-8 h-8 text-forest" />
+                </div>
+                
+                <h2 className="font-nature text-2xl md:text-3xl font-bold text-forest mb-4">
+                  Featured Course
+                </h2>
+                
+                <h3 className="text-xl font-semibold text-forest mb-4">
+                  {influencerConfig.featuredCourse.title}
+                </h3>
+                
+                <p className="text-leaf leading-relaxed mb-6 max-w-2xl mx-auto">
+                  {influencerConfig.featuredCourse.summary}
+                </p>
+                
+                <a 
+                  href={influencerConfig.featuredCourse.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button 
+                    className="bg-forest hover:bg-forest/90 text-white px-8 py-4 text-lg font-semibold shadow-lg transform hover:scale-105 transition-all duration-200"
+                  >
+                    <ExternalLink className="w-5 h-5 mr-2" />
+                    {influencerConfig.featuredCourse.ctaLabel}
+                  </Button>
+                </a>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Daily Plant Hello Section - Reused from Home */}
+      <section className="px-4 pb-12">
+        <div className="w-full">
+          <div className="block space-y-8">
+            {/* Logo and Text - Always centered on touch devices */}
+            <div className="text-center">
+              <img 
+                src={logoImagePath} 
+                alt="Just Say Hello to a Plant Today" 
+                className="w-64 h-64 mx-auto mb-6 drop-shadow-lg"
+                style={{
+                  mixBlendMode: 'multiply',
+                  filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.15))'
+                }}
+              />
+              
+              <h1 className="font-nature text-4xl md:text-5xl lg:text-7xl font-bold text-forest mb-4">
+                EarthSong Movement
+              </h1>
+              <p className="text-lg text-leaf mb-8 leading-relaxed max-w-2xl mx-auto">
+                Collectively awakening humanity's conscious relationship with plants and connecting with a community of other plant lovers who honour plants as sentient beings.
+              </p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="space-y-4">
+              {/* Primary Action */}
+              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
+                <Link href="/plant-experience">
+                  <Button 
+                    className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-8 py-4 text-base sm:text-lg md:text-xl font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200"
+                    onTouchStart={handleTouchStart}
+                  >
+                    <Sprout className="w-4 h-4 sm:w-6 sm:h-6 mr-2 sm:mr-3" />
+                    Plant Connection Experience
+                  </Button>
+                </Link>
+              </div>
+
+              {/* Community Actions */}
+              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
+                <div className="grid md:grid-cols-2 gap-3">
+                  <Link href="/membership">
+                    <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70">
+                      <Users className="w-5 h-5 mr-2" />
+                      Join Community
+                    </Button>
+                  </Link>
+                  
+                  {/* Demo Access for Testers */}
+                  {!membershipStatus.isActive && !membershipStatus.isDemoAccess && (
+                    <Button 
+                      onClick={handleDemoAccess}
+                      className="bg-leaf hover:bg-leaf/90 text-white px-6 py-3 text-base font-semibold shadow-lg w-full"
+                    >
+                      <Crown className="w-5 h-5 mr-2" />
+                      Try Demo
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section - Reused from Home */}
+      <section className="px-4 pb-12">
+        <div className="max-w-full sm:max-w-6xl lg:max-w-7xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-nature font-bold text-forest text-center mb-8">
+            Explore Your Plant Connection Tools
+          </h2>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Gallery */}
+            <Link href="/gallery">
+              <Card className="bg-earth border border-earth/60 hover:bg-sage/10 transition-colors cursor-pointer shadow-lg">
+                <CardContent className="p-6 text-center">
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Camera className="w-8 h-8 text-forest" />
+                  </div>
+                  <h3 className="font-semibold text-forest mb-2">Your Garden Gallery</h3>
+                  <p className="text-sm text-leaf">
+                    View all your plant greeting photos and reflections in one beautiful gallery
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* World Map */}
+            <Link href="/world-map">
+              <Card className="bg-earth border border-earth/60 hover:bg-sage/10 transition-colors cursor-pointer shadow-lg">
+                <CardContent className="p-6 text-center">
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Globe className="w-8 h-8 text-forest" />
+                  </div>
+                  <h3 className="font-semibold text-forest mb-2">World Plant Map</h3>
+                  <p className="text-sm text-leaf">
+                    See plant connections from around the world and share your own location
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* Community */}
+            <Link href="/community">
+              <Card className="bg-earth border border-earth/60 hover:bg-sage/10 transition-colors cursor-pointer shadow-lg">
+                <CardContent className="p-6 text-center">
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Users className="w-8 h-8 text-forest" />
+                  </div>
+                  <h3 className="font-semibold text-forest mb-2">Community Access</h3>
+                  <p className="text-sm text-leaf">
+                    Connect with other plant lovers and join the growing EarthSong community
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* Plant Calendar */}
+            <Link href="/plant-calendar">
+              <Card className="bg-earth border border-earth/60 hover:bg-sage/10 transition-colors cursor-pointer shadow-lg">
+                <CardContent className="p-6 text-center">
+                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Calendar className="w-8 h-8 text-forest" />
+                  </div>
+                  <h3 className="font-semibold text-forest mb-2">Plant Calendar</h3>
+                  <p className="text-sm text-leaf">
+                    Schedule and join plant communication sessions with other members
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Tutorial Component */}
+      <OnboardingTutorial 
+        isOpen={isOpen} 
+        onClose={closeTutorial}
+        onComplete={completeTutorial}
+      />
+    </div>
+  );
+}

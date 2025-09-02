@@ -26,6 +26,7 @@ import CourseEnrollment from "@/pages/course-enrollment";
 import CourseLessons from "@/pages/course-lessons";
 import LessonDiscussions from "@/pages/lesson-discussions";
 import CreatePassword from "@/pages/create-password";
+import Rosemary from "@/pages/rosemary";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -56,6 +57,7 @@ function Router() {
       <Route path="/course-lessons" component={CourseLessons} />
       <Route path="/lessons/:lessonId/discussions" component={LessonDiscussions} />
       <Route path="/create-password" component={CreatePassword} />
+      <Route path="/rosemary" component={Rosemary} />
       <Route component={NotFound} />
     </Switch>
   );
