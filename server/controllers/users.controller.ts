@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { usersService } from "../services/users.service";
 import { registerUserSchema, loginUserSchema } from "@shared/schema";
 import { logger } from "../lib/logger";
+import { emailService } from "../services/email.service.js";
 
 export class UsersController {
   async register(req: Request, res: Response) {
@@ -18,6 +19,10 @@ export class UsersController {
       
       // Set session
       req.session.userId = user.id;
+      
+      // Send welcome email (don't wait for it to complete)
+      emailService.sendWelcomeEmail(user.email, user.name)
+        .catch(error => logger.error("Failed to send welcome email", { userId: user.id, error }));
       
       // Don't return password hash
       const { passwordHash, ...userWithoutPassword } = user;

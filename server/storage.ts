@@ -335,6 +335,11 @@ export class DatabaseStorage implements IStorage {
       .orderBy(plantCalendarSlots.date, plantCalendarSlots.timeSlot);
   }
 
+  async getCalendarSlotById(id: number): Promise<PlantCalendarSlot | undefined> {
+    const [slot] = await db.select().from(plantCalendarSlots).where(eq(plantCalendarSlots.id, id));
+    return slot || undefined;
+  }
+
   async createCalendarSlot(insertSlot: InsertPlantCalendarSlot): Promise<PlantCalendarSlot> {
     const [slot] = await db
       .insert(plantCalendarSlots)

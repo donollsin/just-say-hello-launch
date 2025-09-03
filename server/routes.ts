@@ -24,6 +24,7 @@ import {
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import bcrypt from "bcryptjs";
 import Stripe from "stripe";
+import { emailService } from "./services/email.service.js";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -342,7 +343,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/comments', async (req, res) => {
+  app.post('/api/comments', requireAuth, async (req, res) => {
     try {
       const { greetingId, content } = req.body;
       
@@ -350,15 +351,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
-      // For demo purposes, use a fixed user ID (member)
-      // In a real app, you'd get this from authentication
-      const userId = 14; // Sarah Chen (active member)
+      const userId = req.session.userId!; // From requireAuth middleware
       
+      // Get the plant greeting and its author to send notification email
+      const greeting = await storage.getPlantGreeting(parseInt(greetingId));
+      if (!greeting) {
+        return res.status(404).json({ error: 'Plant greeting not found' });
+      }
+
+      // Get the author and commenter info
+      const [greetingAuthor, commenter] = await Promise.all([
+        storage.getUserById(greeting.userId!),
+        storage.getUserById(userId)
+      ]);
+
       const comment = await storage.createComment({
         greetingId: parseInt(greetingId),
         userId,
         content: content.trim()
       });
+
+      // Send notification email to the greeting author (if different from commenter)
+      if (greetingAuthor && commenter && greetingAuthor.id !== commenter.id) {
+        emailService.sendCommentNotificationEmail(
+          greetingAuthor.email,
+          greetingAuthor.name,
+          commenter.name,
+          greeting.reflection || 'plant greeting',
+          content.trim()
+        ).catch(error => 
+          console.error('Failed to send comment notification email:', error)
+        );
+      }
 
       res.json(comment);
     } catch (error: any) {
@@ -852,14 +876,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const confirmation = await storage.confirmMeeting(confirmationData);
       
-      // In a real app, here you would:
-      // 1. Send email confirmation with meeting link to both parties
-      // 2. Schedule reminder notifications for meeting day
-      // 3. Add calendar events to their personal calendars
+      // Get the slot details for the email
+      const slot = await storage.getCalendarSlotById(confirmationData.slotId);
+      if (slot) {
+        // Send confirmation email to the participant
+        emailService.sendMeetingConfirmationEmail(
+          confirmationData.participantEmail,
+          confirmationData.participantName,
+          slot.hostName,
+          slot.date,
+          slot.timeSlot,
+          slot.topic,
+          slot.meetingLink || undefined
+        ).catch(error => 
+          console.error('Failed to send meeting confirmation email:', error)
+        );
+      }
       
       res.status(201).json({
         ...confirmation,
-        message: "Meeting confirmed! Both parties will receive email confirmations and day-of reminders."
+        message: "Meeting confirmed! Email confirmation sent to participant."
       });
     } catch (error) {
       console.error('Error confirming meeting:', error);
