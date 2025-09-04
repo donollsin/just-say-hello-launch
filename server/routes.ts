@@ -258,14 +258,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/login", async (req, res) => {
     try {
+      console.log("🔐 Login attempt:", req.body.email);
       const validatedData = loginUserSchema.parse(req.body);
+      console.log("📝 Validated data:", validatedData);
+      
       const user = await authenticateUser(validatedData.email, validatedData.password);
+      console.log("👤 Authentication result:", user ? "SUCCESS" : "FAILED");
       
       if (!user) {
+        console.log("❌ Authentication failed for:", validatedData.email);
         return res.status(401).json({ error: "Invalid email or password" });
       }
 
       req.session.userId = user.id;
+      console.log("✅ Session set for user:", user.id);
       res.json({ 
         user: { 
           id: user.id, 
@@ -276,7 +282,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } 
       });
     } catch (error: any) {
-      console.error("Error logging in:", error);
+      console.error("💥 Error logging in:", error);
       res.status(400).json({ error: "Login failed" });
     }
   });
