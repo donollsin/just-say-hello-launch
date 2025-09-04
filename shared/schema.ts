@@ -396,3 +396,123 @@ export type LessonDiscussion = typeof lessonDiscussions.$inferSelect;
 export type InsertLessonDiscussion = z.infer<typeof insertLessonDiscussionSchema>;
 export type StudentProgress = typeof studentProgress.$inferSelect;
 export type InsertStudentProgress = z.infer<typeof insertStudentProgressSchema>;
+
+// Podcast Management Tables for Creator Dashboard
+
+// Podcast guests database for outreach and partnership management
+export const podcastGuests = pgTable("podcast_guests", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }),
+  website: varchar("website", { length: 500 }),
+  bio: text("bio"),
+  expertise: text("expertise"), // Areas of expertise (comma-separated or JSON)
+  socialLinks: text("social_links"), // JSON object for social media links
+  contactSource: varchar("contact_source", { length: 100 }), // Where we found their contact info
+  status: varchar("status", { length: 50 }).default("prospect"), // prospect, contacted, scheduled, recorded, published
+  priority: varchar("priority", { length: 20 }).default("medium"), // high, medium, low
+  notes: text("notes"), // Strategic notes about the guest
+  partnershipPotential: varchar("partnership_potential", { length: 50 }).default("unknown"), // high, medium, low, none, unknown
+  customAppIdea: text("custom_app_idea"), // Notes about potential custom app version for them
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_podcast_guests_status").on(table.status),
+  index("idx_podcast_guests_priority").on(table.priority),
+  index("idx_podcast_guests_partnership_potential").on(table.partnershipPotential),
+  index("idx_podcast_guests_created_at").on(table.createdAt),
+]);
+
+// Outreach campaigns and email sequences
+export const outreachCampaigns = pgTable("outreach_campaigns", {
+  id: serial("id").primaryKey(),
+  guestId: integer("guest_id").references(() => podcastGuests.id, { onDelete: "cascade" }).notNull(),
+  campaignType: varchar("campaign_type", { length: 50 }).notNull(), // initial_contact, follow_up, partnership_offer, etc.
+  subject: varchar("subject", { length: 255 }).notNull(),
+  emailTemplate: text("email_template").notNull(),
+  personalizedMessage: text("personalized_message"), // Customized version for this specific guest
+  sentAt: timestamp("sent_at"),
+  openedAt: timestamp("opened_at"),
+  respondedAt: timestamp("responded_at"),
+  response: text("response"), // Their actual response
+  responseType: varchar("response_type", { length: 50 }), // positive, negative, neutral, no_response
+  followUpScheduled: timestamp("follow_up_scheduled"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_outreach_campaigns_guest_id").on(table.guestId),
+  index("idx_outreach_campaigns_sent_at").on(table.sentAt),
+  index("idx_outreach_campaigns_response_type").on(table.responseType),
+  index("idx_outreach_campaigns_follow_up").on(table.followUpScheduled),
+]);
+
+// Podcast episodes and recordings
+export const podcastEpisodes = pgTable("podcast_episodes", {
+  id: serial("id").primaryKey(),
+  guestId: integer("guest_id").references(() => podcastGuests.id),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  scheduledDate: timestamp("scheduled_date"),
+  recordedDate: timestamp("recorded_date"),
+  publishDate: timestamp("publish_date"),
+  duration: integer("duration"), // Length in minutes
+  recordingUrl: varchar("recording_url", { length: 500 }),
+  publishUrl: varchar("publish_url", { length: 500 }), // Where it's published
+  showNotes: text("show_notes"),
+  keyTakeaways: text("key_takeaways"), // For community content
+  followUpActions: text("follow_up_actions"), // Post-recording tasks
+  status: varchar("status", { length: 50 }).default("planned"), // planned, scheduled, recorded, edited, published
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_podcast_episodes_guest_id").on(table.guestId),
+  index("idx_podcast_episodes_status").on(table.status),
+  index("idx_podcast_episodes_scheduled_date").on(table.scheduledDate),
+  index("idx_podcast_episodes_publish_date").on(table.publishDate),
+]);
+
+// Insert schemas for podcast management
+export const insertPodcastGuestSchema = createInsertSchema(podcastGuests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertOutreachCampaignSchema = createInsertSchema(outreachCampaigns).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPodcastEpisodeSchema = createInsertSchema(podcastEpisodes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Relations for podcast management
+export const podcastGuestsRelations = relations(podcastGuests, ({ many }) => ({
+  outreachCampaigns: many(outreachCampaigns),
+  episodes: many(podcastEpisodes),
+}));
+
+export const outreachCampaignsRelations = relations(outreachCampaigns, ({ one }) => ({
+  guest: one(podcastGuests, {
+    fields: [outreachCampaigns.guestId],
+    references: [podcastGuests.id],
+  }),
+}));
+
+export const podcastEpisodesRelations = relations(podcastEpisodes, ({ one }) => ({
+  guest: one(podcastGuests, {
+    fields: [podcastEpisodes.guestId],
+    references: [podcastGuests.id],
+  }),
+}));
+
+// Types for podcast management
+export type PodcastGuest = typeof podcastGuests.$inferSelect;
+export type InsertPodcastGuest = z.infer<typeof insertPodcastGuestSchema>;
+export type OutreachCampaign = typeof outreachCampaigns.$inferSelect;
+export type InsertOutreachCampaign = z.infer<typeof insertOutreachCampaignSchema>;
+export type PodcastEpisode = typeof podcastEpisodes.$inferSelect;
+export type InsertPodcastEpisode = z.infer<typeof insertPodcastEpisodeSchema>;

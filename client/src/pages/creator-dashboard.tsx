@@ -1,0 +1,456 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { 
+  ArrowLeft, 
+  Plus, 
+  Search, 
+  Filter, 
+  MoreVertical, 
+  User, 
+  Mail, 
+  Calendar, 
+  TrendingUp,
+  FileText,
+  Settings,
+  Target
+} from "lucide-react";
+import { NavigationHeader } from "@/components/navigation-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
+
+interface PodcastGuest {
+  id: number;
+  name: string;
+  email?: string;
+  website?: string;
+  bio?: string;
+  expertise?: string;
+  status: string;
+  priority: string;
+  partnershipPotential: string;
+  customAppIdea?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+interface OutreachCampaign {
+  id: number;
+  guestId: number;
+  campaignType: string;
+  subject: string;
+  sentAt?: string;
+  responseType?: string;
+  followUpScheduled?: string;
+}
+
+interface PodcastEpisode {
+  id: number;
+  guestId?: number;
+  title: string;
+  scheduledDate?: string;
+  status: string;
+  duration?: number;
+}
+
+export default function CreatorDashboard() {
+  const [, setLocation] = useLocation();
+  const { user, isAuthenticated } = useAuth();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  // Fetch podcast guests
+  const { data: guests = [], isLoading: guestsLoading } = useQuery<PodcastGuest[]>({
+    queryKey: ['/api/podcast-guests'],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch outreach campaigns
+  const { data: campaigns = [] } = useQuery<OutreachCampaign[]>({
+    queryKey: ['/api/outreach-campaigns'],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch podcast episodes
+  const { data: episodes = [] } = useQuery<PodcastEpisode[]>({
+    queryKey: ['/api/podcast-episodes'],
+    enabled: isAuthenticated,
+  });
+
+  // Redirect if not authenticated or not admin
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setLocation("/login");
+      return;
+    }
+    // For now, any authenticated user can access. Later you might want admin-only access
+  }, [isAuthenticated, setLocation]);
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  // Filter guests based on search and status
+  const filteredGuests = guests.filter(guest => {
+    const matchesSearch = guest.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         guest.expertise?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         guest.email?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === "all" || guest.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  // Stats calculations
+  const stats = {
+    totalGuests: guests.length,
+    prospects: guests.filter(g => g.status === "prospect").length,
+    contacted: guests.filter(g => g.status === "contacted").length,
+    scheduled: guests.filter(g => g.status === "scheduled").length,
+    highPriority: guests.filter(g => g.priority === "high").length,
+    partnershipPotential: guests.filter(g => g.partnershipPotential === "high").length,
+  };
+
+  const getStatusBadge = (status: string) => {
+    const colors = {
+      prospect: "bg-gray-100 text-gray-800",
+      contacted: "bg-blue-100 text-blue-800", 
+      scheduled: "bg-green-100 text-green-800",
+      recorded: "bg-purple-100 text-purple-800",
+      published: "bg-indigo-100 text-indigo-800"
+    };
+    return colors[status as keyof typeof colors] || "bg-gray-100 text-gray-800";
+  };
+
+  const getPriorityBadge = (priority: string) => {
+    const colors = {
+      high: "bg-red-100 text-red-800",
+      medium: "bg-yellow-100 text-yellow-800",
+      low: "bg-green-100 text-green-800"
+    };
+    return colors[priority as keyof typeof colors] || "bg-gray-100 text-gray-800";
+  };
+
+  return (
+    <div className="min-h-screen bg-natural">
+      <NavigationHeader />
+      
+      <div className="max-w-7xl mx-auto px-4 py-6">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center space-x-4">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation("/")}
+              className="text-forest hover:bg-forest/10"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to App
+            </Button>
+            <h1 className="font-nature text-2xl font-bold text-forest">Creator Dashboard</h1>
+          </div>
+          <Button className="bg-forest hover:bg-forest/90 text-white">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Guest
+          </Button>
+        </div>
+
+        {/* Stats Overview */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-forest/60">Total Guests</p>
+                  <p className="text-2xl font-bold text-forest">{stats.totalGuests}</p>
+                </div>
+                <User className="w-8 h-8 text-forest/60" />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-forest/60">Prospects</p>
+                  <p className="text-2xl font-bold text-forest">{stats.prospects}</p>
+                </div>
+                <Target className="w-8 h-8 text-forest/60" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-forest/60">Contacted</p>
+                  <p className="text-2xl font-bold text-forest">{stats.contacted}</p>
+                </div>
+                <Mail className="w-8 h-8 text-forest/60" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-forest/60">Scheduled</p>
+                  <p className="text-2xl font-bold text-forest">{stats.scheduled}</p>
+                </div>
+                <Calendar className="w-8 h-8 text-forest/60" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-forest/60">High Priority</p>
+                  <p className="text-2xl font-bold text-forest">{stats.highPriority}</p>
+                </div>
+                <TrendingUp className="w-8 h-8 text-forest/60" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-forest/60">Partnership Potential</p>
+                  <p className="text-2xl font-bold text-forest">{stats.partnershipPotential}</p>
+                </div>
+                <Settings className="w-8 h-8 text-forest/60" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content */}
+        <Tabs defaultValue="guests" className="space-y-6">
+          <TabsList className="bg-white border border-forest/20">
+            <TabsTrigger value="guests">Guest Management</TabsTrigger>
+            <TabsTrigger value="outreach">Outreach Campaigns</TabsTrigger>
+            <TabsTrigger value="episodes">Episodes</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          </TabsList>
+
+          {/* Guest Management Tab */}
+          <TabsContent value="guests">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="font-nature text-xl text-forest">Guest Management</CardTitle>
+                  <div className="flex items-center space-x-2">
+                    <div className="relative">
+                      <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-forest/60" />
+                      <Input
+                        placeholder="Search guests..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10 w-64"
+                      />
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <Filter className="w-4 h-4 mr-2" />
+                          Filter
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => setStatusFilter("all")}>
+                          All Status
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter("prospect")}>
+                          Prospects
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter("contacted")}>
+                          Contacted
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter("scheduled")}>
+                          Scheduled
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {guestsLoading ? (
+                  <div className="text-center py-8">
+                    <p className="text-forest/60">Loading guests...</p>
+                  </div>
+                ) : filteredGuests.length === 0 ? (
+                  <div className="text-center py-8">
+                    <p className="text-forest/60 mb-4">No guests found matching your criteria</p>
+                    <Button className="bg-forest hover:bg-forest/90 text-white">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Your First Guest
+                    </Button>
+                  </div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Expertise</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Priority</TableHead>
+                        <TableHead>Partnership</TableHead>
+                        <TableHead>Custom App</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredGuests.map((guest) => (
+                        <TableRow key={guest.id}>
+                          <TableCell>
+                            <div>
+                              <div className="font-medium text-forest">{guest.name}</div>
+                              {guest.email && (
+                                <div className="text-sm text-forest/60">{guest.email}</div>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm text-forest/80 max-w-xs truncate">
+                              {guest.expertise || "Not specified"}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getStatusBadge(guest.status)}>
+                              {guest.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getPriorityBadge(guest.priority)}>
+                              {guest.priority}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge 
+                              className={
+                                guest.partnershipPotential === "high" 
+                                  ? "bg-green-100 text-green-800"
+                                  : guest.partnershipPotential === "medium"
+                                  ? "bg-yellow-100 text-yellow-800"
+                                  : "bg-gray-100 text-gray-800"
+                              }
+                            >
+                              {guest.partnershipPotential}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {guest.customAppIdea ? (
+                              <Badge className="bg-purple-100 text-purple-800">
+                                Planned
+                              </Badge>
+                            ) : (
+                              <span className="text-forest/60 text-sm">None</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <MoreVertical className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent>
+                                <DropdownMenuItem>View Details</DropdownMenuItem>
+                                <DropdownMenuItem>Send Email</DropdownMenuItem>
+                                <DropdownMenuItem>Schedule Episode</DropdownMenuItem>
+                                <DropdownMenuItem>Edit Guest</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Outreach Campaigns Tab */}
+          <TabsContent value="outreach">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-nature text-xl text-forest">Email Outreach Campaigns</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <FileText className="w-12 h-12 text-forest/60 mx-auto mb-4" />
+                  <p className="text-forest/60 mb-4">Outreach campaigns will be displayed here</p>
+                  <Button className="bg-forest hover:bg-forest/90 text-white">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create Campaign
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Episodes Tab */}
+          <TabsContent value="episodes">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-nature text-xl text-forest">Podcast Episodes</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <Calendar className="w-12 h-12 text-forest/60 mx-auto mb-4" />
+                  <p className="text-forest/60 mb-4">Podcast episodes will be displayed here</p>
+                  <Button className="bg-forest hover:bg-forest/90 text-white">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Schedule Episode
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-nature text-xl text-forest">Analytics & Insights</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <TrendingUp className="w-12 h-12 text-forest/60 mx-auto mb-4" />
+                  <p className="text-forest/60 mb-4">Analytics and insights will be displayed here</p>
+                  <p className="text-sm text-forest/50">Track outreach success rates, response times, and partnership conversions</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

@@ -19,7 +19,10 @@ import {
   insertCourseSchema,
   insertLessonSchema,
   insertCourseEnrollmentSchema,
-  insertLessonDiscussionSchema
+  insertLessonDiscussionSchema,
+  insertPodcastGuestSchema,
+  insertOutreachCampaignSchema,
+  insertPodcastEpisodeSchema
 } from "@shared/schema";
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import bcrypt from "bcryptjs";
@@ -1233,6 +1236,192 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating discussion post:", error);
       res.status(400).json({ error: "Invalid discussion data" });
+    }
+  });
+
+  // ========================================
+  // Podcast Management API - Creator Dashboard
+  // ========================================
+
+  // Podcast Guests Management
+  app.get("/api/podcast-guests", requireAuth, async (req, res) => {
+    try {
+      const guests = await storage.getAllPodcastGuests();
+      res.json(guests);
+    } catch (error) {
+      console.error("Error fetching podcast guests:", error);
+      res.status(500).json({ error: "Failed to fetch podcast guests" });
+    }
+  });
+
+  app.get("/api/podcast-guests/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid guest ID" });
+      }
+
+      const guest = await storage.getPodcastGuestById(id);
+      if (!guest) {
+        return res.status(404).json({ error: "Guest not found" });
+      }
+
+      res.json(guest);
+    } catch (error) {
+      console.error("Error fetching podcast guest:", error);
+      res.status(500).json({ error: "Failed to fetch podcast guest" });
+    }
+  });
+
+  app.post("/api/podcast-guests", requireAuth, async (req, res) => {
+    try {
+      const validatedData = insertPodcastGuestSchema.parse(req.body);
+      const guest = await storage.createPodcastGuest(validatedData);
+      res.json(guest);
+    } catch (error) {
+      console.error("Error creating podcast guest:", error);
+      res.status(400).json({ error: "Invalid guest data" });
+    }
+  });
+
+  app.put("/api/podcast-guests/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid guest ID" });
+      }
+
+      const validatedData = insertPodcastGuestSchema.partial().parse(req.body);
+      const guest = await storage.updatePodcastGuest(id, validatedData);
+      res.json(guest);
+    } catch (error) {
+      console.error("Error updating podcast guest:", error);
+      res.status(400).json({ error: "Invalid guest data" });
+    }
+  });
+
+  app.delete("/api/podcast-guests/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid guest ID" });
+      }
+
+      await storage.deletePodcastGuest(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting podcast guest:", error);
+      res.status(500).json({ error: "Failed to delete podcast guest" });
+    }
+  });
+
+  // Outreach Campaigns Management
+  app.get("/api/outreach-campaigns", requireAuth, async (req, res) => {
+    try {
+      const campaigns = await storage.getOutreachCampaigns();
+      res.json(campaigns);
+    } catch (error) {
+      console.error("Error fetching outreach campaigns:", error);
+      res.status(500).json({ error: "Failed to fetch outreach campaigns" });
+    }
+  });
+
+  app.get("/api/outreach-campaigns/guest/:guestId", requireAuth, async (req, res) => {
+    try {
+      const guestId = parseInt(req.params.guestId);
+      if (isNaN(guestId)) {
+        return res.status(400).json({ error: "Invalid guest ID" });
+      }
+
+      const campaigns = await storage.getOutreachCampaignsByGuest(guestId);
+      res.json(campaigns);
+    } catch (error) {
+      console.error("Error fetching campaigns by guest:", error);
+      res.status(500).json({ error: "Failed to fetch campaigns" });
+    }
+  });
+
+  app.post("/api/outreach-campaigns", requireAuth, async (req, res) => {
+    try {
+      const validatedData = insertOutreachCampaignSchema.parse(req.body);
+      const campaign = await storage.createOutreachCampaign(validatedData);
+      res.json(campaign);
+    } catch (error) {
+      console.error("Error creating outreach campaign:", error);
+      res.status(400).json({ error: "Invalid campaign data" });
+    }
+  });
+
+  app.put("/api/outreach-campaigns/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid campaign ID" });
+      }
+
+      const validatedData = insertOutreachCampaignSchema.partial().parse(req.body);
+      const campaign = await storage.updateOutreachCampaign(id, validatedData);
+      res.json(campaign);
+    } catch (error) {
+      console.error("Error updating outreach campaign:", error);
+      res.status(400).json({ error: "Invalid campaign data" });
+    }
+  });
+
+  // Podcast Episodes Management
+  app.get("/api/podcast-episodes", requireAuth, async (req, res) => {
+    try {
+      const episodes = await storage.getAllPodcastEpisodes();
+      res.json(episodes);
+    } catch (error) {
+      console.error("Error fetching podcast episodes:", error);
+      res.status(500).json({ error: "Failed to fetch podcast episodes" });
+    }
+  });
+
+  app.get("/api/podcast-episodes/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid episode ID" });
+      }
+
+      const episode = await storage.getPodcastEpisodeById(id);
+      if (!episode) {
+        return res.status(404).json({ error: "Episode not found" });
+      }
+
+      res.json(episode);
+    } catch (error) {
+      console.error("Error fetching podcast episode:", error);
+      res.status(500).json({ error: "Failed to fetch podcast episode" });
+    }
+  });
+
+  app.post("/api/podcast-episodes", requireAuth, async (req, res) => {
+    try {
+      const validatedData = insertPodcastEpisodeSchema.parse(req.body);
+      const episode = await storage.createPodcastEpisode(validatedData);
+      res.json(episode);
+    } catch (error) {
+      console.error("Error creating podcast episode:", error);
+      res.status(400).json({ error: "Invalid episode data" });
+    }
+  });
+
+  app.put("/api/podcast-episodes/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid episode ID" });
+      }
+
+      const validatedData = insertPodcastEpisodeSchema.partial().parse(req.body);
+      const episode = await storage.updatePodcastEpisode(id, validatedData);
+      res.json(episode);
+    } catch (error) {
+      console.error("Error updating podcast episode:", error);
+      res.status(400).json({ error: "Invalid episode data" });
     }
   });
 

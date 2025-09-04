@@ -24,7 +24,13 @@ import {
   LessonDiscussion,
   InsertLessonDiscussion,
   StudentProgress,
-  InsertStudentProgress
+  InsertStudentProgress,
+  PodcastGuest,
+  InsertPodcastGuest,
+  OutreachCampaign,
+  InsertOutreachCampaign,
+  PodcastEpisode,
+  InsertPodcastEpisode
 } from "@shared/schema";
 import { db } from "./db";
 import { 
@@ -40,7 +46,10 @@ import {
   lessons,
   courseEnrollments,
   lessonDiscussions,
-  studentProgress
+  studentProgress,
+  podcastGuests,
+  outreachCampaigns,
+  podcastEpisodes
 } from "@shared/schema";
 import { eq, sql, and, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -117,6 +126,25 @@ export interface IStorage {
   getLessonDiscussions(lessonId: number): Promise<LessonDiscussion[]>;
   createDiscussionPost(discussion: InsertLessonDiscussion): Promise<LessonDiscussion>;
   getDiscussionReplies(parentId: number): Promise<LessonDiscussion[]>;
+
+  // Podcast Management - Creator Dashboard
+  getAllPodcastGuests(): Promise<PodcastGuest[]>;
+  getPodcastGuestById(id: number): Promise<PodcastGuest | undefined>;
+  createPodcastGuest(guest: InsertPodcastGuest): Promise<PodcastGuest>;
+  updatePodcastGuest(id: number, guest: Partial<InsertPodcastGuest>): Promise<PodcastGuest>;
+  deletePodcastGuest(id: number): Promise<void>;
+
+  // Outreach Campaigns
+  getOutreachCampaigns(): Promise<OutreachCampaign[]>;
+  getOutreachCampaignsByGuest(guestId: number): Promise<OutreachCampaign[]>;
+  createOutreachCampaign(campaign: InsertOutreachCampaign): Promise<OutreachCampaign>;
+  updateOutreachCampaign(id: number, campaign: Partial<InsertOutreachCampaign>): Promise<OutreachCampaign>;
+
+  // Podcast Episodes
+  getAllPodcastEpisodes(): Promise<PodcastEpisode[]>;
+  getPodcastEpisodeById(id: number): Promise<PodcastEpisode | undefined>;
+  createPodcastEpisode(episode: InsertPodcastEpisode): Promise<PodcastEpisode>;
+  updatePodcastEpisode(id: number, episode: Partial<InsertPodcastEpisode>): Promise<PodcastEpisode>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -584,6 +612,81 @@ export class DatabaseStorage implements IStorage {
       .where(eq(lessonDiscussions.parentId, parentId))
       .orderBy(lessonDiscussions.createdAt);
     return replies as LessonDiscussion[];
+  }
+
+  // ========================================
+  // Podcast Management Implementation
+  // ========================================
+  
+  async getAllPodcastGuests(): Promise<PodcastGuest[]> {
+    return await db.select().from(podcastGuests).orderBy(podcastGuests.createdAt);
+  }
+
+  async getPodcastGuestById(id: number): Promise<PodcastGuest | undefined> {
+    const [guest] = await db.select().from(podcastGuests).where(eq(podcastGuests.id, id));
+    return guest || undefined;
+  }
+
+  async createPodcastGuest(guest: InsertPodcastGuest): Promise<PodcastGuest> {
+    const [newGuest] = await db.insert(podcastGuests).values(guest).returning();
+    return newGuest;
+  }
+
+  async updatePodcastGuest(id: number, guest: Partial<InsertPodcastGuest>): Promise<PodcastGuest> {
+    const [updatedGuest] = await db.update(podcastGuests)
+      .set({ ...guest, updatedAt: new Date() })
+      .where(eq(podcastGuests.id, id))
+      .returning();
+    return updatedGuest;
+  }
+
+  async deletePodcastGuest(id: number): Promise<void> {
+    await db.delete(podcastGuests).where(eq(podcastGuests.id, id));
+  }
+
+  async getOutreachCampaigns(): Promise<OutreachCampaign[]> {
+    return await db.select().from(outreachCampaigns).orderBy(outreachCampaigns.createdAt);
+  }
+
+  async getOutreachCampaignsByGuest(guestId: number): Promise<OutreachCampaign[]> {
+    return await db.select().from(outreachCampaigns)
+      .where(eq(outreachCampaigns.guestId, guestId))
+      .orderBy(outreachCampaigns.createdAt);
+  }
+
+  async createOutreachCampaign(campaign: InsertOutreachCampaign): Promise<OutreachCampaign> {
+    const [newCampaign] = await db.insert(outreachCampaigns).values(campaign).returning();
+    return newCampaign;
+  }
+
+  async updateOutreachCampaign(id: number, campaign: Partial<InsertOutreachCampaign>): Promise<OutreachCampaign> {
+    const [updatedCampaign] = await db.update(outreachCampaigns)
+      .set(campaign)
+      .where(eq(outreachCampaigns.id, id))
+      .returning();
+    return updatedCampaign;
+  }
+
+  async getAllPodcastEpisodes(): Promise<PodcastEpisode[]> {
+    return await db.select().from(podcastEpisodes).orderBy(podcastEpisodes.createdAt);
+  }
+
+  async getPodcastEpisodeById(id: number): Promise<PodcastEpisode | undefined> {
+    const [episode] = await db.select().from(podcastEpisodes).where(eq(podcastEpisodes.id, id));
+    return episode || undefined;
+  }
+
+  async createPodcastEpisode(episode: InsertPodcastEpisode): Promise<PodcastEpisode> {
+    const [newEpisode] = await db.insert(podcastEpisodes).values(episode).returning();
+    return newEpisode;
+  }
+
+  async updatePodcastEpisode(id: number, episode: Partial<InsertPodcastEpisode>): Promise<PodcastEpisode> {
+    const [updatedEpisode] = await db.update(podcastEpisodes)
+      .set({ ...episode, updatedAt: new Date() })
+      .where(eq(podcastEpisodes.id, id))
+      .returning();
+    return updatedEpisode;
   }
 }
 
