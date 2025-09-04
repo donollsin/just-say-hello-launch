@@ -112,22 +112,25 @@ export default function Rosemary() {
     <div className="min-h-screen bg-natural w-full">
       <NavigationHeader />
       
-      {/* Influencer Banner */}
+      {/* Rosemary's Banner */}
       <section className="px-4 pt-8 pb-6">
         <div className="w-full">
-          <Card className="bg-forest border border-forest/60 shadow-xl text-white">
+          <Card className="bg-gradient-to-r from-green-800 to-green-700 border border-green-600/60 shadow-xl text-white">
             <CardContent className="p-8">
               <div className="text-center">
-                {/* Avatar placeholder */}
+                {/* Herbal leaf icon */}
                 <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Star className="w-10 h-10 text-white" />
+                  <Leaf className="w-10 h-10 text-white" />
                 </div>
                 
-                <h1 className="font-nature text-3xl md:text-4xl font-bold mb-2">
+                <h1 className="font-serif text-3xl md:text-4xl font-bold mb-4">
                   {influencerConfig.displayName}
                 </h1>
-                <p className="text-white/90 text-lg">
+                <p className="text-white/90 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
                   {influencerConfig.tagline}
+                </p>
+                <p className="text-white/80 text-sm mt-4 max-w-xl mx-auto">
+                  Herbalism is for everyone interested in self-health, well being, and healing and is easy for everyone to learn. I look forward to sharing your journey into the Green Nations with you.
                 </p>
               </div>
             </CardContent>
@@ -138,22 +141,24 @@ export default function Rosemary() {
       {/* Featured Course */}
       <section className="px-4 pb-8">
         <div className="w-full">
-          <Card className="bg-earth border border-earth/60 shadow-xl">
+          <Card className="bg-white border border-green-200 shadow-xl">
             <CardContent className="p-8">
               <div className="text-center">
-                <div className="w-16 h-16 bg-forest/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <GraduationCap className="w-8 h-8 text-forest" />
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <GraduationCap className="w-8 h-8 text-green-700" />
                 </div>
                 
-                <h2 className="font-nature text-2xl md:text-3xl font-bold text-forest mb-4">
-                  Featured Course
+                <p className="text-green-700 text-sm font-medium mb-2">Join Rosemary Gladstar in...</p>
+                
+                <h2 className="font-serif text-2xl md:text-3xl font-bold text-green-800 mb-4">
+                  {influencerConfig.featuredCourse.title}
                 </h2>
                 
-                <h3 className="text-xl font-semibold text-forest mb-4">
-                  {influencerConfig.featuredCourse.title}
-                </h3>
+                <p className="text-sm text-green-600 font-medium mb-4 italic">
+                  An Outstanding Herbal Home Study Course
+                </p>
                 
-                <p className="text-leaf leading-relaxed mb-6 max-w-2xl mx-auto">
+                <p className="text-gray-700 leading-relaxed mb-6 max-w-2xl mx-auto text-sm md:text-base">
                   {influencerConfig.featuredCourse.summary}
                 </p>
                 
@@ -163,7 +168,7 @@ export default function Rosemary() {
                   rel="noopener noreferrer"
                 >
                   <Button 
-                    className="bg-forest hover:bg-forest/90 text-white px-8 py-4 text-lg font-semibold shadow-lg transform hover:scale-105 transition-all duration-200"
+                    className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg font-semibold shadow-lg transform hover:scale-105 transition-all duration-200"
                   >
                     <ExternalLink className="w-5 h-5 mr-2" />
                     {influencerConfig.featuredCourse.ctaLabel}
@@ -191,11 +196,11 @@ export default function Rosemary() {
                 }}
               />
               
-              <h1 className="font-nature text-4xl md:text-5xl lg:text-7xl font-bold text-forest mb-4">
-                EarthSong Movement
+              <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-green-800 mb-4">
+                Plant Connection Experience
               </h1>
-              <p className="text-lg text-leaf mb-8 leading-relaxed max-w-2xl mx-auto">
-                Collectively awakening humanity's conscious relationship with plants and connecting with a community of other plant lovers who honour plants as sentient beings.
+              <p className="text-lg text-green-700 mb-8 leading-relaxed max-w-2xl mx-auto">
+                Join Rosemary's community in developing a deeper relationship with the plant kingdom through daily connection, mindful observation, and heartfelt communication with our green allies.
               </p>
             </div>
 
@@ -205,11 +210,11 @@ export default function Rosemary() {
               <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                 <Link href="/plant-experience">
                   <Button 
-                    className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-8 py-4 text-base sm:text-lg md:text-xl font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200"
+                    className="bg-green-700 hover:bg-green-800 text-white px-3 sm:px-8 py-4 text-base sm:text-lg md:text-xl font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200"
                     onTouchStart={handleTouchStart}
                   >
                     <Sprout className="w-4 h-4 sm:w-6 sm:h-6 mr-2 sm:mr-3" />
-                    Plant Connection Experience
+                    Begin Plant Connection Journey
                   </Button>
                 </Link>
               </div>
@@ -219,20 +224,20 @@ export default function Rosemary() {
                 <div className="grid gap-3">
                   <Link href="/course-invitation">
                     <Button 
-                      className="bg-forest hover:bg-forest/90 text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200"
+                      className="bg-green-700 hover:bg-green-800 text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full sm:transform sm:hover:scale-105 transition-all duration-200"
                       onTouchStart={handleTouchStart}
                     >
                       <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
-                      Discover Plant Wisdom Courses
+                      Explore Herbal Wisdom Courses
                     </Button>
                   </Link>
 
                   {/* Sign In Button - Show for non-authenticated users */}
                   {!isAuthenticated && (
                     <Link href="/login">
-                      <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full bg-white/70">
+                      <Button variant="outline" className="border-purple-600 text-purple-700 hover:bg-purple-600 hover:text-white px-3 sm:px-6 py-3 text-sm sm:text-base md:text-lg font-semibold shadow-lg w-full bg-white/70">
                         <LogIn className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
-                        Course Student? Sign In Here
+                        Herbal Student? Sign In Here
                       </Button>
                     </Link>
                   )}
@@ -243,9 +248,9 @@ export default function Rosemary() {
               <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                 <div className="grid md:grid-cols-2 gap-3">
                   <Link href="/membership">
-                    <Button variant="outline" className="border-leaf text-leaf hover:bg-leaf hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70">
+                    <Button variant="outline" className="border-green-600 text-green-700 hover:bg-green-600 hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70">
                       <Users className="w-5 h-5 mr-2" />
-                      Join Community
+                      Join Herbal Community
                     </Button>
                   </Link>
                   
@@ -253,7 +258,7 @@ export default function Rosemary() {
                   {!membershipStatus.isActive && !membershipStatus.isDemoAccess && (
                     <Button 
                       onClick={handleDemoAccess}
-                      className="bg-leaf hover:bg-leaf/90 text-white px-6 py-3 text-base font-semibold shadow-lg w-full"
+                      className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 text-base font-semibold shadow-lg w-full"
                     >
                       <Crown className="w-5 h-5 mr-2" />
                       Try Demo
@@ -267,10 +272,10 @@ export default function Rosemary() {
                 <Button 
                   onClick={handleShare}
                   variant="outline" 
-                  className="border-forest text-forest hover:bg-forest hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70"
+                  className="border-green-700 text-green-700 hover:bg-green-700 hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70"
                 >
                   <Share2 className="w-5 h-5 mr-2" />
-                  Share EarthSong Movement
+                  Share Rosemary's Plant Connection
                 </Button>
               </div>
 
@@ -279,33 +284,33 @@ export default function Rosemary() {
                 <Dialog open={isNotificationModalOpen} onOpenChange={setIsNotificationModalOpen}>
                   <DialogTrigger asChild>
                     <Button 
-                      className="bg-leaf hover:bg-leaf/90 text-white px-4 py-6 text-sm sm:text-base font-semibold shadow-lg w-full h-auto leading-relaxed"
+                      className="bg-green-600 hover:bg-green-700 text-white px-4 py-6 text-sm sm:text-base font-semibold shadow-lg w-full h-auto leading-relaxed"
                       onTouchStart={handleTouchStart}
                     >
                       <div className="flex items-center justify-center w-full">
                         <Bell className="w-5 h-5 mr-3 flex-shrink-0" />
                         <span className="text-center flex-1">
-                          Awaken Daily with the Plants<br />
-                          Join the Song of the Earth
+                          Daily Herbal Greetings<br />
+                          Connect with Your Plant Allies
                         </span>
                       </div>
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="bg-earth border border-earth/60 max-w-md">
                     <DialogHeader>
-                      <DialogTitle className="text-forest font-nature text-xl text-center">
-                        Awaken Daily with the Plants
+                      <DialogTitle className="text-green-800 font-serif text-xl text-center">
+                        Daily Herbal Greetings
                       </DialogTitle>
-                      <DialogDescription className="text-leaf text-center leading-relaxed pt-4">
-                        Every day, people around the world pause to say hello to the plants.
+                      <DialogDescription className="text-green-700 text-center leading-relaxed pt-4">
+                        Join Rosemary's tradition of greeting your plant allies each day.
                         <br /><br />
-                        By turning on daily reminders, you'll be gently called to join this living ceremony — adding your voice to the great Song of the Earth.
+                        Daily connection with plants deepens your understanding of their wisdom and strengthens your relationship with the green nations around you.
                       </DialogDescription>
                     </DialogHeader>
                     <div className="flex justify-center pt-4">
                       <Button 
                         onClick={handleEnableDailyReminders}
-                        className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-base font-semibold shadow-lg"
+                        className="bg-green-700 hover:bg-green-800 text-white px-8 py-3 text-base font-semibold shadow-lg"
                       >
                         <Bell className="w-5 h-5 mr-2" />
                         Enable Daily Reminders
@@ -349,35 +354,35 @@ export default function Rosemary() {
         <div className="w-full">
           <Card className="bg-earth border border-earth/60 shadow-xl">
             <CardContent className="p-8">
-              <h3 className="text-2xl md:text-3xl font-nature font-semibold text-forest mb-6 text-center">
-                The EarthSong Plant Journey
+              <h3 className="text-2xl md:text-3xl font-serif font-semibold text-green-800 mb-6 text-center">
+                The Herbal Connection Journey
               </h3>
               <div className="grid md:grid-cols-3 gap-6 text-center">
                 <div className="space-y-3">
-                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto">
-                    <Sprout className="w-8 h-8 text-forest" />
+                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                    <Sprout className="w-8 h-8 text-green-700" />
                   </div>
-                  <h4 className="font-semibold text-forest">Connect</h4>
-                  <p className="text-sm text-leaf">
-                    Tune into your houseplants, garden friends, or community plants through daily greetings
+                  <h4 className="font-semibold text-green-800">Connect</h4>
+                  <p className="text-sm text-green-700">
+                    Develop relationships with medicinal herbs, garden allies, and wild plant teachers through daily greetings
                   </p>
                 </div>
                 <div className="space-y-3">
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                    <Users className="w-8 h-8 text-green-600" />
+                    <Users className="w-8 h-8 text-green-700" />
                   </div>
                   <h4 className="font-semibold text-green-800">Share</h4>
-                  <p className="text-sm text-gray-700">
-                    Share experiences on our interactive world map and connect with plant lovers globally
+                  <p className="text-sm text-green-700">
+                    Join Rosemary's herbal community and share your plant wisdom with fellow green allies worldwide
                   </p>
                 </div>
                 <div className="space-y-3">
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                    <Heart className="w-8 h-8 text-green-600" />
+                    <Heart className="w-8 h-8 text-green-700" />
                   </div>
-                  <h4 className="font-semibold text-green-800">Grow</h4>
-                  <p className="text-sm text-gray-700">
-                    Make your plant journey easy, deep, meaningful, and rich with our guided experience
+                  <h4 className="font-semibold text-green-800">Learn</h4>
+                  <p className="text-sm text-green-700">
+                    Deepen your herbal knowledge through authentic connection and time-honored plant wisdom traditions
                   </p>
                 </div>
               </div>
@@ -389,33 +394,33 @@ export default function Rosemary() {
       {/* Features Section */}
       <section className="px-4 pb-12">
         <div className="max-w-full sm:max-w-6xl lg:max-w-7xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-nature font-bold text-forest text-center mb-8">
-            Explore Your Plant Connection Tools
+          <h2 className="text-2xl md:text-3xl font-serif font-bold text-green-800 text-center mb-8">
+            Your Herbal Connection Tools
           </h2>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Gallery */}
             <Link href="/gallery">
-              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-green-200 bg-green-50 h-full">
                 <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Heart className="w-8 h-8 text-forest" />
+                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Heart className="w-8 h-8 text-green-700" />
                   </div>
-                  <h3 className="font-nature text-lg font-semibold text-forest mb-2">Your Garden Gallery</h3>
-                  <p className="text-sm text-leaf">View your collection of plant connections and memories</p>
+                  <h3 className="font-serif text-lg font-semibold text-green-800 mb-2">Your Herbal Gallery</h3>
+                  <p className="text-sm text-green-700">Document your plant allies and herbal connections</p>
                 </CardContent>
               </Card>
             </Link>
 
             {/* World Map */}
             <Link href="/world-map">
-              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
+              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-green-200 bg-green-50 h-full">
                 <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Globe className="w-8 h-8 text-forest" />
+                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Globe className="w-8 h-8 text-green-700" />
                   </div>
-                  <h3 className="font-nature text-lg font-semibold text-forest mb-2">World Plant Map</h3>
-                  <p className="text-sm text-leaf">Explore plant connections from around the globe</p>
+                  <h3 className="font-serif text-lg font-semibold text-green-800 mb-2">Global Herbal Map</h3>
+                  <p className="text-sm text-green-700">Discover medicinal plants and herbal wisdom worldwide</p>
                 </CardContent>
               </Card>
             </Link>
@@ -429,7 +434,7 @@ export default function Rosemary() {
                       <Users className="w-8 h-8 text-amber-600" />
                       <Crown className="w-4 h-4 text-amber-600 absolute -top-1 -right-1" />
                     </div>
-                    <h3 className="font-nature text-lg font-semibold text-forest mb-2">Plant Community</h3>
+                    <h3 className="font-serif text-lg font-semibold text-green-800 mb-2">Herbal Community</h3>
                     <p className="text-sm text-amber-700/80">Connect with fellow plant lovers worldwide</p>
                     <span className="inline-block mt-2 px-2 py-1 bg-amber-200 text-xs font-medium text-amber-800 rounded-full">
                       Member Access
@@ -448,7 +453,7 @@ export default function Rosemary() {
                       <Calendar className="w-8 h-8 text-white" />
                       <Crown className="w-4 h-4 text-emerald-600 absolute -top-1 -right-1" />
                     </div>
-                    <h3 className="font-nature text-lg font-semibold text-emerald-700 mb-2">Communication Calendar</h3>
+                    <h3 className="font-serif text-lg font-semibold text-emerald-700 mb-2">Herbal Wisdom Sessions</h3>
                     <p className="text-sm text-emerald-600/80">Schedule plant communication meetings</p>
                     <span className="inline-block mt-2 px-2 py-1 bg-emerald-200 text-xs font-medium text-emerald-800 rounded-full">
                       Member Access

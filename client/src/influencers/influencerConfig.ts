@@ -17,17 +17,17 @@ export interface InfluencerConfig {
 
 export const influencerConfigs: Record<string, InfluencerConfig> = {
   rosemary: {
-    displayName: "Rosemary",
-    tagline: "Plant wisdom teacher and spiritual guide",
+    displayName: "Rosemary Gladstar",
+    tagline: "Herbal Greetings. I warmly invite you to join me on a magical and marvelous journey into the very heart of herbalism.",
     featuredCourse: {
-      title: "The EarthSong Course",
-      summary: "A transformative 12-week journey into plant consciousness and communication. Learn to develop deep relationships with the plant kingdom through guided meditation, attunement practices, and conscious connection techniques.",
-      ctaLabel: "Start Your Plant Journey",
-      externalUrl: "https://earthsong.podia.com/plant-consciousness-course"
+      title: "The Science & Art of Herbalism",
+      summary: "An Outstanding Herbal Home Study Course. The Science & Art of Herbalism has continued to inspire, inform and teach hundreds of students over the past three decades. In this 10-lesson course you will learn all of the basics of herbalism from hands on preparation and medicine making to plant identification and hundreds of herbal recipes for health and healing.",
+      ctaLabel: "Learn More",
+      externalUrl: "https://scienceandartofherbalism.com"
     },
     theme: {
-      primary: "320 45% 35%", // Deep rose/purple
-      accent: "50 60% 65%"    // Warm golden yellow
+      primary: "120 40% 25%", // Deep forest green from her site
+      accent: "280 60% 45%"   // Deep purple from her login area
     }
   }
 };
