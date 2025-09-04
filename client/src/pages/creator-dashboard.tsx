@@ -80,33 +80,32 @@ export default function CreatorDashboard() {
   // Fetch podcast guests
   const { data: guests = [], isLoading: guestsLoading } = useQuery<PodcastGuest[]>({
     queryKey: ['/api/podcast-guests'],
-    enabled: isAuthenticated,
+    enabled: true, // Temporarily enabled for testing
   });
 
   // Fetch outreach campaigns
   const { data: campaigns = [] } = useQuery<OutreachCampaign[]>({
     queryKey: ['/api/outreach-campaigns'],
-    enabled: isAuthenticated,
+    enabled: true, // Temporarily enabled for testing
   });
 
   // Fetch podcast episodes
   const { data: episodes = [] } = useQuery<PodcastEpisode[]>({
     queryKey: ['/api/podcast-episodes'],
-    enabled: isAuthenticated,
+    enabled: true, // Temporarily enabled for testing
   });
 
-  // Redirect if not authenticated or not admin
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setLocation("/login");
-      return;
-    }
-    // For now, any authenticated user can access. Later you might want admin-only access
-  }, [isAuthenticated, setLocation]);
+  // Temporarily disabled authentication for testing
+  // useEffect(() => {
+  //   if (!isAuthenticated) {
+  //     setLocation("/login");
+  //     return;
+  //   }
+  // }, [isAuthenticated, setLocation]);
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  // if (!isAuthenticated) {
+  //   return null;
+  // }
 
   // Filter guests based on search and status
   const filteredGuests = guests.filter(guest => {

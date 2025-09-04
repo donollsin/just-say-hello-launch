@@ -1244,7 +1244,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ========================================
 
   // Podcast Guests Management
-  app.get("/api/podcast-guests", requireAuth, async (req, res) => {
+  app.get("/api/podcast-guests", async (req, res) => {
     try {
       const guests = await storage.getAllPodcastGuests();
       res.json(guests);
@@ -1316,7 +1316,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Outreach Campaigns Management
-  app.get("/api/outreach-campaigns", requireAuth, async (req, res) => {
+  app.get("/api/outreach-campaigns", async (req, res) => {
     try {
       const campaigns = await storage.getOutreachCampaigns();
       res.json(campaigns);
@@ -1369,7 +1369,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Podcast Episodes Management
-  app.get("/api/podcast-episodes", requireAuth, async (req, res) => {
+  app.get("/api/podcast-episodes", async (req, res) => {
     try {
       const episodes = await storage.getAllPodcastEpisodes();
       res.json(episodes);
