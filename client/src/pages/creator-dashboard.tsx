@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useState } from "react";
 import { 
   ArrowLeft, 
   Plus, 
@@ -35,7 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuth } from "@/hooks/useAuth";
+// Removed useAuth import - no authentication required
 import { useQuery } from "@tanstack/react-query";
 import { 
   fallbackPodcastGuests, 
@@ -78,8 +77,8 @@ interface PodcastEpisode {
 }
 
 export default function CreatorDashboard() {
-  const [, setLocation] = useLocation();
-  const { user, isAuthenticated } = useAuth();
+  // Removed setLocation to prevent any redirects
+  // Authentication completely disabled for Creator Dashboard access
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
