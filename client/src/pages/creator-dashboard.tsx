@@ -110,24 +110,8 @@ export default function CreatorDashboard() {
   const safeEpisodes = episodesError ? fallbackPodcastEpisodes : episodes;
   const isOffline = !!(guestsError || campaignsError || episodesError);
 
-  // Temporary bypass - check for admin access parameter
-  const [location] = useLocation();
-  const hasAdminAccess = location.includes("?admin=true") || location.includes("&admin=true");
-
-  // TEMPORARY: Allow access without authentication for debugging
-  // TODO: Re-enable authentication once login is fixed
-  useEffect(() => {
-    // Temporarily disabled - authentication bypass active
-    // if (!isAuthenticated && !hasAdminAccess) {
-    //   setLocation("/login");
-    //   return;
-    // }
-  }, [isAuthenticated, hasAdminAccess, setLocation]);
-
-  // Temporarily disabled authentication requirement
-  // if (!isAuthenticated && !hasAdminAccess) {
-  //   return null;
-  // }
+  // COMPLETELY DISABLED AUTHENTICATION FOR CREATOR DASHBOARD ACCESS
+  // No authentication required - direct access enabled
 
   // Filter guests based on search and status
   const filteredGuests = safeGuests.filter(guest => {

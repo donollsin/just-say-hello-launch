@@ -60,6 +60,8 @@ function Router() {
       <Route path="/create-password" component={CreatePassword} />
       <Route path="/rosemary" component={Rosemary} />
       <Route path="/creator-dashboard" component={CreatorDashboard} />
+      <Route path="/dashboard" component={CreatorDashboard} />
+      <Route path="/admin" component={CreatorDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
