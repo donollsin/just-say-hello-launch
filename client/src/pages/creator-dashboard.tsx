@@ -163,7 +163,7 @@ export default function CreatorDashboard() {
           <div className="flex items-center space-x-4">
             <Button
               variant="ghost"
-              onClick={() => setLocation("/")}
+              onClick={() => window.location.href = "/"}
               className="text-forest hover:bg-forest/10"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
