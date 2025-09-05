@@ -12,7 +12,8 @@ import {
   TrendingUp,
   FileText,
   Settings,
-  Target
+  Target,
+  WifiOff
 } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,11 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
+import { 
+  fallbackPodcastGuests, 
+  fallbackOutreachCampaigns, 
+  fallbackPodcastEpisodes 
+} from "@/data/fallback-data";
 
 interface PodcastGuest {
   id: number;
@@ -77,23 +83,32 @@ export default function CreatorDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // Fetch podcast guests - temporarily enabled without auth
-  const { data: guests = [], isLoading: guestsLoading } = useQuery<PodcastGuest[]>({
+  // Fetch podcast guests with fallback
+  const { data: guests = [], isLoading: guestsLoading, error: guestsError } = useQuery<PodcastGuest[]>({
     queryKey: ['/api/podcast-guests'],
-    enabled: true, // Temporarily enabled for debugging
+    enabled: true,
+    retry: false, // Don't retry on failure
   });
 
-  // Fetch outreach campaigns - temporarily enabled without auth
-  const { data: campaigns = [] } = useQuery<OutreachCampaign[]>({
+  // Fetch outreach campaigns with fallback
+  const { data: campaigns = [], error: campaignsError } = useQuery<OutreachCampaign[]>({
     queryKey: ['/api/outreach-campaigns'],
-    enabled: true, // Temporarily enabled for debugging
+    enabled: true,
+    retry: false,
   });
 
-  // Fetch podcast episodes - temporarily enabled without auth
-  const { data: episodes = [] } = useQuery<PodcastEpisode[]>({
+  // Fetch podcast episodes with fallback
+  const { data: episodes = [], error: episodesError } = useQuery<PodcastEpisode[]>({
     queryKey: ['/api/podcast-episodes'],
-    enabled: true, // Temporarily enabled for debugging
+    enabled: true,
+    retry: false,
   });
+
+  // Use fallback data if server is down
+  const safeGuests = guestsError ? fallbackPodcastGuests : guests;
+  const safeCampaigns = campaignsError ? fallbackOutreachCampaigns : campaigns;
+  const safeEpisodes = episodesError ? fallbackPodcastEpisodes : episodes;
+  const isOffline = !!(guestsError || campaignsError || episodesError);
 
   // Temporary bypass - check for admin access parameter
   const [location] = useLocation();
@@ -115,7 +130,7 @@ export default function CreatorDashboard() {
   // }
 
   // Filter guests based on search and status
-  const filteredGuests = guests.filter(guest => {
+  const filteredGuests = safeGuests.filter(guest => {
     const matchesSearch = guest.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          guest.expertise?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          guest.email?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -127,12 +142,12 @@ export default function CreatorDashboard() {
 
   // Stats calculations
   const stats = {
-    totalGuests: guests.length,
-    prospects: guests.filter(g => g.status === "prospect").length,
-    contacted: guests.filter(g => g.status === "contacted").length,
-    scheduled: guests.filter(g => g.status === "scheduled").length,
-    highPriority: guests.filter(g => g.priority === "high").length,
-    partnershipPotential: guests.filter(g => g.partnershipPotential === "high").length,
+    totalGuests: safeGuests.length,
+    prospects: safeGuests.filter(g => g.status === "prospect").length,
+    contacted: safeGuests.filter(g => g.status === "contacted").length,
+    scheduled: safeGuests.filter(g => g.status === "scheduled").length,
+    highPriority: safeGuests.filter(g => g.priority === "high").length,
+    partnershipPotential: safeGuests.filter(g => g.partnershipPotential === "high").length,
   };
 
   const getStatusBadge = (status: string) => {
