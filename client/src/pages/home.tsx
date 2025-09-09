@@ -3,6 +3,7 @@ import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
 import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap, LogIn, Share2, Globe, Bell } from "lucide-react";
 import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
@@ -17,17 +18,32 @@ export default function Home() {
   const { isOpen, startTutorial, closeTutorial, completeTutorial } = useOnboardingTutorial();
   const { user, isAuthenticated, isActiveMember } = useAuth();
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
+  const [notificationPrefs, setNotificationPrefs] = useState({
+    dailyReminders: false,
+    communityUpdates: false,
+    weeklyDigest: false
+  });
 
   const handleDemoAccess = () => {
     enableDemoAccess();
     window.location.href = '/community';
   };
 
-  const handleEnableDailyReminders = async () => {
+  const handleSaveNotificationPrefs = async () => {
+    const hasAnyEnabled = Object.values(notificationPrefs).some(Boolean);
+    
+    if (!hasAnyEnabled) {
+      setIsNotificationModalOpen(false);
+      return;
+    }
+    
     try {
       const granted = await NotificationManager.requestPermission();
       if (granted) {
-        NotificationManager.setPreferences({ enabled: true });
+        NotificationManager.setPreferences({ 
+          enabled: true,
+          ...notificationPrefs
+        });
         setIsNotificationModalOpen(false);
         
         // Show a confirmation
@@ -38,11 +54,16 @@ export default function Home() {
           align-items: center; justify-content: center; padding: 20px;
         `;
         
+        const enabledFeatures = [];
+        if (notificationPrefs.dailyReminders) enabledFeatures.push('daily plant reminders');
+        if (notificationPrefs.communityUpdates) enabledFeatures.push('community updates');
+        if (notificationPrefs.weeklyDigest) enabledFeatures.push('weekly digest');
+        
         confirmationModal.innerHTML = `
           <div style="background: white; padding: 25px; border-radius: 12px; max-width: 350px; text-align: center; border: 2px solid #2d5016;">
             <div style="color: #2d5016; font-size: 48px; margin-bottom: 15px;">🌱</div>
-            <h3 style="margin: 0 0 15px 0; color: #2d5016; font-size: 18px;">Daily Reminders Enabled!</h3>
-            <p style="margin: 0 0 20px 0; color: #6b7280; font-size: 14px;">You'll receive gentle daily reminders to say hello to the plants. Your voice is now part of the Song of the Earth.</p>
+            <h3 style="margin: 0 0 15px 0; color: #2d5016; font-size: 18px;">Notifications Enabled!</h3>
+            <p style="margin: 0 0 20px 0; color: #6b7280; font-size: 14px;">You'll receive ${enabledFeatures.join(', ')}. Your voice is now part of the Song of the Earth.</p>
             <button onclick="this.closest('div').parentElement.remove()" style="background: #2d5016; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 500;">Beautiful! ✨</button>
           </div>
         `;
@@ -50,12 +71,19 @@ export default function Home() {
         document.body.appendChild(confirmationModal);
         setTimeout(() => confirmationModal.remove(), 5000);
       } else {
-        alert('Please allow notifications in your browser settings to receive daily plant reminders.');
+        alert('Please allow notifications in your browser settings to receive your selected updates.');
       }
     } catch (error) {
       console.error('Error enabling notifications:', error);
       alert('There was an issue setting up notifications. Please try again.');
     }
+  };
+
+  const handleNotificationPrefChange = (type: keyof typeof notificationPrefs, checked: boolean) => {
+    setNotificationPrefs(prev => ({
+      ...prev,
+      [type]: checked
+    }));
   };
 
   const handleShare = async () => {
@@ -307,16 +335,52 @@ export default function Home() {
                   <DialogDescription className="text-leaf text-center leading-relaxed pt-4">
                     Every day, people around the world pause to say hello to the plants.
                     <br /><br />
-                    By turning on daily reminders, you'll be gently called to join this living ceremony — adding your voice to the great Song of the Earth.
+                    Choose how you'd like to stay connected to this living ceremony and add your voice to the great Song of the Earth.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="flex justify-center pt-4">
+                
+                <div className="space-y-4 pt-6">
+                  <div className="flex items-center space-x-3">
+                    <Checkbox 
+                      id="dailyReminders"
+                      checked={notificationPrefs.dailyReminders}
+                      onCheckedChange={(checked) => handleNotificationPrefChange('dailyReminders', checked as boolean)}
+                    />
+                    <label htmlFor="dailyReminders" className="text-sm text-forest font-medium cursor-pointer">
+                      Daily plant greeting reminders
+                    </label>
+                  </div>
+                  
+                  <div className="flex items-center space-x-3">
+                    <Checkbox 
+                      id="communityUpdates"
+                      checked={notificationPrefs.communityUpdates}
+                      onCheckedChange={(checked) => handleNotificationPrefChange('communityUpdates', checked as boolean)}
+                    />
+                    <label htmlFor="communityUpdates" className="text-sm text-forest font-medium cursor-pointer">
+                      Daily community updates
+                    </label>
+                  </div>
+                  
+                  <div className="flex items-center space-x-3">
+                    <Checkbox 
+                      id="weeklyDigest"
+                      checked={notificationPrefs.weeklyDigest}
+                      onCheckedChange={(checked) => handleNotificationPrefChange('weeklyDigest', checked as boolean)}
+                    />
+                    <label htmlFor="weeklyDigest" className="text-sm text-forest font-medium cursor-pointer">
+                      Weekly community digest
+                    </label>
+                  </div>
+                </div>
+                
+                <div className="flex justify-center pt-6">
                   <Button 
-                    onClick={handleEnableDailyReminders}
+                    onClick={handleSaveNotificationPrefs}
                     className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-base font-semibold shadow-lg"
                   >
                     <Bell className="w-5 h-5 mr-2" />
-                    Enable Daily Reminders
+                    Save My Preferences
                   </Button>
                 </div>
               </DialogContent>
