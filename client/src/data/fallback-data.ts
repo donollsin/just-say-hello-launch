@@ -31,7 +31,7 @@ export const fallbackPodcastGuests = [
   {
     id: 3,
     name: "Susan Leopold",
-    email: "info@unitedplantsavers.org",
+    email: "susan@unitedplantsavers.org",
     website: "https://unitedplantsavers.org",
     bio: "Executive Director of United Plant Savers. Leading advocate for medicinal plant conservation and sustainable wildcrafting practices.",
     expertise: "Plant Conservation, Sustainable Wildcrafting, Medicinal Plant Advocacy",
