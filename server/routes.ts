@@ -1415,6 +1415,164 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ========================================
+  // Podcast Email Outreach API - Creator Dashboard
+  // ========================================
+
+  // Send initial podcast invite email
+  app.post("/api/send-podcast-invite", async (req, res) => {
+    try {
+      const { guestId, personalizedMessage } = req.body;
+      
+      if (!guestId || !personalizedMessage) {
+        return res.status(400).json({ error: "Guest ID and personalized message are required" });
+      }
+
+      // Get guest details
+      const guest = await storage.getPodcastGuestById(guestId);
+      if (!guest) {
+        return res.status(404).json({ error: "Guest not found" });
+      }
+
+      if (!guest.email) {
+        return res.status(400).json({ error: "Guest email not available" });
+      }
+
+      // Send the email
+      const success = await emailService.sendPodcastInviteEmail(
+        guest.email,
+        guest.name,
+        guest.expertise || "plant wisdom",
+        personalizedMessage
+      );
+
+      if (success) {
+        // Create outreach campaign record
+        const campaign = await storage.createOutreachCampaign({
+          guestId: guestId,
+          campaignType: "initial_invite",
+          subject: `🎙️ Podcast Invitation: Share Your ${guest.expertise || "plant wisdom"} Wisdom on EarthSong Movement Podcast`,
+          sentAt: new Date().toISOString(),
+          responseType: "pending"
+        });
+
+        res.json({ 
+          success: true, 
+          message: "Podcast invite sent successfully!",
+          campaignId: campaign.id
+        });
+      } else {
+        res.status(500).json({ error: "Failed to send email" });
+      }
+    } catch (error) {
+      console.error("Error sending podcast invite:", error);
+      res.status(500).json({ error: "Failed to send podcast invite" });
+    }
+  });
+
+  // Send follow-up email
+  app.post("/api/send-follow-up", async (req, res) => {
+    try {
+      const { guestId, followUpMessage, originalSubject } = req.body;
+      
+      if (!guestId || !followUpMessage) {
+        return res.status(400).json({ error: "Guest ID and follow-up message are required" });
+      }
+
+      // Get guest details
+      const guest = await storage.getPodcastGuestById(guestId);
+      if (!guest) {
+        return res.status(404).json({ error: "Guest not found" });
+      }
+
+      if (!guest.email) {
+        return res.status(400).json({ error: "Guest email not available" });
+      }
+
+      // Send the email
+      const success = await emailService.sendPodcastFollowUpEmail(
+        guest.email,
+        guest.name,
+        originalSubject || "Podcast Invitation",
+        followUpMessage
+      );
+
+      if (success) {
+        // Create outreach campaign record
+        const campaign = await storage.createOutreachCampaign({
+          guestId: guestId,
+          campaignType: "follow_up",
+          subject: `🌿 Following Up: ${originalSubject || "Podcast Invitation"}`,
+          sentAt: new Date().toISOString(),
+          responseType: "pending"
+        });
+
+        res.json({ 
+          success: true, 
+          message: "Follow-up email sent successfully!",
+          campaignId: campaign.id
+        });
+      } else {
+        res.status(500).json({ error: "Failed to send email" });
+      }
+    } catch (error) {
+      console.error("Error sending follow-up email:", error);
+      res.status(500).json({ error: "Failed to send follow-up email" });
+    }
+  });
+
+  // Send interview confirmation email
+  app.post("/api/send-interview-confirmation", async (req, res) => {
+    try {
+      const { guestId, interviewDate, interviewTime, zoomLink } = req.body;
+      
+      if (!guestId || !interviewDate || !interviewTime || !zoomLink) {
+        return res.status(400).json({ error: "All interview details are required" });
+      }
+
+      // Get guest details
+      const guest = await storage.getPodcastGuestById(guestId);
+      if (!guest) {
+        return res.status(404).json({ error: "Guest not found" });
+      }
+
+      if (!guest.email) {
+        return res.status(400).json({ error: "Guest email not available" });
+      }
+
+      // Send the email
+      const success = await emailService.sendInterviewConfirmationEmail(
+        guest.email,
+        guest.name,
+        interviewDate,
+        interviewTime,
+        zoomLink
+      );
+
+      if (success) {
+        // Create outreach campaign record
+        const campaign = await storage.createOutreachCampaign({
+          guestId: guestId,
+          campaignType: "interview_confirmation",
+          subject: `🎙️ Interview Confirmed: EarthSong Movement Podcast - ${interviewDate}`,
+          sentAt: new Date().toISOString(),
+          responseType: "confirmed"
+        });
+
+        res.json({ 
+          success: true, 
+          message: "Interview confirmation sent successfully!",
+          campaignId: campaign.id
+        });
+      } else {
+        res.status(500).json({ error: "Failed to send email" });
+      }
+    } catch (error) {
+      console.error("Error sending interview confirmation:", error);
+      res.status(500).json({ error: "Failed to send interview confirmation" });
+    }
+  });
+
   app.put("/api/podcast-episodes/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);

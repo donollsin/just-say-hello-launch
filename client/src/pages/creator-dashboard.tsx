@@ -12,13 +12,19 @@ import {
   FileText,
   Settings,
   Target,
-  WifiOff
+  WifiOff,
+  Send,
+  Reply,
+  UserCheck
 } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { 
   Table,
   TableBody,
@@ -35,7 +41,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 // Removed useAuth import - no authentication required
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { 
   fallbackPodcastGuests, 
   fallbackOutreachCampaigns, 
@@ -81,6 +89,18 @@ export default function CreatorDashboard() {
   // Authentication completely disabled for Creator Dashboard access
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  
+  // Email functionality state
+  const [selectedGuest, setSelectedGuest] = useState<any>(null);
+  const [emailType, setEmailType] = useState<'invite' | 'followup' | 'confirmation'>('invite');
+  const [emailMessage, setEmailMessage] = useState("");
+  const [interviewDetails, setInterviewDetails] = useState({
+    date: "",
+    time: "",
+    zoomLink: ""
+  });
+  
+  const { toast } = useToast();
 
   // Fetch podcast guests with fallback
   const { data: guests = [], isLoading: guestsLoading, error: guestsError } = useQuery<PodcastGuest[]>({
@@ -151,6 +171,92 @@ export default function CreatorDashboard() {
       low: "bg-green-100 text-green-800"
     };
     return colors[priority as keyof typeof colors] || "bg-gray-100 text-gray-800";
+  };
+
+  // Email sending mutations
+  const sendPodcastInvite = useMutation({
+    mutationFn: async ({ guestId, personalizedMessage }: { guestId: number, personalizedMessage: string }) => {
+      return apiRequest(`/api/send-podcast-invite`, {
+        method: 'POST',
+        body: JSON.stringify({ guestId, personalizedMessage }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+    },
+    onSuccess: () => {
+      toast({ title: "✅ Podcast Invitation Sent!", description: "Your professional invitation has been delivered successfully." });
+      queryClient.invalidateQueries({ queryKey: ['/api/outreach-campaigns'] });
+      setSelectedGuest(null);
+      setEmailMessage("");
+    },
+    onError: (error: any) => {
+      toast({ title: "❌ Email Failed", description: error?.message || "Failed to send podcast invitation" });
+    }
+  });
+
+  const sendFollowUp = useMutation({
+    mutationFn: async ({ guestId, followUpMessage, originalSubject }: { guestId: number, followUpMessage: string, originalSubject?: string }) => {
+      return apiRequest(`/api/send-follow-up`, {
+        method: 'POST',
+        body: JSON.stringify({ guestId, followUpMessage, originalSubject }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+    },
+    onSuccess: () => {
+      toast({ title: "✅ Follow-up Sent!", description: "Your follow-up message has been delivered successfully." });
+      queryClient.invalidateQueries({ queryKey: ['/api/outreach-campaigns'] });
+      setSelectedGuest(null);
+      setEmailMessage("");
+    },
+    onError: (error: any) => {
+      toast({ title: "❌ Email Failed", description: error?.message || "Failed to send follow-up email" });
+    }
+  });
+
+  const sendInterviewConfirmation = useMutation({
+    mutationFn: async ({ guestId, interviewDate, interviewTime, zoomLink }: { guestId: number, interviewDate: string, interviewTime: string, zoomLink: string }) => {
+      return apiRequest(`/api/send-interview-confirmation`, {
+        method: 'POST',
+        body: JSON.stringify({ guestId, interviewDate, interviewTime, zoomLink }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+    },
+    onSuccess: () => {
+      toast({ title: "✅ Interview Confirmed!", description: "Interview confirmation sent successfully." });
+      queryClient.invalidateQueries({ queryKey: ['/api/outreach-campaigns'] });
+      setSelectedGuest(null);
+      setInterviewDetails({ date: "", time: "", zoomLink: "" });
+    },
+    onError: (error: any) => {
+      toast({ title: "❌ Email Failed", description: error?.message || "Failed to send interview confirmation" });
+    }
+  });
+
+  const handleSendEmail = () => {
+    if (!selectedGuest || !emailMessage.trim()) return;
+    
+    if (emailType === 'invite') {
+      sendPodcastInvite.mutate({
+        guestId: selectedGuest.id,
+        personalizedMessage: emailMessage
+      });
+    } else if (emailType === 'followup') {
+      sendFollowUp.mutate({
+        guestId: selectedGuest.id,
+        followUpMessage: emailMessage,
+        originalSubject: "Podcast Invitation"
+      });
+    }
+  };
+
+  const handleSendConfirmation = () => {
+    if (!selectedGuest || !interviewDetails.date || !interviewDetails.time || !interviewDetails.zoomLink) return;
+    
+    sendInterviewConfirmation.mutate({
+      guestId: selectedGuest.id,
+      interviewDate: interviewDetails.date,
+      interviewTime: interviewDetails.time,
+      zoomLink: interviewDetails.zoomLink
+    });
   };
 
   return (
@@ -385,7 +491,190 @@ export default function CreatorDashboard() {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent>
                                 <DropdownMenuItem>View Details</DropdownMenuItem>
-                                <DropdownMenuItem>Send Email</DropdownMenuItem>
+                                <Dialog>
+                                  <DialogTrigger asChild>
+                                    <DropdownMenuItem onSelect={(e) => {
+                                      e.preventDefault();
+                                      setSelectedGuest(guest);
+                                      setEmailType('invite');
+                                      setEmailMessage("");
+                                    }}>
+                                      <Send className="w-4 h-4 mr-2" />
+                                      Send Podcast Invite
+                                    </DropdownMenuItem>
+                                  </DialogTrigger>
+                                  <DialogContent className="max-w-2xl">
+                                    <DialogHeader>
+                                      <DialogTitle>Send Podcast Invitation to {selectedGuest?.name}</DialogTitle>
+                                    </DialogHeader>
+                                    <div className="space-y-4">
+                                      <div>
+                                        <Label htmlFor="message">Personalized Message</Label>
+                                        <Textarea
+                                          id="message"
+                                          placeholder={`Hi ${selectedGuest?.name}, I'd love to have you on the EarthSong Movement Podcast to discuss your work in ${selectedGuest?.expertise}. Your insights would be invaluable to our community...`}
+                                          value={emailMessage}
+                                          onChange={(e) => setEmailMessage(e.target.value)}
+                                          rows={6}
+                                          className="mt-1"
+                                        />
+                                      </div>
+                                      <div className="flex justify-end space-x-2">
+                                        <Button variant="outline" onClick={() => {
+                                          setSelectedGuest(null);
+                                          setEmailMessage("");
+                                        }}>
+                                          Cancel
+                                        </Button>
+                                        <Button 
+                                          onClick={handleSendEmail}
+                                          disabled={!emailMessage.trim() || sendPodcastInvite.isPending}
+                                        >
+                                          {sendPodcastInvite.isPending ? (
+                                            <>
+                                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                              Sending...
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Send className="w-4 h-4 mr-2" />
+                                              Send Invitation
+                                            </>
+                                          )}
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </DialogContent>
+                                </Dialog>
+                                <Dialog>
+                                  <DialogTrigger asChild>
+                                    <DropdownMenuItem onSelect={(e) => {
+                                      e.preventDefault();
+                                      setSelectedGuest(guest);
+                                      setEmailType('followup');
+                                      setEmailMessage("");
+                                    }}>
+                                      <Reply className="w-4 h-4 mr-2" />
+                                      Send Follow-up
+                                    </DropdownMenuItem>
+                                  </DialogTrigger>
+                                  <DialogContent className="max-w-2xl">
+                                    <DialogHeader>
+                                      <DialogTitle>Send Follow-up to {selectedGuest?.name}</DialogTitle>
+                                    </DialogHeader>
+                                    <div className="space-y-4">
+                                      <div>
+                                        <Label htmlFor="followup-message">Follow-up Message</Label>
+                                        <Textarea
+                                          id="followup-message"
+                                          placeholder={`Hi ${selectedGuest?.name}, I wanted to follow up on my previous invitation to join the EarthSong Movement Podcast. I understand you're busy, but I'd love to hear your thoughts...`}
+                                          value={emailMessage}
+                                          onChange={(e) => setEmailMessage(e.target.value)}
+                                          rows={6}
+                                          className="mt-1"
+                                        />
+                                      </div>
+                                      <div className="flex justify-end space-x-2">
+                                        <Button variant="outline" onClick={() => {
+                                          setSelectedGuest(null);
+                                          setEmailMessage("");
+                                        }}>
+                                          Cancel
+                                        </Button>
+                                        <Button 
+                                          onClick={handleSendEmail}
+                                          disabled={!emailMessage.trim() || sendFollowUp.isPending}
+                                        >
+                                          {sendFollowUp.isPending ? (
+                                            <>
+                                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                              Sending...
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Reply className="w-4 h-4 mr-2" />
+                                              Send Follow-up
+                                            </>
+                                          )}
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </DialogContent>
+                                </Dialog>
+                                <Dialog>
+                                  <DialogTrigger asChild>
+                                    <DropdownMenuItem onSelect={(e) => {
+                                      e.preventDefault();
+                                      setSelectedGuest(guest);
+                                      setEmailType('confirmation');
+                                      setInterviewDetails({ date: "", time: "", zoomLink: "" });
+                                    }}>
+                                      <UserCheck className="w-4 h-4 mr-2" />
+                                      Confirm Interview
+                                    </DropdownMenuItem>
+                                  </DialogTrigger>
+                                  <DialogContent className="max-w-2xl">
+                                    <DialogHeader>
+                                      <DialogTitle>Confirm Interview with {selectedGuest?.name}</DialogTitle>
+                                    </DialogHeader>
+                                    <div className="space-y-4">
+                                      <div>
+                                        <Label htmlFor="interview-date">Interview Date</Label>
+                                        <Input
+                                          id="interview-date"
+                                          type="date"
+                                          value={interviewDetails.date}
+                                          onChange={(e) => setInterviewDetails(prev => ({ ...prev, date: e.target.value }))}
+                                          className="mt-1"
+                                        />
+                                      </div>
+                                      <div>
+                                        <Label htmlFor="interview-time">Interview Time</Label>
+                                        <Input
+                                          id="interview-time"
+                                          placeholder="e.g., 2:00 PM PST"
+                                          value={interviewDetails.time}
+                                          onChange={(e) => setInterviewDetails(prev => ({ ...prev, time: e.target.value }))}
+                                          className="mt-1"
+                                        />
+                                      </div>
+                                      <div>
+                                        <Label htmlFor="zoom-link">Zoom Meeting Link</Label>
+                                        <Input
+                                          id="zoom-link"
+                                          placeholder="https://zoom.us/j/123456789"
+                                          value={interviewDetails.zoomLink}
+                                          onChange={(e) => setInterviewDetails(prev => ({ ...prev, zoomLink: e.target.value }))}
+                                          className="mt-1"
+                                        />
+                                      </div>
+                                      <div className="flex justify-end space-x-2">
+                                        <Button variant="outline" onClick={() => {
+                                          setSelectedGuest(null);
+                                          setInterviewDetails({ date: "", time: "", zoomLink: "" });
+                                        }}>
+                                          Cancel
+                                        </Button>
+                                        <Button 
+                                          onClick={handleSendConfirmation}
+                                          disabled={!interviewDetails.date || !interviewDetails.time || !interviewDetails.zoomLink || sendInterviewConfirmation.isPending}
+                                        >
+                                          {sendInterviewConfirmation.isPending ? (
+                                            <>
+                                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                              Sending...
+                                            </>
+                                          ) : (
+                                            <>
+                                              <UserCheck className="w-4 h-4 mr-2" />
+                                              Send Confirmation
+                                            </>
+                                          )}
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </DialogContent>
+                                </Dialog>
                                 <DropdownMenuItem>Schedule Episode</DropdownMenuItem>
                                 <DropdownMenuItem>Edit Guest</DropdownMenuItem>
                               </DropdownMenuContent>

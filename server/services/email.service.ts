@@ -645,6 +645,303 @@ export class EmailService {
 
     return this.sendEmail(template);
   }
+
+  // Podcast outreach email templates for Creator Dashboard
+  async sendPodcastInviteEmail(
+    guestEmail: string,
+    guestName: string,
+    expertise: string,
+    personalizedMessage: string,
+    hostName: string = "Don Richards",
+    podcastName: string = "EarthSong Movement Podcast"
+  ): Promise<boolean> {
+    const template: EmailTemplate = {
+      to: guestEmail,
+      subject: `🎙️ Podcast Invitation: Share Your ${expertise} Wisdom on ${podcastName}`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8f9fa;">
+          <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; margin-top: 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+            
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 40px 20px; text-align: center;">
+              <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">
+                🎙️ Podcast Invitation
+              </h1>
+              <p style="color: #ffffff; margin: 10px 0 0 0; font-size: 16px; opacity: 0.9;">
+                Share your wisdom with our conscious community
+              </p>
+            </div>
+
+            <!-- Content -->
+            <div style="padding: 40px 20px;">
+              <h2 style="color: #1f2937; margin: 0 0 20px 0; font-size: 24px; font-weight: 600;">
+                Dear ${guestName}, 🌿
+              </h2>
+              
+              <p style="color: #4b5563; line-height: 1.6; margin: 0 0 20px 0; font-size: 16px;">
+                I hope this message finds you well. My name is ${hostName}, and I'm reaching out with great excitement about the possibility of having you as a guest on the ${podcastName}.
+              </p>
+
+              <!-- Personalized Message -->
+              <div style="background-color: #f3f4f6; border-left: 4px solid #10b981; padding: 20px; margin-bottom: 20px; border-radius: 0 8px 8px 0;">
+                <h3 style="color: #059669; margin: 0 0 10px 0; font-size: 16px; font-weight: 600;">
+                  Why I'd Love to Connect:
+                </h3>
+                <p style="color: #4b5563; margin: 0; font-style: italic; line-height: 1.6;">
+                  ${personalizedMessage}
+                </p>
+              </div>
+
+              <p style="color: #4b5563; line-height: 1.6; margin: 0 0 20px 0; font-size: 16px;">
+                Our podcast focuses on awakening humanity's conscious relationship with plants and sharing the wisdom of plant communication. Your expertise in <strong>${expertise}</strong> would be invaluable to our community of plant consciousness explorers.
+              </p>
+
+              <!-- Podcast Details -->
+              <div style="background-color: #f3f4f6; border-radius: 8px; padding: 25px; margin-bottom: 30px;">
+                <h3 style="color: #059669; margin: 0 0 15px 0; font-size: 18px; font-weight: 600;">
+                  What We'd Discuss:
+                </h3>
+                <ul style="color: #4b5563; margin: 0; padding-left: 20px; line-height: 1.6;">
+                  <li>Your journey and discoveries in ${expertise}</li>
+                  <li>Practical wisdom for connecting with plants</li>
+                  <li>Your vision for humanity's relationship with nature</li>
+                  <li>Any projects or initiatives you'd like to share</li>
+                </ul>
+              </div>
+
+              <!-- Format Details -->
+              <div style="background-color: #eff6ff; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+                <p style="color: #1e40af; margin: 0 0 10px 0; font-weight: 600;">📅 Format & Details:</p>
+                <p style="color: #4b5563; margin: 0; font-size: 14px; line-height: 1.5;">
+                  • 45-60 minute conversation via Zoom<br>
+                  • Flexible scheduling around your availability<br>
+                  • Professional audio/video production<br>
+                  • Full editorial approval before publishing
+                </p>
+              </div>
+
+              <p style="color: #4b5563; line-height: 1.6; margin: 0 0 30px 0; font-size: 16px;">
+                I would be deeply honored to learn from your wisdom and share your message with our global community of plant lovers and consciousness explorers.
+              </p>
+
+              <!-- CTA Button -->
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="mailto:${this.defaultFrom.match(/<(.+)>/)?.[1] || 'hello@earthsong.app'}?subject=Re: Podcast Invitation - ${podcastName}" 
+                   style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; text-decoration: none; padding: 15px 30px; border-radius: 8px; font-weight: 600; font-size: 16px;">
+                  Let's Connect!
+                </a>
+              </div>
+
+              <p style="color: #6b7280; line-height: 1.6; margin: 30px 0 0 0; font-size: 14px; text-align: center;">
+                With deep respect and gratitude for your work 🙏<br>
+                ${hostName}
+              </p>
+            </div>
+
+            <!-- Footer -->
+            <div style="background-color: #f9fafb; padding: 20px; text-align: center; border-top: 1px solid #e5e7eb;">
+              <p style="color: #9ca3af; margin: 0; font-size: 12px;">
+                ${podcastName} - Awakening humanity's conscious relationship with plants
+              </p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `
+    };
+
+    return this.sendEmail(template);
+  }
+
+  // Follow-up email for podcast guests
+  async sendPodcastFollowUpEmail(
+    guestEmail: string,
+    guestName: string,
+    originalSubject: string,
+    followUpMessage: string,
+    hostName: string = "Don Richards"
+  ): Promise<boolean> {
+    const template: EmailTemplate = {
+      to: guestEmail,
+      subject: `🌿 Following Up: ${originalSubject}`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8f9fa;">
+          <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; margin-top: 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+            
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); padding: 30px 20px; text-align: center;">
+              <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 600;">
+                🌿 Following Up
+              </h1>
+              <p style="color: #ffffff; margin: 10px 0 0 0; font-size: 14px; opacity: 0.9;">
+                Continuing our conversation
+              </p>
+            </div>
+
+            <!-- Content -->
+            <div style="padding: 30px 20px;">
+              <h2 style="color: #1f2937; margin: 0 0 20px 0; font-size: 22px; font-weight: 600;">
+                Hello ${guestName}, 👋
+              </h2>
+              
+              <p style="color: #4b5563; line-height: 1.6; margin: 0 0 20px 0; font-size: 16px;">
+                I hope you're doing well! I wanted to follow up on my previous message about our podcast opportunity.
+              </p>
+
+              <!-- Follow-up Message -->
+              <div style="background-color: #f3f4f6; border-left: 4px solid #8b5cf6; padding: 20px; margin-bottom: 25px; border-radius: 0 8px 8px 0;">
+                <p style="color: #4b5563; margin: 0; line-height: 1.6; font-size: 15px;">
+                  ${followUpMessage}
+                </p>
+              </div>
+
+              <p style="color: #4b5563; line-height: 1.6; margin: 0 0 25px 0; font-size: 16px;">
+                I understand how busy you must be, and I truly appreciate any time you might have to consider this collaboration.
+              </p>
+
+              <!-- CTA Button -->
+              <div style="text-align: center; margin: 25px 0;">
+                <a href="mailto:${this.defaultFrom.match(/<(.+)>/)?.[1] || 'hello@earthsong.app'}?subject=Re: ${originalSubject}" 
+                   style="display: inline-block; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: #ffffff; text-decoration: none; padding: 12px 25px; border-radius: 6px; font-weight: 600; font-size: 15px;">
+                  Reply Here
+                </a>
+              </div>
+
+              <p style="color: #6b7280; line-height: 1.6; margin: 25px 0 0 0; font-size: 14px; text-align: center;">
+                With gratitude,<br>
+                ${hostName}
+              </p>
+            </div>
+
+            <!-- Footer -->
+            <div style="background-color: #f9fafb; padding: 15px; text-align: center; border-top: 1px solid #e5e7eb;">
+              <p style="color: #9ca3af; margin: 0; font-size: 11px;">
+                EarthSong Movement - Plant consciousness and connection
+              </p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `
+    };
+
+    return this.sendEmail(template);
+  }
+
+  // Interview confirmation email
+  async sendInterviewConfirmationEmail(
+    guestEmail: string,
+    guestName: string,
+    interviewDate: string,
+    interviewTime: string,
+    zoomLink: string,
+    hostName: string = "Don Richards",
+    podcastName: string = "EarthSong Movement Podcast"
+  ): Promise<boolean> {
+    const template: EmailTemplate = {
+      to: guestEmail,
+      subject: `🎙️ Interview Confirmed: ${podcastName} - ${interviewDate}`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8f9fa;">
+          <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; margin-top: 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+            
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 40px 20px; text-align: center;">
+              <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">
+                🎙️ Interview Confirmed!
+              </h1>
+              <p style="color: #ffffff; margin: 10px 0 0 0; font-size: 16px; opacity: 0.9;">
+                Looking forward to our conversation
+              </p>
+            </div>
+
+            <!-- Content -->
+            <div style="padding: 40px 20px;">
+              <h2 style="color: #1f2937; margin: 0 0 20px 0; font-size: 24px; font-weight: 600;">
+                Dear ${guestName}, 🌿
+              </h2>
+              
+              <p style="color: #4b5563; line-height: 1.6; margin: 0 0 30px 0; font-size: 16px;">
+                Wonderful! I'm thrilled to confirm our upcoming interview for the ${podcastName}. Thank you for sharing your wisdom with our community.
+              </p>
+
+              <!-- Interview Details -->
+              <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 25px; margin-bottom: 30px;">
+                <h3 style="color: #059669; margin: 0 0 15px 0; font-size: 18px; font-weight: 600;">
+                  📅 Interview Details
+                </h3>
+                <p style="margin: 0 0 10px 0; color: #4b5563;">
+                  <strong>Date:</strong> ${interviewDate}
+                </p>
+                <p style="margin: 0 0 10px 0; color: #4b5563;">
+                  <strong>Time:</strong> ${interviewTime}
+                </p>
+                <p style="margin: 0 0 15px 0; color: #4b5563;">
+                  <strong>Duration:</strong> 45-60 minutes
+                </p>
+                <div style="text-align: center; margin: 15px 0;">
+                  <a href="${zoomLink}" 
+                     style="display: inline-block; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; text-decoration: none; padding: 12px 25px; border-radius: 6px; font-weight: 600; font-size: 15px;">
+                    Join Zoom Meeting
+                  </a>
+                </div>
+              </div>
+
+              <!-- Preparation Notes -->
+              <div style="background-color: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+                <h3 style="color: #ca8a04; margin: 0 0 10px 0; font-size: 16px; font-weight: 600;">
+                  💡 Quick Prep Notes:
+                </h3>
+                <ul style="color: #4b5563; margin: 0; padding-left: 20px; line-height: 1.5; font-size: 14px;">
+                  <li>Please test your audio/video 10 minutes before</li>
+                  <li>Find a quiet space with good lighting</li>
+                  <li>We'll have a brief 5-minute technical check</li>
+                  <li>Feel free to have water or tea nearby!</li>
+                </ul>
+              </div>
+
+              <p style="color: #4b5563; line-height: 1.6; margin: 0 0 25px 0; font-size: 16px;">
+                If anything changes or you need to reschedule, please don't hesitate to reach out. I'm really looking forward to learning from your wisdom and sharing it with our community!
+              </p>
+
+              <p style="color: #6b7280; line-height: 1.6; margin: 25px 0 0 0; font-size: 14px; text-align: center;">
+                With deep appreciation,<br>
+                ${hostName}
+              </p>
+            </div>
+
+            <!-- Footer -->
+            <div style="background-color: #f9fafb; padding: 20px; text-align: center; border-top: 1px solid #e5e7eb;">
+              <p style="color: #9ca3af; margin: 0; font-size: 12px;">
+                ${podcastName} - Awakening humanity's conscious relationship with plants
+              </p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `
+    };
+
+    return this.sendEmail(template);
+  }
 }
 
 export const emailService = new EmailService();
