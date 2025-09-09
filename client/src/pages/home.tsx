@@ -137,15 +137,34 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Social Proof - Compact Version */}
+      {/* Social Proof with Live Activity */}
       <section className="px-4 pb-6">
         <div className="w-full max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-sage/5 to-earth/5 border border-sage/20 rounded-lg p-4 text-center">
-            <p className="text-sm text-forest/80 mb-2">
-              <span className="font-semibold">2,847 plant connections</span> shared today across <span className="font-semibold">73 countries</span>
-            </p>
-            <div className="text-xs text-leaf/60">
-              🌿 Join thousands connecting with plants worldwide
+          <div className="bg-gradient-to-r from-sage/5 to-earth/5 border border-sage/20 rounded-lg p-4">
+            <div className="text-center mb-4">
+              <p className="text-sm text-forest/80 mb-2">
+                <span className="font-semibold">2,847 plant connections</span> shared today across <span className="font-semibold">73 countries</span>
+              </p>
+              <div className="text-xs text-leaf/60">
+                🌿 Join thousands connecting with plants worldwide
+              </div>
+            </div>
+            
+            <div className="bg-earth/20 rounded-lg p-3">
+              <div className="text-sm text-forest/80 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span>🌿 Someone connected with an Oak in Portland</span>
+                  <span className="text-xs text-leaf/60">2 min ago</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>🌱 New member joined in Stockholm</span>
+                  <span className="text-xs text-leaf/60">5 min ago</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>🍃 Peace Lily greeting shared in Tokyo</span>
+                  <span className="text-xs text-leaf/60">8 min ago</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
