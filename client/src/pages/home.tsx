@@ -148,6 +148,39 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Journey Description Section */}
+      <section className="px-4 pb-6">
+        <div className="w-full max-w-4xl mx-auto">
+          <Card className="bg-earth/20 border border-earth/40 shadow-lg">
+            <CardContent className="p-6">
+              <h3 className="text-xl font-nature font-semibold text-forest mb-4 text-center">
+                The EarthSong Plant Journey
+              </h3>
+              <div className="grid md:grid-cols-3 gap-4 text-center">
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-forest">Connect</h4>
+                  <p className="text-sm text-leaf">
+                    Tune into your houseplants, garden friends, or community plants through daily greetings
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-forest">Share</h4>
+                  <p className="text-sm text-leaf">
+                    Share experiences on our interactive world map and connect with plant lovers globally
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-forest">Grow</h4>
+                  <p className="text-sm text-leaf">
+                    Make your plant journey easy, deep, meaningful, and rich with our guided experience
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
       {/* Primary Actions */}
       <section className="px-4 pb-8">
         <div className="w-full max-w-4xl mx-auto">
@@ -223,48 +256,6 @@ export default function Home() {
               </div>
             )}
           </div>
-        </div>
-      </section>
-
-      {/* Journey Description Section */}
-      <section className="px-4 pb-8">
-        <div className="w-full">
-          <Card className="bg-earth border border-earth/60 shadow-xl">
-            <CardContent className="p-8">
-              <h3 className="text-2xl md:text-3xl font-nature font-semibold text-forest mb-6 text-center">
-                The EarthSong Plant Journey
-              </h3>
-              <div className="grid md:grid-cols-3 gap-6 text-center">
-                <div className="space-y-3">
-                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto">
-                    <Sprout className="w-8 h-8 text-forest" />
-                  </div>
-                  <h4 className="font-semibold text-forest">Connect</h4>
-                  <p className="text-sm text-leaf">
-                    Tune into your houseplants, garden friends, or community plants through daily greetings
-                  </p>
-                </div>
-                <div className="space-y-3">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                    <Users className="w-8 h-8 text-green-600" />
-                  </div>
-                  <h4 className="font-semibold text-green-800">Share</h4>
-                  <p className="text-sm text-gray-700">
-                    Share experiences on our interactive world map and connect with plant lovers globally
-                  </p>
-                </div>
-                <div className="space-y-3">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                    <Heart className="w-8 h-8 text-green-600" />
-                  </div>
-                  <h4 className="font-semibold text-green-800">Grow</h4>
-                  <p className="text-sm text-gray-700">
-                    Make your plant journey easy, deep, meaningful, and rich with our guided experience
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </section>
 
