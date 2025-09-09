@@ -14,8 +14,18 @@ interface NavigationHeaderProps {
 
 export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
   return (
-    <header className="bg-white/80 backdrop-blur-sm border-b border-sage/20 sticky top-0 z-50">
-      <div className="w-full px-4 py-3 flex items-center justify-between">
+    <>
+      {/* Development Preview Banner */}
+      <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200 py-1">
+        <div className="text-center">
+          <span className="text-xs text-amber-800 font-medium">
+            🌱 Development Preview • Features in Testing
+          </span>
+        </div>
+      </div>
+      
+      <header className="bg-white/80 backdrop-blur-sm border-b border-sage/20 sticky top-0 z-50">
+        <div className="w-full px-4 py-3 flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <h1 className="font-nature font-bold text-lg text-forest">Earthsong Movement</h1>
         </div>
@@ -90,5 +100,6 @@ export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
         </div>
       </div>
     </header>
+    </>
   );
 }
