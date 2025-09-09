@@ -30,16 +30,16 @@ export const fallbackPodcastGuests = [
   },
   {
     id: 3,
-    name: "Susan Weed",
-    email: "susun@susunweed.com",
-    website: "https://susunweed.com",
-    bio: "Authority on herbal medicine and wise woman tradition. Founder of Wise Woman Center.",
-    expertise: "Wise Woman Tradition, Plant Spirit Medicine",
+    name: "Susan Leopold",
+    email: "info@unitedplantsavers.org",
+    website: "https://unitedplantsavers.org",
+    bio: "Executive Director of United Plant Savers. Leading advocate for medicinal plant conservation and sustainable wildcrafting practices.",
+    expertise: "Plant Conservation, Sustainable Wildcrafting, Medicinal Plant Advocacy",
     status: "prospect",
     priority: "high",
     partnershipPotential: "high", 
-    customAppIdea: "Wise woman healing platform",
-    notes: "Authority on herbal medicine and wise woman tradition. Founder of Wise Woman Center.",
+    customAppIdea: "Plant conservation awareness platform",
+    notes: "Executive Director of United Plant Savers. Leading advocate for medicinal plant conservation and sustainable wildcrafting practices.",
     createdAt: "2025-09-01T00:00:00Z"
   }
 ];
