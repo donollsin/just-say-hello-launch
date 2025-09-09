@@ -445,14 +445,10 @@ export default function Home() {
               </p>
               
               <div className="bg-white/40 rounded-lg p-4 max-w-sm mx-auto border border-sage/20">
-                <div className="flex items-center justify-center">
-                  <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center mr-3">
-                    <Users className="w-5 h-5 text-forest" />
-                  </div>
-                  <div className="text-center">
-                    <h4 className="font-medium text-forest">Don Ollsin</h4>
-                    <p className="text-sm text-leaf/80">Herbal Elder, Tree Whisperer</p>
-                  </div>
+                <div className="text-center">
+                  <h4 className="font-medium text-forest">Don Ollsin</h4>
+                  <p className="text-sm text-leaf/80">Herbal Elder, Tree Whisperer</p>
+                  <p className="text-xs text-leaf/60 mt-1">MA in Environmental Education and Communication</p>
                 </div>
               </div>
             </CardContent>
