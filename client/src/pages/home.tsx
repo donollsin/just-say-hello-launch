@@ -448,7 +448,7 @@ export default function Home() {
                 <div className="text-center">
                   <h4 className="font-medium text-forest">Don Ollsin</h4>
                   <p className="text-sm text-leaf/80">Herbal Elder, Tree Whisperer</p>
-                  <p className="text-xs text-leaf/60 mt-1">MA in Environmental Education and Communication</p>
+                  <p className="text-sm text-leaf/60 mt-1">MA in Environmental Education and Communication</p>
                 </div>
               </div>
             </CardContent>
