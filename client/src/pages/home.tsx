@@ -124,9 +124,12 @@ export default function Home() {
               }}
             />
             
-            <h1 className="font-nature text-4xl md:text-5xl lg:text-7xl font-bold text-forest mb-4">
+            <h1 className="font-nature text-4xl md:text-5xl lg:text-7xl font-bold text-forest mb-2">
               EarthSong Movement
             </h1>
+            <h2 className="font-nature text-2xl md:text-3xl lg:text-5xl font-semibold text-forest mb-6">
+              learn and share plant communication
+            </h2>
             <p className="text-lg text-leaf mb-8 leading-relaxed max-w-2xl mx-auto">
               Collectively awakening humanity's conscious relationship with plants and connecting with a community of other plant lovers who honour plants as sentient beings.
             </p>
