@@ -185,6 +185,55 @@ export default function Home() {
                 </div>
               </div>
 
+              {/* Live Community Activity */}
+              <div className="bg-gradient-to-br from-sage/10 to-earth/5 border border-sage/30 rounded-xl p-4 sm:p-6 shadow-lg mb-4">
+                <div className="text-center">
+                  <div className="flex items-center justify-center space-x-2 mb-3">
+                    <Globe className="w-5 h-5 text-forest animate-pulse" />
+                    <h3 className="text-lg font-semibold text-forest">Growing Community</h3>
+                  </div>
+                  
+                  <div className="grid grid-cols-3 gap-4 text-center mb-4">
+                    <div className="bg-white/60 rounded-lg p-3">
+                      <div className="text-2xl font-bold text-forest">2,847</div>
+                      <div className="text-xs text-leaf/70">Plant Hellos Today</div>
+                    </div>
+                    <div className="bg-white/60 rounded-lg p-3">
+                      <div className="text-2xl font-bold text-forest">156</div>
+                      <div className="text-xs text-leaf/70">Active Communities</div>
+                    </div>
+                    <div className="bg-white/60 rounded-lg p-3">
+                      <div className="text-2xl font-bold text-forest">73</div>
+                      <div className="text-xs text-leaf/70">Countries</div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-earth/20 rounded-lg p-3 mb-4">
+                    <div className="text-sm text-forest/80 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span>🌿 Someone connected with an Oak in Seattle</span>
+                        <span className="text-xs text-leaf/60">2 min ago</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>🌱 New member joined in Stockholm</span>
+                        <span className="text-xs text-leaf/60">5 min ago</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>🍃 Peace Lily greeting shared in Tokyo</span>
+                        <span className="text-xs text-leaf/60">8 min ago</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <Link href="/world-map">
+                    <Button variant="outline" className="border-forest text-forest hover:bg-forest hover:text-white px-6 py-2 text-sm font-semibold bg-white/70 w-full">
+                      <Globe className="w-4 h-4 mr-2" />
+                      View Live World Map
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+
               {/* Community Actions */}
               <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
                 <div className="grid md:grid-cols-2 gap-3">
