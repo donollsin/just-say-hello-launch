@@ -1960,15 +1960,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Unsubscribe contact
+  // Secure unsubscribe contact with token verification
   app.post("/api/contacts/unsubscribe", async (req, res) => {
     try {
-      const { email } = req.body;
+      const { email, token } = req.body;
       
       if (!email || typeof email !== 'string') {
         return res.status(400).json({ error: "Email address is required" });
       }
       
+      if (!token || typeof token !== 'string') {
+        return res.status(400).json({ error: "Valid unsubscribe token is required" });
+      }
+      
+      // Import token service
+      const { TokenService } = await import('./services/token.service.js');
+      
+      // Verify the token
+      const tokenVerification = TokenService.verifyUnsubscribeToken(token, email);
+      if (!tokenVerification || !tokenVerification.isValid) {
+        return res.status(400).json({ error: "Invalid or expired unsubscribe token" });
+      }
+      
+      // Proceed with unsubscribe
       await storage.unsubscribeContact(email);
       res.json({ message: "Successfully unsubscribed" });
     } catch (error) {

@@ -55,6 +55,7 @@ import {
   fallbackOutreachCampaigns, 
   fallbackPodcastEpisodes 
 } from "@/data/fallback-data";
+import { CsvUpload } from "@/components/csv-upload";
 
 interface PodcastGuest {
   id: number;
@@ -238,6 +239,7 @@ export default function CreatorDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showCampaignComposer, setShowCampaignComposer] = useState(false);
+  const [showCsvUpload, setShowCsvUpload] = useState(false);
   
   // Email functionality state
   const [selectedGuest, setSelectedGuest] = useState<any>(null);
@@ -978,6 +980,37 @@ export default function CreatorDashboard() {
                         </div>
                       </CardContent>
                     </Card>
+                  </div>
+
+                  {/* Contact Import Section */}
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-lg font-semibold text-forest">Contact Management</h3>
+                      {!showCsvUpload && (
+                        <Button 
+                          onClick={() => setShowCsvUpload(true)}
+                          variant="outline"
+                          className="border-forest text-forest hover:bg-forest/10"
+                          data-testid="button-import-contacts"
+                        >
+                          <Plus className="w-4 h-4 mr-2" />
+                          Import Contacts
+                        </Button>
+                      )}
+                    </div>
+
+                    {showCsvUpload && (
+                      <div className="mb-6">
+                        <CsvUpload 
+                          onImportComplete={(result) => {
+                            // Refresh community segments after import
+                            queryClient.invalidateQueries({ queryKey: ['/api/email-segments'] });
+                            setShowCsvUpload(false);
+                          }}
+                          onClose={() => setShowCsvUpload(false)}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {/* Campaign List */}
