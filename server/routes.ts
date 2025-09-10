@@ -1717,28 +1717,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Campaign already sent" });
       }
 
-      // Get recipients based on segment type
+      // Get recipients based on segment type - supporting both user and contact segments
       let recipients: string[] = [];
       
-      switch (campaign.segmentType) {
-        case 'challenge_participants': {
+      // Handle both old underscore format and new camelCase format from frontend
+      const segmentType = campaign.segmentType || campaign.segment;
+      
+      switch (segmentType) {
+        case 'challenge_participants':
+        case 'challengeParticipants': {
           const participants = await storage.getChallengeParticipants();
           recipients = participants.map(p => p.email);
           break;
         }
-        case 'course_students': {
+        case 'course_students':
+        case 'courseStudents': {
           const students = await storage.getCourseStudents();
           recipients = students.map(s => s.email);
           break;
         }
-        case 'all_users': {
+        case 'all_users':
+        case 'allUsers': {
           const users = await storage.getAllUsersForCampaign();
           recipients = users.map(u => u.email);
           break;
         }
-        default:
-          return res.status(400).json({ error: "Invalid segment type" });
+        case 'allContacts': {
+          const contacts = await storage.getContacts({ status: 'subscribed' });
+          recipients = contacts.map(c => c.email);
+          break;
+        }
+        case 'allAudience': {
+          // Merge all users and all imported contacts
+          const users = await storage.getAllUsersForCampaign();
+          const contacts = await storage.getContacts({ status: 'subscribed' });
+          const userEmails = users.map(u => u.email);
+          const contactEmails = contacts.map(c => c.email);
+          
+          // Combine and deduplicate emails (case-insensitive)
+          const allEmails = [...userEmails, ...contactEmails];
+          recipients = Array.from(new Set(allEmails.map(email => email.toLowerCase())));
+          break;
+        }
+        default: {
+          // Handle tag-based segments like "tag:newsletter", "tag:leads", etc.
+          if (typeof segmentType === 'string' && segmentType.startsWith('tag:')) {
+            const tag = segmentType.substring(4); // Remove "tag:" prefix
+            const contacts = await storage.getContacts({ tags: [tag], status: 'subscribed' });
+            recipients = contacts.map(c => c.email);
+          } else {
+            return res.status(400).json({ error: "Invalid segment type" });
+          }
+          break;
+        }
       }
+
+      // Deduplicate all recipients (case-insensitive) to prevent double sends
+      recipients = Array.from(new Set(recipients.map(email => email.toLowerCase())));
 
       if (recipients.length === 0) {
         return res.status(400).json({ error: "No recipients found for this segment" });

@@ -190,6 +190,7 @@ const CampaignComposer = ({ onCancel, communitySegments }: CampaignComposerProps
                       <SelectItem value="courseStudents">Course Students</SelectItem>
                       <SelectItem value="allUsers">All Members</SelectItem>
                       <SelectItem value="allContacts">All Imported Contacts</SelectItem>
+                      <SelectItem value="allAudience">Everyone (Members + Contacts)</SelectItem>
                       {communitySegments?.contactsByTag && Object.keys(communitySegments.contactsByTag).length > 0 && 
                         Object.keys(communitySegments.contactsByTag).map(tag => (
                           <SelectItem key={tag} value={`tag:${tag}`}>
