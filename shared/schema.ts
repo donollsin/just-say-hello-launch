@@ -471,6 +471,47 @@ export const podcastEpisodes = pgTable("podcast_episodes", {
   index("idx_podcast_episodes_publish_date").on(table.publishDate),
 ]);
 
+// Community email campaigns for broadcasting to segments
+export const emailCampaigns = pgTable("email_campaigns", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  subject: varchar("subject", { length: 255 }).notNull(),
+  htmlContent: text("html_content").notNull(),
+  segmentType: varchar("segment_type", { length: 50 }).notNull(), // 'all_users', 'challenge_participants', 'course_students', 'geographic', 'influencer_source'
+  segmentFilters: jsonb("segment_filters"), // Additional filtering criteria
+  status: varchar("status", { length: 20 }).default("draft"), // 'draft', 'scheduled', 'sending', 'sent', 'failed'
+  scheduledAt: timestamp("scheduled_at"),
+  sentAt: timestamp("sent_at"),
+  recipientCount: integer("recipient_count").default(0),
+  deliveredCount: integer("delivered_count").default(0),
+  openedCount: integer("opened_count").default(0),
+  clickedCount: integer("clicked_count").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_email_campaigns_status").on(table.status),
+  index("idx_email_campaigns_segment_type").on(table.segmentType),
+  index("idx_email_campaigns_created_at").on(table.createdAt),
+]);
+
+// Track individual campaign recipients for detailed analytics
+export const emailCampaignRecipients = pgTable("email_campaign_recipients", {
+  id: serial("id").primaryKey(),
+  campaignId: integer("campaign_id").references(() => emailCampaigns.id, { onDelete: "cascade" }).notNull(),
+  email: varchar("email", { length: 255 }).notNull(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "set null" }), // Nullable for non-registered users
+  status: varchar("status", { length: 20 }).default("pending"), // 'pending', 'sent', 'delivered', 'opened', 'clicked', 'bounced'
+  providerMessageId: varchar("provider_message_id", { length: 255 }), // Resend message ID for tracking
+  sentAt: timestamp("sent_at"),
+  deliveredAt: timestamp("delivered_at"),
+  openedAt: timestamp("opened_at"),
+  clickedAt: timestamp("clicked_at"),
+  errorMessage: text("error_message"),
+}, (table) => [
+  index("idx_email_campaign_recipients_campaign_id").on(table.campaignId),
+  index("idx_email_campaign_recipients_email").on(table.email),
+  index("idx_email_campaign_recipients_user_id").on(table.userId),
+]);
+
 // Insert schemas for podcast management
 export const insertPodcastGuestSchema = createInsertSchema(podcastGuests).omit({
   id: true,
@@ -487,6 +528,20 @@ export const insertPodcastEpisodeSchema = createInsertSchema(podcastEpisodes).om
   id: true,
   createdAt: true,
   updatedAt: true,
+});
+
+// Insert schemas for email campaigns
+export const insertEmailCampaignSchema = createInsertSchema(emailCampaigns).omit({
+  id: true,
+  createdAt: true,
+  recipientCount: true,
+  deliveredCount: true,
+  openedCount: true,
+  clickedCount: true,
+});
+
+export const insertEmailCampaignRecipientSchema = createInsertSchema(emailCampaignRecipients).omit({
+  id: true,
 });
 
 // Relations for podcast management
@@ -516,3 +571,9 @@ export type OutreachCampaign = typeof outreachCampaigns.$inferSelect;
 export type InsertOutreachCampaign = z.infer<typeof insertOutreachCampaignSchema>;
 export type PodcastEpisode = typeof podcastEpisodes.$inferSelect;
 export type InsertPodcastEpisode = z.infer<typeof insertPodcastEpisodeSchema>;
+
+// Types for email campaigns
+export type EmailCampaign = typeof emailCampaigns.$inferSelect;
+export type InsertEmailCampaign = z.infer<typeof insertEmailCampaignSchema>;
+export type EmailCampaignRecipient = typeof emailCampaignRecipients.$inferSelect;
+export type InsertEmailCampaignRecipient = z.infer<typeof insertEmailCampaignRecipientSchema>;
