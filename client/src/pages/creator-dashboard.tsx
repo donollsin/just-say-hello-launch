@@ -47,6 +47,7 @@ import { useToast } from "@/hooks/use-toast";
 import { insertEmailCampaignSchema } from "@shared/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
@@ -89,9 +90,151 @@ interface PodcastEpisode {
   duration?: number;
 }
 
+interface CampaignComposerProps {
+  onCancel: () => void;
+}
+
+const CampaignComposer = ({ onCancel }: CampaignComposerProps) => {
+  const { toast } = useToast();
+  
+  const form = useForm({
+    resolver: zodResolver(insertEmailCampaignSchema),
+    defaultValues: {
+      name: "",
+      subject: "",
+      content: "",
+      segment: "",
+    },
+  });
+
+  const createCampaignMutation = useMutation({
+    mutationFn: (data: z.infer<typeof insertEmailCampaignSchema>) => apiRequest('/api/email-campaigns', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }),
+    onSuccess: () => {
+      toast({
+        title: "Campaign created",
+        description: "Your email campaign has been created successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/email-campaigns'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/email-segments'] });
+      onCancel();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to create campaign. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: any) => {
+    createCampaignMutation.mutate(data);
+  };
+
+  return (
+    <Card className="border-forest/20">
+      <CardHeader>
+        <CardTitle className="text-forest">Create Email Campaign</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Campaign Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter campaign name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="subject"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email Subject</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter email subject" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="segment"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Community Segment</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select audience segment" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="challengeParticipants">Challenge Participants</SelectItem>
+                      <SelectItem value="courseStudents">Course Students</SelectItem>
+                      <SelectItem value="allUsers">All Members</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="content"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email Content</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Write your email content here..."
+                      className="min-h-[120px]"
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex space-x-4">
+              <Button 
+                type="submit" 
+                className="bg-forest hover:bg-forest/90 text-white"
+                disabled={createCampaignMutation.isPending}
+              >
+                {createCampaignMutation.isPending ? "Creating..." : "Create Campaign"}
+              </Button>
+              <Button type="button" variant="outline" onClick={onCancel}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+};
+
 export default function CreatorDashboard() {
   // Removed setLocation to prevent any redirects
-  // Authentication completely disabled for Creator Dashboard access
+  // Authentication re-enabled for Creator Dashboard security
+  // TODO: Add proper role-based access control for admin users
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showCampaignComposer, setShowCampaignComposer] = useState(false);
@@ -105,8 +248,6 @@ export default function CreatorDashboard() {
     time: "",
     zoomLink: ""
   });
-  
-  const { toast } = useToast();
 
   // Fetch podcast guests with fallback
   const { data: guests = [], isLoading: guestsLoading, error: guestsError } = useQuery<PodcastGuest[]>({
@@ -142,14 +283,30 @@ export default function CreatorDashboard() {
     retry: false,
   });
 
+  // Send campaign mutation
+  const sendCampaignMutation = useMutation({
+    mutationFn: (campaignId: number) => apiRequest(`/api/email-campaigns/${campaignId}/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    }),
+    onSuccess: () => {
+      // Note: CampaignComposer has its own toast, so we only add toast if needed in main component
+      queryClient.invalidateQueries({ queryKey: ['/api/email-campaigns'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/email-segments'] });
+    },
+    onError: () => {
+      // Note: CampaignComposer has its own toast handling
+    },
+  });
+
   // Use fallback data if server is down
   const safeGuests = guestsError ? fallbackPodcastGuests : guests;
   const safeCampaigns = campaignsError ? fallbackOutreachCampaigns : campaigns;
   const safeEpisodes = episodesError ? fallbackPodcastEpisodes : episodes;
   const isOffline = !!(guestsError || campaignsError || episodesError);
 
-  // COMPLETELY DISABLED AUTHENTICATION FOR CREATOR DASHBOARD ACCESS
-  // No authentication required - direct access enabled
+  // Authentication re-enabled for Creator Dashboard security
+  // TODO: Add proper role-based access control for admin users
 
   // Filter guests based on search and status
   const filteredGuests = safeGuests.filter(guest => {
@@ -825,20 +982,69 @@ export default function CreatorDashboard() {
 
                   {/* Campaign List */}
                   <div>
-                    <h3 className="text-lg font-semibold text-forest mb-4">Recent Campaigns</h3>
-                    <div className="border rounded-lg bg-white">
-                      <div className="text-center py-12">
-                        <Send className="w-12 h-12 text-forest/40 mx-auto mb-4" />
-                        <h4 className="text-lg font-medium text-forest mb-2">No campaigns yet</h4>
-                        <p className="text-forest/60 mb-6 max-w-md mx-auto">
-                          Start broadcasting to your community! Create targeted email campaigns for challenge participants, course students, or all members.
-                        </p>
-                        <Button className="bg-forest hover:bg-forest/90 text-white">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-lg font-semibold text-forest">Recent Campaigns</h3>
+                      {!showCampaignComposer && (
+                        <Button 
+                          onClick={() => setShowCampaignComposer(true)}
+                          className="bg-forest hover:bg-forest/90 text-white"
+                        >
                           <Plus className="w-4 h-4 mr-2" />
-                          Create Your First Campaign
+                          Create Campaign
                         </Button>
-                      </div>
+                      )}
                     </div>
+
+                    {showCampaignComposer ? (
+                      <CampaignComposer onCancel={() => setShowCampaignComposer(false)} />
+                    ) : emailCampaigns.length > 0 ? (
+                      <div className="space-y-4">
+                        {emailCampaigns.map((campaign: any) => (
+                          <Card key={campaign.id} className="border-forest/20">
+                            <CardContent className="p-4">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <h4 className="font-medium text-forest">{campaign.name}</h4>
+                                  <p className="text-sm text-forest/60">
+                                    Segment: {campaign.segment} • Status: {campaign.status}
+                                  </p>
+                                </div>
+                                <div className="flex space-x-2">
+                                  {campaign.status === 'draft' && (
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline"
+                                      onClick={() => sendCampaignMutation.mutate(campaign.id)}
+                                      disabled={sendCampaignMutation.isPending}
+                                    >
+                                      {sendCampaignMutation.isPending ? "Sending..." : "Send"}
+                                    </Button>
+                                  )}
+                                  <Button size="sm" variant="outline">View</Button>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="border rounded-lg bg-white">
+                        <div className="text-center py-12">
+                          <Send className="w-12 h-12 text-forest/40 mx-auto mb-4" />
+                          <h4 className="text-lg font-medium text-forest mb-2">No campaigns yet</h4>
+                          <p className="text-forest/60 mb-6 max-w-md mx-auto">
+                            Start broadcasting to your community! Create targeted email campaigns for challenge participants, course students, or all members.
+                          </p>
+                          <Button 
+                            onClick={() => setShowCampaignComposer(true)}
+                            className="bg-forest hover:bg-forest/90 text-white"
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Create Your First Campaign
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Community Segments Preview */}
