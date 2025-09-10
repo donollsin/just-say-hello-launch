@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "wouter";
 import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
