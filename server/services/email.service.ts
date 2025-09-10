@@ -8,19 +8,28 @@ export interface EmailTemplate {
   subject: string;
   html: string;
   from?: string;
+  replyTo?: string;
 }
 
 export class EmailService {
   private defaultFrom = 'EarthSong Movement <hello@earthsong.app>';
+  private defaultReplyTo = 'donollsin@gmail.com';
 
   async sendEmail(template: EmailTemplate): Promise<boolean> {
     try {
-      const { data, error } = await resend.emails.send({
+      const emailOptions: any = {
         from: template.from || this.defaultFrom,
         to: template.to,
         subject: template.subject,
         html: template.html,
-      });
+      };
+
+      // Add reply-to if specified or use default
+      if (template.replyTo || this.defaultReplyTo) {
+        emailOptions.reply_to = template.replyTo || this.defaultReplyTo;
+      }
+
+      const { data, error } = await resend.emails.send(emailOptions);
 
       if (error) {
         logger.error('Failed to send email', { error, template: { to: template.to, subject: template.subject } });
@@ -941,6 +950,56 @@ export class EmailService {
     };
 
     return this.sendEmail(template);
+  }
+
+  // Broadcast email to multiple recipients
+  async broadcastEmail(
+    recipients: string[], 
+    subject: string, 
+    htmlContent: string,
+    from?: string,
+    replyTo?: string
+  ): Promise<{ success: number; failed: number; results: Array<{ email: string; success: boolean; messageId?: string; error?: string }> }> {
+    const results: Array<{ email: string; success: boolean; messageId?: string; error?: string }> = [];
+    let success = 0;
+    let failed = 0;
+
+    for (const email of recipients) {
+      try {
+        const emailOptions: any = {
+          from: from || this.defaultFrom,
+          to: email,
+          subject,
+          html: htmlContent,
+        };
+
+        // Add reply-to if specified or use default
+        if (replyTo || this.defaultReplyTo) {
+          emailOptions.reply_to = replyTo || this.defaultReplyTo;
+        }
+
+        const { data, error } = await resend.emails.send(emailOptions);
+
+        if (error) {
+          failed++;
+          results.push({ email, success: false, error: error.message || 'Unknown error' });
+          logger.error('Failed to send broadcast email', { error, email, subject });
+        } else {
+          success++;
+          results.push({ email, success: true, messageId: data?.id });
+          logger.info('Broadcast email sent successfully', { emailId: data?.id, email, subject });
+        }
+      } catch (error) {
+        failed++;
+        results.push({ email, success: false, error: error instanceof Error ? error.message : 'Unknown error' });
+        logger.error('Broadcast email service error', { error, email, subject });
+      }
+
+      // Small delay to avoid rate limiting
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
+    return { success, failed, results };
   }
 }
 
