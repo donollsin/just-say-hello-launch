@@ -34,7 +34,11 @@ import {
   EmailCampaign,
   InsertEmailCampaign,
   EmailCampaignRecipient,
-  InsertEmailCampaignRecipient
+  InsertEmailCampaignRecipient,
+  Contact,
+  InsertContact,
+  ContactImportBatch,
+  InsertContactImportBatch
 } from "@shared/schema";
 import { db } from "./db";
 import { 
@@ -55,7 +59,9 @@ import {
   outreachCampaigns,
   podcastEpisodes,
   emailCampaigns,
-  emailCampaignRecipients
+  emailCampaignRecipients,
+  contacts,
+  contactImportBatches
 } from "@shared/schema";
 import { eq, sql, and, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -168,6 +174,25 @@ export interface IStorage {
   getChallengeParticipants(): Promise<{ email: string; name: string; day: number }[]>;
   getCourseStudents(courseId?: number): Promise<{ email: string; name: string; progress: number }[]>;
   getAllUsersForCampaign(): Promise<{ email: string; name: string; membershipTier: string }[]>;
+  
+  // Contact Management - Imported Email Lists
+  getAllContacts(filters?: { tags?: string[]; status?: string }): Promise<Contact[]>;
+  getContactById(id: number): Promise<Contact | undefined>;
+  getContactByEmail(email: string): Promise<Contact | undefined>;
+  createContact(contact: InsertContact): Promise<Contact>;
+  updateContact(id: number, contact: Partial<InsertContact>): Promise<Contact>;
+  deleteContact(id: number): Promise<void>;
+  bulkUpsertContacts(contacts: InsertContact[]): Promise<{ added: number; updated: number; skipped: number; invalid: number }>;
+  unsubscribeContact(email: string): Promise<void>;
+  
+  // Contact Import Batches
+  createImportBatch(batch: InsertContactImportBatch): Promise<ContactImportBatch>;
+  getImportBatches(limit?: number): Promise<ContactImportBatch[]>;
+  
+  // Audience Resolution - Combines Users and Contacts for Email Campaigns
+  resolveAudience(segmentType: string, filters?: any): Promise<{ email: string; name: string; source: 'user' | 'contact'; userId?: number; contactId?: number }[]>;
+  getContactsByTags(tags: string[]): Promise<Contact[]>;
+  getContactsCount(filters?: { tags?: string[]; status?: string }): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -810,6 +835,223 @@ export class DatabaseStorage implements IStorage {
       })
       .from(users)
       .execute();
+  }
+
+  // ========================================
+  // Contact Management Implementation
+  // ========================================
+
+  async getAllContacts(filters?: { tags?: string[]; status?: string }): Promise<Contact[]> {
+    const conditions: any[] = [];
+    
+    if (filters?.status) {
+      conditions.push(eq(contacts.status, filters.status));
+    }
+    
+    if (filters?.tags && filters.tags.length > 0) {
+      // PostgreSQL array overlap operator
+      conditions.push(sql`${contacts.tags} && ${filters.tags}`);
+    }
+    
+    if (conditions.length > 0) {
+      return await db.select().from(contacts)
+        .where(and(...conditions))
+        .orderBy(contacts.createdAt);
+    }
+    
+    return await db.select().from(contacts).orderBy(contacts.createdAt);
+  }
+
+  async getContactById(id: number): Promise<Contact | undefined> {
+    const [contact] = await db.select().from(contacts).where(eq(contacts.id, id));
+    return contact || undefined;
+  }
+
+  async getContactByEmail(email: string): Promise<Contact | undefined> {
+    const [contact] = await db.select().from(contacts).where(eq(contacts.email, email.toLowerCase()));
+    return contact || undefined;
+  }
+
+  async createContact(contact: InsertContact): Promise<Contact> {
+    const [newContact] = await db.insert(contacts).values({
+      ...contact,
+      email: contact.email.toLowerCase() // Normalize email
+    }).returning();
+    return newContact;
+  }
+
+  async updateContact(id: number, contact: Partial<InsertContact>): Promise<Contact> {
+    const updateData = { ...contact, updatedAt: new Date() };
+    if (contact.email) {
+      updateData.email = contact.email.toLowerCase();
+    }
+    
+    const [updatedContact] = await db.update(contacts)
+      .set(updateData)
+      .where(eq(contacts.id, id))
+      .returning();
+    return updatedContact;
+  }
+
+  async deleteContact(id: number): Promise<void> {
+    await db.delete(contacts).where(eq(contacts.id, id));
+  }
+
+  async bulkUpsertContacts(contactsToInsert: InsertContact[]): Promise<{ added: number; updated: number; skipped: number; invalid: number }> {
+    let added = 0;
+    let updated = 0;
+    let skipped = 0;
+    let invalid = 0;
+
+    for (const contact of contactsToInsert) {
+      try {
+        // Normalize email
+        const normalizedEmail = contact.email.toLowerCase();
+        
+        // Check if contact already exists
+        const existing = await this.getContactByEmail(normalizedEmail);
+        
+        if (existing) {
+          // Update existing contact (merge tags, keep most recent data)
+          const existingTags = existing.tags || [];
+          const newTags = contact.tags || [];
+          const mergedTags = Array.from(new Set([...existingTags, ...newTags])); // Dedupe tags
+          
+          // Don't overwrite unsubscribed status with subscribed
+          const shouldUpdate = existing.status !== 'unsubscribed' || contact.status === 'unsubscribed';
+          
+          if (shouldUpdate) {
+            await this.updateContact(existing.id, {
+              name: contact.name || existing.name,
+              tags: mergedTags,
+              status: contact.status || existing.status,
+              notes: contact.notes || existing.notes
+            });
+            updated++;
+          } else {
+            skipped++;
+          }
+        } else {
+          // Create new contact
+          await this.createContact({
+            ...contact,
+            email: normalizedEmail
+          });
+          added++;
+        }
+      } catch (error) {
+        console.error('Error processing contact:', error);
+        invalid++;
+      }
+    }
+
+    return { added, updated, skipped, invalid };
+  }
+
+  async unsubscribeContact(email: string): Promise<void> {
+    await db.update(contacts)
+      .set({ 
+        status: 'unsubscribed',
+        unsubscribedAt: new Date(),
+        updatedAt: new Date()
+      })
+      .where(eq(contacts.email, email.toLowerCase()));
+  }
+
+  // Contact Import Batches
+  async createImportBatch(batch: InsertContactImportBatch): Promise<ContactImportBatch> {
+    const [newBatch] = await db.insert(contactImportBatches).values(batch).returning();
+    return newBatch;
+  }
+
+  async getImportBatches(limit: number = 50): Promise<ContactImportBatch[]> {
+    return await db.select().from(contactImportBatches)
+      .orderBy(contactImportBatches.createdAt)
+      .limit(limit);
+  }
+
+  // Audience Resolution - Combines Users and Contacts for Email Campaigns
+  async resolveAudience(segmentType: string, filters?: any): Promise<{ email: string; name: string; source: 'user' | 'contact'; userId?: number; contactId?: number }[]> {
+    let userEmails: { email: string; name: string; source: 'user' | 'contact'; userId?: number; contactId?: number }[] = [];
+    let contactEmails: { email: string; name: string; source: 'user' | 'contact'; userId?: number; contactId?: number }[] = [];
+
+    // Get users based on segment type
+    if (segmentType === 'all_members' || segmentType === 'challenge_participants' || segmentType === 'course_students') {
+      if (segmentType === 'challenge_participants') {
+        const participants = await this.getChallengeParticipants();
+        userEmails = participants.map(p => ({ email: p.email, name: p.name, source: 'user' as const }));
+      } else if (segmentType === 'course_students') {
+        const students = await this.getCourseStudents(filters?.courseId);
+        userEmails = students.map(s => ({ email: s.email, name: s.name, source: 'user' as const }));
+      } else {
+        const allUsers = await this.getAllUsersForCampaign();
+        userEmails = allUsers.map(u => ({ email: u.email, name: u.name, source: 'user' as const }));
+      }
+    }
+
+    // Get contacts based on segment type
+    if (segmentType === 'all_members' || segmentType === 'contacts_all' || segmentType === 'contacts_by_tag') {
+      let contactFilters: { tags?: string[]; status?: string } = { status: 'subscribed' };
+      
+      if (segmentType === 'contacts_by_tag' && filters?.tags) {
+        contactFilters.tags = filters.tags;
+      }
+      
+      const allContacts = await this.getAllContacts(contactFilters);
+      contactEmails = allContacts.map(c => ({ 
+        email: c.email, 
+        name: c.name || '', 
+        source: 'contact' as const, 
+        contactId: c.id 
+      }));
+    }
+
+    // Combine and deduplicate by email (prefer user over contact)
+    const emailMap = new Map<string, { email: string; name: string; source: 'user' | 'contact'; userId?: number; contactId?: number }>();
+    
+    // Add contacts first
+    contactEmails.forEach(contact => {
+      emailMap.set(contact.email.toLowerCase(), contact);
+    });
+    
+    // Add users (will overwrite contacts with same email)
+    userEmails.forEach(user => {
+      emailMap.set(user.email.toLowerCase(), user);
+    });
+
+    return Array.from(emailMap.values());
+  }
+
+  async getContactsByTags(tags: string[]): Promise<Contact[]> {
+    if (tags.length === 0) return [];
+    
+    return await db.select().from(contacts)
+      .where(and(
+        eq(contacts.status, 'subscribed'),
+        sql`${contacts.tags} && ${tags}` // PostgreSQL array overlap
+      ))
+      .orderBy(contacts.createdAt);
+  }
+
+  async getContactsCount(filters?: { tags?: string[]; status?: string }): Promise<number> {
+    const conditions: any[] = [];
+    
+    if (filters?.status) {
+      conditions.push(eq(contacts.status, filters.status));
+    }
+    
+    if (filters?.tags && filters.tags.length > 0) {
+      conditions.push(sql`${contacts.tags} && ${filters.tags}`);
+    }
+    
+    if (conditions.length > 0) {
+      const [result] = await db.select({ count: sql<number>`COUNT(*)` }).from(contacts)
+        .where(and(...conditions));
+      return result.count;
+    }
+    
+    const [result] = await db.select({ count: sql<number>`COUNT(*)` }).from(contacts);
+    return result.count;
   }
 }
 
