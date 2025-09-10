@@ -22,7 +22,8 @@ import {
   insertLessonDiscussionSchema,
   insertPodcastGuestSchema,
   insertOutreachCampaignSchema,
-  insertPodcastEpisodeSchema
+  insertPodcastEpisodeSchema,
+  insertEmailCampaignSchema
 } from "@shared/schema";
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import bcrypt from "bcryptjs";
@@ -1586,6 +1587,204 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating podcast episode:", error);
       res.status(400).json({ error: "Invalid episode data" });
+    }
+  });
+
+  // ========================================
+  // Email Campaign Management - Creator Dashboard
+  // ========================================
+  
+  // Get all email campaigns
+  app.get("/api/email-campaigns", requireAuth, async (req, res) => {
+    try {
+      const campaigns = await storage.getAllEmailCampaigns();
+      res.json(campaigns);
+    } catch (error) {
+      console.error("Error fetching email campaigns:", error);
+      res.status(500).json({ error: "Failed to fetch email campaigns" });
+    }
+  });
+
+  // Get single email campaign
+  app.get("/api/email-campaigns/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid campaign ID" });
+      }
+
+      const campaign = await storage.getEmailCampaignById(id);
+      if (!campaign) {
+        return res.status(404).json({ error: "Email campaign not found" });
+      }
+
+      // Also get recipients for this campaign
+      const recipients = await storage.getCampaignRecipients(id);
+      res.json({ ...campaign, recipients });
+    } catch (error) {
+      console.error("Error fetching email campaign:", error);
+      res.status(500).json({ error: "Failed to fetch email campaign" });
+    }
+  });
+
+  // Create new email campaign
+  app.post("/api/email-campaigns", requireAuth, async (req, res) => {
+    try {
+      const validatedData = insertEmailCampaignSchema.parse(req.body);
+      const campaign = await storage.createEmailCampaign(validatedData);
+      res.status(201).json(campaign);
+    } catch (error) {
+      console.error("Error creating email campaign:", error);
+      res.status(400).json({ error: "Invalid campaign data" });
+    }
+  });
+
+  // Update email campaign
+  app.put("/api/email-campaigns/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid campaign ID" });
+      }
+
+      const validatedData = insertEmailCampaignSchema.partial().parse(req.body);
+      const campaign = await storage.updateEmailCampaign(id, validatedData);
+      res.json(campaign);
+    } catch (error) {
+      console.error("Error updating email campaign:", error);
+      res.status(400).json({ error: "Invalid campaign data" });
+    }
+  });
+
+  // Delete email campaign
+  app.delete("/api/email-campaigns/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid campaign ID" });
+      }
+
+      await storage.deleteEmailCampaign(id);
+      res.json({ message: "Email campaign deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting email campaign:", error);
+      res.status(500).json({ error: "Failed to delete email campaign" });
+    }
+  });
+
+  // Get community segments for targeting
+  app.get("/api/email-segments", requireAuth, async (req, res) => {
+    try {
+      const { type } = req.query;
+      
+      let segments: any = {};
+      
+      if (!type || type === 'challenge_participants') {
+        segments.challengeParticipants = await storage.getChallengeParticipants();
+      }
+      
+      if (!type || type === 'course_students') {
+        segments.courseStudents = await storage.getCourseStudents();
+      }
+      
+      if (!type || type === 'all_users') {
+        segments.allUsers = await storage.getAllUsersForCampaign();
+      }
+
+      res.json(segments);
+    } catch (error) {
+      console.error("Error fetching email segments:", error);
+      res.status(500).json({ error: "Failed to fetch email segments" });
+    }
+  });
+
+  // Send/broadcast email campaign
+  app.post("/api/email-campaigns/:id/send", requireAuth, async (req, res) => {
+    try {
+      const campaignId = parseInt(req.params.id);
+      if (isNaN(campaignId)) {
+        return res.status(400).json({ error: "Invalid campaign ID" });
+      }
+
+      const campaign = await storage.getEmailCampaignById(campaignId);
+      if (!campaign) {
+        return res.status(404).json({ error: "Email campaign not found" });
+      }
+
+      if (campaign.status === 'sent') {
+        return res.status(400).json({ error: "Campaign already sent" });
+      }
+
+      // Get recipients based on segment type
+      let recipients: string[] = [];
+      
+      switch (campaign.segmentType) {
+        case 'challenge_participants': {
+          const participants = await storage.getChallengeParticipants();
+          recipients = participants.map(p => p.email);
+          break;
+        }
+        case 'course_students': {
+          const students = await storage.getCourseStudents();
+          recipients = students.map(s => s.email);
+          break;
+        }
+        case 'all_users': {
+          const users = await storage.getAllUsersForCampaign();
+          recipients = users.map(u => u.email);
+          break;
+        }
+        default:
+          return res.status(400).json({ error: "Invalid segment type" });
+      }
+
+      if (recipients.length === 0) {
+        return res.status(400).json({ error: "No recipients found for this segment" });
+      }
+
+      // Update campaign status to sending
+      await storage.updateEmailCampaign(campaignId, { 
+        status: 'sending',
+        recipientCount: recipients.length 
+      });
+
+      // Send emails using broadcast service
+      const results = await emailService.broadcastEmail(
+        recipients,
+        campaign.subject,
+        campaign.htmlContent
+      );
+
+      // Update campaign with results
+      await storage.updateEmailCampaign(campaignId, {
+        status: 'sent',
+        sentAt: new Date(),
+        deliveredCount: results.success,
+        recipientCount: recipients.length
+      });
+
+      // Store individual recipient records
+      for (const result of results.results) {
+        await storage.createCampaignRecipient({
+          campaignId,
+          email: result.email,
+          status: result.success ? 'sent' : 'failed',
+          providerMessageId: result.messageId,
+          sentAt: result.success ? new Date() : null,
+          errorMessage: result.error
+        });
+      }
+
+      res.json({
+        message: "Campaign sent successfully!",
+        totalRecipients: recipients.length,
+        successful: results.success,
+        failed: results.failed
+      });
+
+    } catch (error) {
+      console.error("Error sending email campaign:", error);
+      res.status(500).json({ error: "Failed to send email campaign" });
     }
   });
 
