@@ -1746,7 +1746,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateEmailCampaign(campaignId, { 
         status: 'sending',
         recipientCount: recipients.length 
-      });
+      } as any);
 
       // Send emails using broadcast service
       const results = await emailService.broadcastEmail(
@@ -1761,7 +1761,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         sentAt: new Date(),
         deliveredCount: results.success,
         recipientCount: recipients.length
-      });
+      } as any);
 
       // Store individual recipient records
       for (const result of results.results) {

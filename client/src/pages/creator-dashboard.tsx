@@ -44,6 +44,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { insertEmailCampaignSchema } from "@shared/schema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   fallbackPodcastGuests, 
   fallbackOutreachCampaigns, 
@@ -89,6 +94,7 @@ export default function CreatorDashboard() {
   // Authentication completely disabled for Creator Dashboard access
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [showCampaignComposer, setShowCampaignComposer] = useState(false);
   
   // Email functionality state
   const [selectedGuest, setSelectedGuest] = useState<any>(null);
@@ -119,6 +125,19 @@ export default function CreatorDashboard() {
   // Fetch podcast episodes with fallback
   const { data: episodes = [], error: episodesError } = useQuery<PodcastEpisode[]>({
     queryKey: ['/api/podcast-episodes'],
+    enabled: true,
+    retry: false,
+  });
+
+  // Email campaign queries
+  const { data: emailCampaigns = [], isLoading: campaignsLoading } = useQuery<any[]>({
+    queryKey: ['/api/email-campaigns'],
+    enabled: true,
+    retry: false,
+  });
+
+  const { data: communitySegments } = useQuery<any>({
+    queryKey: ['/api/email-segments'],
     enabled: true,
     retry: false,
   });
@@ -364,6 +383,7 @@ export default function CreatorDashboard() {
             <TabsTrigger value="guests">Guest Management</TabsTrigger>
             <TabsTrigger value="outreach">Outreach Campaigns</TabsTrigger>
             <TabsTrigger value="episodes">Episodes</TabsTrigger>
+            <TabsTrigger value="community">Community Broadcasts</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
@@ -722,6 +742,161 @@ export default function CreatorDashboard() {
                     <Plus className="w-4 h-4 mr-2" />
                     Schedule Episode
                   </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Community Broadcasts Tab */}
+          <TabsContent value="community">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="font-nature text-xl text-forest">Community Broadcasts</CardTitle>
+                  <Button className="bg-forest hover:bg-forest/90 text-white">
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Campaign
+                  </Button>
+                </div>
+                <p className="text-forest/60 text-sm mt-2">
+                  Send targeted emails to your community segments: challenge participants, course students, and all members
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {/* Quick Stats */}
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <Card className="border-forest/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-forest/10 rounded-lg">
+                            <Send className="w-5 h-5 text-forest" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-forest">Total Campaigns</p>
+                            <p className="text-2xl font-bold text-forest">{emailCampaigns.length}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-forest/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-green-100 rounded-lg">
+                            <UserCheck className="w-5 h-5 text-green-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-forest">Challenge Participants</p>
+                            <p className="text-2xl font-bold text-forest">{communitySegments?.challengeParticipants?.length || 0}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-forest/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-blue-100 rounded-lg">
+                            <User className="w-5 h-5 text-blue-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-forest">Course Students</p>
+                            <p className="text-2xl font-bold text-forest">{communitySegments?.courseStudents?.length || 0}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-forest/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-purple-100 rounded-lg">
+                            <Mail className="w-5 h-5 text-purple-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-forest">Total Members</p>
+                            <p className="text-2xl font-bold text-forest">{communitySegments?.allUsers?.length || 0}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Campaign List */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-forest mb-4">Recent Campaigns</h3>
+                    <div className="border rounded-lg bg-white">
+                      <div className="text-center py-12">
+                        <Send className="w-12 h-12 text-forest/40 mx-auto mb-4" />
+                        <h4 className="text-lg font-medium text-forest mb-2">No campaigns yet</h4>
+                        <p className="text-forest/60 mb-6 max-w-md mx-auto">
+                          Start broadcasting to your community! Create targeted email campaigns for challenge participants, course students, or all members.
+                        </p>
+                        <Button className="bg-forest hover:bg-forest/90 text-white">
+                          <Plus className="w-4 h-4 mr-2" />
+                          Create Your First Campaign
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Community Segments Preview */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-forest mb-4">Community Segments</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Card className="border-forest/20">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="font-medium text-forest">Challenge Participants</h4>
+                            <Badge variant="secondary" className="bg-green-100 text-green-800">
+                              {communitySegments?.challengeParticipants?.length || 0} users
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-forest/60 mb-3">
+                            Users who have participated in the 3-day plant connection challenge
+                          </p>
+                          <Button variant="outline" size="sm" className="w-full">
+                            View Segment
+                          </Button>
+                        </CardContent>
+                      </Card>
+
+                      <Card className="border-forest/20">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="font-medium text-forest">Course Students</h4>
+                            <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+                              {communitySegments?.courseStudents?.length || 0} users
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-forest/60 mb-3">
+                            Members enrolled in plant communication courses
+                          </p>
+                          <Button variant="outline" size="sm" className="w-full">
+                            View Segment
+                          </Button>
+                        </CardContent>
+                      </Card>
+
+                      <Card className="border-forest/20">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="font-medium text-forest">All Members</h4>
+                            <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                              {communitySegments?.allUsers?.length || 0} users
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-forest/60 mb-3">
+                            All registered community members regardless of activity
+                          </p>
+                          <Button variant="outline" size="sm" className="w-full">
+                            View Segment
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
