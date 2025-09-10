@@ -43,9 +43,7 @@ export default function DailyGreeting() {
   const { state, addGreeting, advanceToNextDay, updateProgress, syncState } = useLocalStorage();
   const [plantName, setPlantName] = useState("");
   const [plantCommunication, setPlantCommunication] = useState("");
-  const [experienceDescription, setExperienceDescription] = useState("");
-  const [processReflection, setProcessReflection] = useState("");
-  const [learningInsights, setLearningInsights] = useState("");
+  const [optionalInsights, setOptionalInsights] = useState("");
 
   // Sync state on mount to get latest data
   useEffect(() => {
@@ -65,13 +63,11 @@ export default function DailyGreeting() {
   const plantIndex = ((progress.currentDay - 1) * 5 + (currentPlantNumber - 1)) % plantSuggestions.length;
   const currentPlant = plantSuggestions[plantIndex];
 
-  // Combine all reflection parts into a single reflection text
+  // Combine reflection parts into a single reflection text
   const getFullReflection = () => {
     const parts = [];
     if (plantCommunication.trim()) parts.push(`What the plant communicated: ${plantCommunication.trim()}`);
-    if (experienceDescription.trim()) parts.push(`How the communication unfolded: ${experienceDescription.trim()}`);
-    if (processReflection.trim()) parts.push(`What the process was like: ${processReflection.trim()}`);
-    if (learningInsights.trim()) parts.push(`What I learned about plant communication: ${learningInsights.trim()}`);
+    if (optionalInsights.trim()) parts.push(`Additional insights: ${optionalInsights.trim()}`);
     return parts.join('\n\n');
   };
 
@@ -101,9 +97,7 @@ export default function DailyGreeting() {
 
   // Check if reflection is complete enough to save
   const isReflectionComplete = () => {
-    return plantName.trim() && 
-           (plantCommunication.trim() || experienceDescription.trim() || 
-            processReflection.trim() || learningInsights.trim());
+    return plantName.trim() && plantCommunication.trim();
   };
 
   const canCompleteDay = isReflectionComplete();
@@ -171,7 +165,7 @@ export default function DailyGreeting() {
                   />
                 </div>
                 
-                {/* Guided Reflection Prompts */}
+                {/* Plant Connection Reflection */}
                 <div className="bg-sage/5 rounded-xl p-4 space-y-4">
                   <h5 className="font-medium text-forest mb-4">Plant Connection Reflection</h5>
                   
@@ -183,55 +177,31 @@ export default function DailyGreeting() {
                       value={plantCommunication}
                       onChange={(e) => setPlantCommunication(e.target.value)}
                       className="resize-none focus:ring-forest/20 border-sage/20" 
-                      rows={2} 
+                      rows={3} 
                       placeholder="What feelings, sensations, images, or thoughts came through?"
+                      data-testid="input-plant-communication"
                     />
                   </div>
                   
                   <div>
                     <Label className="block text-sm font-medium text-leaf mb-2">
-                      How did the communication unfold?
+                      Any other insights? (Optional)
                     </Label>
                     <Textarea 
-                      value={experienceDescription}
-                      onChange={(e) => setExperienceDescription(e.target.value)}
+                      value={optionalInsights}
+                      onChange={(e) => setOptionalInsights(e.target.value)}
                       className="resize-none focus:ring-forest/20 border-sage/20" 
-                      rows={2} 
-                      placeholder="Describe the flow and progression of your connection..."
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label className="block text-sm font-medium text-leaf mb-2">
-                      What was the process like for you?
-                    </Label>
-                    <Textarea 
-                      value={processReflection}
-                      onChange={(e) => setProcessReflection(e.target.value)}
-                      className="resize-none focus:ring-forest/20 border-sage/20" 
-                      rows={2} 
-                      placeholder="How did it feel to open your heart to plant communication?"
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label className="block text-sm font-medium text-leaf mb-2">
-                      What did you learn about plant communication?
-                    </Label>
-                    <Textarea 
-                      value={learningInsights}
-                      onChange={(e) => setLearningInsights(e.target.value)}
-                      className="resize-none focus:ring-forest/20 border-sage/20" 
-                      rows={2} 
-                      placeholder="Any insights about how plants communicate or how to receive their messages?"
+                      rows={3} 
+                      placeholder="What approaches worked? What didn't feel right? What would you try differently? This helps our community learn together."
+                      data-testid="input-optional-insights"
                     />
                   </div>
                 </div>
 
-                {!canCompleteDay && (plantName.trim() || plantCommunication.trim() || experienceDescription.trim() || processReflection.trim() || learningInsights.trim()) && (
+                {!canCompleteDay && (plantName.trim() || plantCommunication.trim()) && (
                   <div className="bg-earth/10 rounded-lg p-3 text-center">
                     <p className="text-xs text-leaf/70">
-                      Please share your plant's name and at least one reflection to complete your connection.
+                      Please share both your plant's name and what they communicated to complete your connection.
                     </p>
                   </div>
                 )}
