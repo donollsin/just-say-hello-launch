@@ -30,7 +30,11 @@ import {
   OutreachCampaign,
   InsertOutreachCampaign,
   PodcastEpisode,
-  InsertPodcastEpisode
+  InsertPodcastEpisode,
+  EmailCampaign,
+  InsertEmailCampaign,
+  EmailCampaignRecipient,
+  InsertEmailCampaignRecipient
 } from "@shared/schema";
 import { db } from "./db";
 import { 
@@ -49,7 +53,9 @@ import {
   studentProgress,
   podcastGuests,
   outreachCampaigns,
-  podcastEpisodes
+  podcastEpisodes,
+  emailCampaigns,
+  emailCampaignRecipients
 } from "@shared/schema";
 import { eq, sql, and, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -145,6 +151,23 @@ export interface IStorage {
   getPodcastEpisodeById(id: number): Promise<PodcastEpisode | undefined>;
   createPodcastEpisode(episode: InsertPodcastEpisode): Promise<PodcastEpisode>;
   updatePodcastEpisode(id: number, episode: Partial<InsertPodcastEpisode>): Promise<PodcastEpisode>;
+
+  // Email Campaigns - Community Broadcasting
+  getAllEmailCampaigns(): Promise<EmailCampaign[]>;
+  getEmailCampaignById(id: number): Promise<EmailCampaign | undefined>;
+  createEmailCampaign(campaign: InsertEmailCampaign): Promise<EmailCampaign>;
+  updateEmailCampaign(id: number, campaign: Partial<InsertEmailCampaign>): Promise<EmailCampaign>;
+  deleteEmailCampaign(id: number): Promise<void>;
+  
+  // Email Campaign Recipients
+  getCampaignRecipients(campaignId: number): Promise<EmailCampaignRecipient[]>;
+  createCampaignRecipient(recipient: InsertEmailCampaignRecipient): Promise<EmailCampaignRecipient>;
+  updateRecipientStatus(id: number, status: string, messageId?: string): Promise<EmailCampaignRecipient>;
+  
+  // Community Segmentation for Email Campaigns
+  getChallengeParticipants(): Promise<{ email: string; name: string; day: number }[]>;
+  getCourseStudents(courseId?: number): Promise<{ email: string; name: string; progress: number }[]>;
+  getAllUsersForCampaign(): Promise<{ email: string; name: string; membershipTier: string }[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -687,6 +710,106 @@ export class DatabaseStorage implements IStorage {
       .where(eq(podcastEpisodes.id, id))
       .returning();
     return updatedEpisode;
+  }
+
+  // ========================================
+  // Email Campaigns Implementation
+  // ========================================
+
+  async getAllEmailCampaigns(): Promise<EmailCampaign[]> {
+    return await db.select().from(emailCampaigns).orderBy(emailCampaigns.createdAt);
+  }
+
+  async getEmailCampaignById(id: number): Promise<EmailCampaign | undefined> {
+    const [campaign] = await db.select().from(emailCampaigns).where(eq(emailCampaigns.id, id));
+    return campaign || undefined;
+  }
+
+  async createEmailCampaign(campaign: InsertEmailCampaign): Promise<EmailCampaign> {
+    const [newCampaign] = await db.insert(emailCampaigns).values(campaign).returning();
+    return newCampaign;
+  }
+
+  async updateEmailCampaign(id: number, campaign: Partial<InsertEmailCampaign>): Promise<EmailCampaign> {
+    const [updatedCampaign] = await db.update(emailCampaigns)
+      .set(campaign)
+      .where(eq(emailCampaigns.id, id))
+      .returning();
+    return updatedCampaign;
+  }
+
+  async deleteEmailCampaign(id: number): Promise<void> {
+    await db.delete(emailCampaigns).where(eq(emailCampaigns.id, id));
+  }
+
+  // Email Campaign Recipients
+  async getCampaignRecipients(campaignId: number): Promise<EmailCampaignRecipient[]> {
+    return await db.select().from(emailCampaignRecipients)
+      .where(eq(emailCampaignRecipients.campaignId, campaignId))
+      .orderBy(emailCampaignRecipients.sentAt);
+  }
+
+  async createCampaignRecipient(recipient: InsertEmailCampaignRecipient): Promise<EmailCampaignRecipient> {
+    const [newRecipient] = await db.insert(emailCampaignRecipients).values(recipient).returning();
+    return newRecipient;
+  }
+
+  async updateRecipientStatus(id: number, status: string, messageId?: string): Promise<EmailCampaignRecipient> {
+    const updateData: any = { status };
+    if (messageId) updateData.providerMessageId = messageId;
+    
+    const [updatedRecipient] = await db.update(emailCampaignRecipients)
+      .set(updateData)
+      .where(eq(emailCampaignRecipients.id, id))
+      .returning();
+    return updatedRecipient;
+  }
+
+  // Community Segmentation for Email Campaigns
+  async getChallengeParticipants(): Promise<{ email: string; name: string; day: number }[]> {
+    // Get users who have participated in the challenge
+    const participants = await db
+      .select({
+        email: users.email,
+        name: users.name,
+        day: sql<number>`MAX(${plantGreetings.day})`.as('max_day')
+      })
+      .from(users)
+      .innerJoin(plantGreetings, eq(users.id, plantGreetings.userId))
+      .groupBy(users.id, users.email, users.name)
+      .execute();
+    
+    return participants.map(p => ({ email: p.email, name: p.name, day: p.day }));
+  }
+
+  async getCourseStudents(courseId?: number): Promise<{ email: string; name: string; progress: number }[]> {
+    const baseQuery = db
+      .select({
+        email: users.email,
+        name: users.name,
+        progress: sql<number>`COUNT(CASE WHEN ${studentProgress.completedAt} IS NOT NULL THEN 1 END)`.as('progress')
+      })
+      .from(users)
+      .innerJoin(courseEnrollments, eq(users.id, courseEnrollments.userId))
+      .leftJoin(studentProgress, eq(courseEnrollments.id, studentProgress.enrollmentId))
+      .groupBy(users.id, users.email, users.name);
+
+    if (courseId) {
+      return await baseQuery.where(eq(courseEnrollments.courseId, courseId));
+    }
+
+    return await baseQuery;
+  }
+
+  async getAllUsersForCampaign(): Promise<{ email: string; name: string; membershipTier: string }[]> {
+    return await db
+      .select({
+        email: users.email,
+        name: users.name,
+        membershipTier: sql<string>`COALESCE(${users.subscriptionPlan}, 'free')`.as('membershipTier')
+      })
+      .from(users)
+      .execute();
   }
 }
 
