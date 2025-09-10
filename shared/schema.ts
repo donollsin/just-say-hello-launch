@@ -512,6 +512,44 @@ export const emailCampaignRecipients = pgTable("email_campaign_recipients", {
   index("idx_email_campaign_recipients_user_id").on(table.userId),
 ]);
 
+// Contacts table for imported email addresses
+export const contacts = pgTable("contacts", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 255 }).unique().notNull(),
+  name: varchar("name", { length: 255 }),
+  tags: text("tags").array().default([]), // Array of string tags for segmentation
+  status: varchar("status", { length: 50 }).default("subscribed"), // 'subscribed', 'unsubscribed', 'bounced', 'complained'
+  source: varchar("source", { length: 50 }).default("import"), // 'import', 'manual', 'integration'
+  notes: text("notes"),
+  unsubscribedAt: timestamp("unsubscribed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_contacts_email").on(table.email),
+  index("idx_contacts_status").on(table.status),
+  index("idx_contacts_source").on(table.source),
+  index("idx_contacts_created_at").on(table.createdAt),
+]);
+
+// Contact import batches for tracking bulk imports
+export const contactImportBatches = pgTable("contact_import_batches", {
+  id: serial("id").primaryKey(),
+  fileName: varchar("file_name", { length: 255 }).notNull(),
+  source: varchar("source", { length: 50 }).default("csv"), // 'csv', 'api', 'manual'
+  addedCount: integer("added_count").default(0),
+  updatedCount: integer("updated_count").default(0),
+  skippedCount: integer("skipped_count").default(0),
+  invalidCount: integer("invalid_count").default(0),
+  totalProcessed: integer("total_processed").default(0),
+  createdBy: integer("created_by").references(() => users.id),
+  tags: text("tags").array().default([]), // Tags applied to contacts in this batch
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_contact_import_batches_created_by").on(table.createdBy),
+  index("idx_contact_import_batches_source").on(table.source),
+  index("idx_contact_import_batches_created_at").on(table.createdAt),
+]);
+
 // Insert schemas for podcast management
 export const insertPodcastGuestSchema = createInsertSchema(podcastGuests).omit({
   id: true,
@@ -542,6 +580,18 @@ export const insertEmailCampaignSchema = createInsertSchema(emailCampaigns).omit
 
 export const insertEmailCampaignRecipientSchema = createInsertSchema(emailCampaignRecipients).omit({
   id: true,
+});
+
+// Insert schemas for contacts
+export const insertContactSchema = createInsertSchema(contacts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertContactImportBatchSchema = createInsertSchema(contactImportBatches).omit({
+  id: true,
+  createdAt: true,
 });
 
 // Relations for podcast management
@@ -577,3 +627,9 @@ export type EmailCampaign = typeof emailCampaigns.$inferSelect;
 export type InsertEmailCampaign = z.infer<typeof insertEmailCampaignSchema>;
 export type EmailCampaignRecipient = typeof emailCampaignRecipients.$inferSelect;
 export type InsertEmailCampaignRecipient = z.infer<typeof insertEmailCampaignRecipientSchema>;
+
+// Types for contacts
+export type Contact = typeof contacts.$inferSelect;
+export type InsertContact = z.infer<typeof insertContactSchema>;
+export type ContactImportBatch = typeof contactImportBatches.$inferSelect;
+export type InsertContactImportBatch = z.infer<typeof insertContactImportBatchSchema>;
