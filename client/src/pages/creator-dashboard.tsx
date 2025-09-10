@@ -93,9 +93,10 @@ interface PodcastEpisode {
 
 interface CampaignComposerProps {
   onCancel: () => void;
+  communitySegments?: any;
 }
 
-const CampaignComposer = ({ onCancel }: CampaignComposerProps) => {
+const CampaignComposer = ({ onCancel, communitySegments }: CampaignComposerProps) => {
   const { toast } = useToast();
   
   const form = useForm({
@@ -120,7 +121,7 @@ const CampaignComposer = ({ onCancel }: CampaignComposerProps) => {
         description: "Your email campaign has been created successfully.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/email-campaigns'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/email-segments'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/email-segments-extended'] });
       onCancel();
     },
     onError: () => {
@@ -188,6 +189,14 @@ const CampaignComposer = ({ onCancel }: CampaignComposerProps) => {
                       <SelectItem value="challengeParticipants">Challenge Participants</SelectItem>
                       <SelectItem value="courseStudents">Course Students</SelectItem>
                       <SelectItem value="allUsers">All Members</SelectItem>
+                      <SelectItem value="allContacts">All Imported Contacts</SelectItem>
+                      {communitySegments?.contactsByTag && Object.keys(communitySegments.contactsByTag).length > 0 && 
+                        Object.keys(communitySegments.contactsByTag).map(tag => (
+                          <SelectItem key={tag} value={`tag:${tag}`}>
+                            Contacts tagged: {tag}
+                          </SelectItem>
+                        ))
+                      }
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -280,7 +289,7 @@ export default function CreatorDashboard() {
   });
 
   const { data: communitySegments } = useQuery<any>({
-    queryKey: ['/api/email-segments'],
+    queryKey: ['/api/email-segments-extended'],
     enabled: true,
     retry: false,
   });
@@ -294,7 +303,7 @@ export default function CreatorDashboard() {
     onSuccess: () => {
       // Note: CampaignComposer has its own toast, so we only add toast if needed in main component
       queryClient.invalidateQueries({ queryKey: ['/api/email-campaigns'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/email-segments'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/email-segments-extended'] });
     },
     onError: () => {
       // Note: CampaignComposer has its own toast handling
@@ -924,7 +933,7 @@ export default function CreatorDashboard() {
               <CardContent>
                 <div className="space-y-6">
                   {/* Quick Stats */}
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                     <Card className="border-forest/20">
                       <CardContent className="p-4">
                         <div className="flex items-center space-x-3">
@@ -980,6 +989,20 @@ export default function CreatorDashboard() {
                         </div>
                       </CardContent>
                     </Card>
+
+                    <Card className="border-forest/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-orange-100 rounded-lg">
+                            <UserCheck className="w-5 h-5 text-orange-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-forest">Imported Contacts</p>
+                            <p className="text-2xl font-bold text-forest">{communitySegments?.allContacts || 0}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
 
                   {/* Contact Import Section */}
@@ -1004,7 +1027,7 @@ export default function CreatorDashboard() {
                         <CsvUpload 
                           onImportComplete={(result) => {
                             // Refresh community segments after import
-                            queryClient.invalidateQueries({ queryKey: ['/api/email-segments'] });
+                            queryClient.invalidateQueries({ queryKey: ['/api/email-segments-extended'] });
                             setShowCsvUpload(false);
                           }}
                           onClose={() => setShowCsvUpload(false)}
@@ -1029,7 +1052,10 @@ export default function CreatorDashboard() {
                     </div>
 
                     {showCampaignComposer ? (
-                      <CampaignComposer onCancel={() => setShowCampaignComposer(false)} />
+                      <CampaignComposer 
+                        onCancel={() => setShowCampaignComposer(false)} 
+                        communitySegments={communitySegments}
+                      />
                     ) : emailCampaigns.length > 0 ? (
                       <div className="space-y-4">
                         {emailCampaigns.map((campaign: any) => (
@@ -1083,7 +1109,7 @@ export default function CreatorDashboard() {
                   {/* Community Segments Preview */}
                   <div>
                     <h3 className="text-lg font-semibold text-forest mb-4">Community Segments</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                       <Card className="border-forest/20">
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between mb-3">
@@ -1134,6 +1160,49 @@ export default function CreatorDashboard() {
                           </Button>
                         </CardContent>
                       </Card>
+
+                      {/* All Imported Contacts Segment */}
+                      <Card className="border-forest/20">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="font-medium text-forest">Imported Contacts</h4>
+                            <Badge variant="secondary" className="bg-orange-100 text-orange-800">
+                              {communitySegments?.allContacts || 0} contacts
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-forest/60 mb-3">
+                            All contacts imported from CSV files and email lists
+                          </p>
+                          <Button variant="outline" size="sm" className="w-full">
+                            View Segment
+                          </Button>
+                        </CardContent>
+                      </Card>
+
+                      {/* Dynamic Tag-based Contact Segments */}
+                      {communitySegments?.contactsByTag && Object.entries(communitySegments.contactsByTag).length > 0 && 
+                        Object.entries(communitySegments.contactsByTag).map(([tag, count]) => (
+                          <Card key={tag} className="border-forest/20">
+                            <CardContent className="p-4">
+                              <div className="flex items-center justify-between mb-3">
+                                <h4 className="font-medium text-forest flex items-center gap-2">
+                                  <Tag className="w-4 h-4" />
+                                  {tag}
+                                </h4>
+                                <Badge variant="secondary" className="bg-teal-100 text-teal-800">
+                                  {count} contacts
+                                </Badge>
+                              </div>
+                              <p className="text-sm text-forest/60 mb-3">
+                                Contacts tagged with "{tag}" for targeted campaigns
+                              </p>
+                              <Button variant="outline" size="sm" className="w-full">
+                                View Segment
+                              </Button>
+                            </CardContent>
+                          </Card>
+                        ))
+                      }
                     </div>
                   </div>
                 </div>
