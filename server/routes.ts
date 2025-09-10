@@ -23,7 +23,9 @@ import {
   insertPodcastGuestSchema,
   insertOutreachCampaignSchema,
   insertPodcastEpisodeSchema,
-  insertEmailCampaignSchema
+  insertEmailCampaignSchema,
+  insertContactSchema,
+  insertContactImportBatchSchema
 } from "@shared/schema";
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import bcrypt from "bcryptjs";
@@ -1785,6 +1787,226 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error sending email campaign:", error);
       res.status(500).json({ error: "Failed to send email campaign" });
+    }
+  });
+
+  // ========================================
+  // Contact Management API - Imported Email Lists
+  // ========================================
+
+  // Get all contacts with optional filtering
+  app.get("/api/contacts", requireAuth, async (req, res) => {
+    try {
+      const { tags, status } = req.query;
+      
+      const filters: any = {};
+      if (status && typeof status === 'string') {
+        filters.status = status;
+      }
+      if (tags && typeof tags === 'string') {
+        filters.tags = tags.split(',');
+      }
+      
+      const contacts = await storage.getAllContacts(filters);
+      res.json(contacts);
+    } catch (error) {
+      console.error("Error fetching contacts:", error);
+      res.status(500).json({ error: "Failed to fetch contacts" });
+    }
+  });
+
+  // Get contact by ID
+  app.get("/api/contacts/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid contact ID" });
+      }
+      
+      const contact = await storage.getContactById(id);
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      
+      res.json(contact);
+    } catch (error) {
+      console.error("Error fetching contact:", error);
+      res.status(500).json({ error: "Failed to fetch contact" });
+    }
+  });
+
+  // Create new contact
+  app.post("/api/contacts", requireAuth, async (req, res) => {
+    try {
+      const validatedData = insertContactSchema.parse(req.body);
+      const contact = await storage.createContact(validatedData);
+      res.json(contact);
+    } catch (error) {
+      console.error("Error creating contact:", error);
+      res.status(400).json({ error: "Invalid contact data" });
+    }
+  });
+
+  // Update contact
+  app.put("/api/contacts/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid contact ID" });
+      }
+      
+      const updates = insertContactSchema.partial().parse(req.body);
+      const contact = await storage.updateContact(id, updates);
+      res.json(contact);
+    } catch (error) {
+      console.error("Error updating contact:", error);
+      res.status(400).json({ error: "Failed to update contact" });
+    }
+  });
+
+  // Delete contact
+  app.delete("/api/contacts/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid contact ID" });
+      }
+      
+      await storage.deleteContact(id);
+      res.json({ message: "Contact deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting contact:", error);
+      res.status(500).json({ error: "Failed to delete contact" });
+    }
+  });
+
+  // Bulk import contacts from CSV
+  app.post("/api/contacts/import", requireAuth, async (req, res) => {
+    try {
+      const { contacts, fileName, tags } = req.body;
+      
+      if (!Array.isArray(contacts) || contacts.length === 0) {
+        return res.status(400).json({ error: "No contacts provided for import" });
+      }
+
+      // Add common tags to all contacts
+      const contactsWithTags = contacts.map(contact => ({
+        ...contact,
+        tags: [...(contact.tags || []), ...(tags || [])]
+      }));
+
+      // Validate all contacts
+      const validatedContacts = contactsWithTags.map(contact => 
+        insertContactSchema.parse(contact)
+      );
+
+      // Bulk upsert contacts
+      const results = await storage.bulkUpsertContacts(validatedContacts);
+
+      // Create import batch record
+      const batch = await storage.createImportBatch({
+        fileName: fileName || 'Unknown',
+        source: 'csv',
+        addedCount: results.added,
+        updatedCount: results.updated,
+        skippedCount: results.skipped,
+        invalidCount: results.invalid,
+        totalProcessed: contacts.length,
+        tags: tags || [],
+        createdBy: (req as any).user?.id
+      });
+
+      res.json({
+        message: "Contacts imported successfully",
+        ...results,
+        batchId: batch.id
+      });
+    } catch (error) {
+      console.error("Error importing contacts:", error);
+      res.status(400).json({ error: "Failed to import contacts" });
+    }
+  });
+
+  // Get import history
+  app.get("/api/contacts/import-history", requireAuth, async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const batches = await storage.getImportBatches(limit);
+      res.json(batches);
+    } catch (error) {
+      console.error("Error fetching import history:", error);
+      res.status(500).json({ error: "Failed to fetch import history" });
+    }
+  });
+
+  // Get contacts count
+  app.get("/api/contacts/count", requireAuth, async (req, res) => {
+    try {
+      const { tags, status } = req.query;
+      
+      const filters: any = {};
+      if (status && typeof status === 'string') {
+        filters.status = status;
+      }
+      if (tags && typeof tags === 'string') {
+        filters.tags = tags.split(',');
+      }
+      
+      const count = await storage.getContactsCount(filters);
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching contacts count:", error);
+      res.status(500).json({ error: "Failed to fetch contacts count" });
+    }
+  });
+
+  // Unsubscribe contact
+  app.post("/api/contacts/unsubscribe", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email || typeof email !== 'string') {
+        return res.status(400).json({ error: "Email address is required" });
+      }
+      
+      await storage.unsubscribeContact(email);
+      res.json({ message: "Successfully unsubscribed" });
+    } catch (error) {
+      console.error("Error unsubscribing contact:", error);
+      res.status(500).json({ error: "Failed to unsubscribe" });
+    }
+  });
+
+  // Extended email segments to include contacts
+  app.get("/api/email-segments-extended", requireAuth, async (req, res) => {
+    try {
+      const segments: any = {};
+      
+      // Existing user segments
+      segments.challengeParticipants = await storage.getChallengeParticipants();
+      segments.courseStudents = await storage.getCourseStudents();
+      segments.allUsers = await storage.getAllUsersForCampaign();
+      
+      // Contact segments
+      segments.allContacts = await storage.getContactsCount({ status: 'subscribed' });
+      segments.contactsByTag = {};
+      
+      // Get all unique tags
+      const allContacts = await storage.getAllContacts({ status: 'subscribed' });
+      const allTags = Array.from(new Set(allContacts.flatMap(c => c.tags || [])));
+      
+      // Count contacts by tag
+      for (const tag of allTags) {
+        segments.contactsByTag[tag] = await storage.getContactsCount({ 
+          tags: [tag], 
+          status: 'subscribed' 
+        });
+      }
+      
+      res.json(segments);
+    } catch (error) {
+      console.error("Error fetching extended email segments:", error);
+      res.status(500).json({ error: "Failed to fetch email segments" });
     }
   });
 
