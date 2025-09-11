@@ -149,6 +149,9 @@ export default function DailyGreeting() {
                 <p className="text-sm text-forest text-center italic leading-relaxed">
                   <strong>Take your time.</strong> This isn't about getting it right - it's about being present with a living being and staying open to whatever unfolds.
                 </p>
+                <p className="text-sm text-forest text-center italic leading-relaxed mt-3">
+                  The act of "Just Say Hello" is really a ritual of re-belonging. Every hello is a stitch in the torn fabric between humans and the living world.
+                </p>
               </div>
               
               <div className="space-y-6">
