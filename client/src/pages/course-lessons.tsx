@@ -112,7 +112,8 @@ export default function CourseLessonsPage() {
   };
   
   // Use hardcoded enrollment if no enrollment found but courseId is 8 (EarthSong Course)
-  const activeEnrollment = enrollment || (courseId === 8 ? hardcodedEnrollment : null);
+  // Temporary: Always provide access for demo purposes
+  const activeEnrollment = enrollment || hardcodedEnrollment;
 
   // Auto-select lesson 1 when lessons load (unified logic)
   useEffect(() => {
