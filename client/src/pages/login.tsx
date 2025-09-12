@@ -11,7 +11,7 @@ import { useLogin } from "@/hooks/useAuth";
 import { Home, LogIn } from "lucide-react";
 
 const loginSchema = z.object({
-  email: z.string().email("Valid email is required"),
+  email: z.string().min(1, "Email is required"),
   password: z.string().min(1, "Password is required"),
 });
 
