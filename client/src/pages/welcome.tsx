@@ -4,6 +4,7 @@ import { Sprout, Leaf, Heart, Camera, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import gardenImagePath from "@assets/UBC_Botanical_Gardens.jpeg";
 import logoImagePath from "@assets/3D2E50FB-F698-4997-BBD7-63B18D1C8CAE_1751072689329.png";
 
@@ -11,16 +12,16 @@ export default function Welcome() {
   const [currentStep, setCurrentStep] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [showUPSModal, setShowUPSModal] = useState(false);
+  const [plantRelationship, setPlantRelationship] = useState("");
 
   const steps = [
     {
-      title: (
+      title: "EarthSong \"Just Say Hello\" Movement",
+      description: (
         <>
-          <span className="text-3xl">EarthSong "Just Say Hello" Movement</span>
-          <br />
-          <span className="text-xl font-semibold text-forest mt-2 block">3 Day Plant Communication\Connection Experience</span>
+          <div className="text-xl font-semibold text-forest mt-2 mb-6 text-center">3 Day Plant Communication\Connection Experience</div>
           
-          {/* Sacred Reminder directly under the title */}
+          {/* Sacred Reminder */}
           <div className="mt-6">
             <h3 className="text-forest text-lg mb-3 text-center font-bold">A Sacred Reminder</h3>
             
@@ -41,19 +42,17 @@ export default function Welcome() {
               As Dorothy MacLean once shared, the trees feel sadness—not only when people harm them, but because we have stopped talking to them. They do not understand why.
             </p>
             
-            {/* Start Experience button moved here after Sacred Reminder */}
+            {/* Start Experience button */}
             <div className="mt-6 text-center">
-              <Link href="/challenge">
-                <Button className="bg-forest hover:bg-forest/90 text-lg md:text-xl px-8 py-3 w-full md:max-w-md mx-auto">
-                  Start the Experience
-                </Button>
-              </Link>
+              <Button 
+                onClick={() => setCurrentStep(1)}
+                className="bg-forest hover:bg-forest/90 text-lg md:text-xl px-8 py-3 w-full md:max-w-md mx-auto"
+              >
+                Start the Experience
+              </Button>
             </div>
           </div>
-        </>
-      ),
-      description: (
-        <>
+          
           <div className="mt-3">
             <p className="text-base italic mt-4">
               Feeling overwhelmed because the world feels heavy today?{' '}
@@ -113,6 +112,21 @@ export default function Welcome() {
       description: null,
       content: (
         <div className="space-y-6">
+          {/* Relationship Question */}
+          <div className="bg-sage/10 rounded-xl p-6 mb-6">
+            <h3 className="text-forest text-lg font-bold mb-4 text-center">Before We Begin...</h3>
+            <label className="block text-forest font-medium mb-3 text-base">
+              What is your relationship with plants at the present moment?
+            </label>
+            <Textarea
+              data-testid="input-plant-relationship"
+              value={plantRelationship}
+              onChange={(e) => setPlantRelationship(e.target.value)}
+              placeholder="Take a moment to reflect... Are you new to connecting with plants? Do you have a garden? Do you talk to your houseplants? Share whatever feels true for you right now..."
+              className="w-full min-h-[100px] text-base border-sage/30 focus:border-forest focus:ring-forest/20"
+            />
+          </div>
+          
           <div className="grid gap-4">
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
@@ -134,12 +148,12 @@ export default function Welcome() {
 
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
-                <h3 className="text-forest mb-1 font-bold">Capture & Reflect</h3>
+                <h3 className="text-forest mb-1 font-bold">Share Your Experience</h3>
                 <p className="text-base text-leaf/70">
-                  Take a photo and write about your experience. Dorothy Maclean taught us to capture the plant's message as part of the exchange.
+                  Write about your experience and what the plant communicated to you. Dorothy Maclean taught us to listen deeply and capture the plant's message as part of the exchange.
                 </p>
                 <p className="text-base text-leaf/70 italic font-bold mt-2">
-                  "A photo captures a moment, but a reflection deepens a relationship."
+                  "A reflection deepens a relationship and honors the connection."
                 </p>
               </div>
             </div>
