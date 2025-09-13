@@ -46,7 +46,19 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey[0] as string, {
+    // Construct URL from queryKey array
+    let url: string;
+    if (Array.isArray(queryKey) && queryKey.length > 1) {
+      // Handle array queryKeys like ["/api/groups", groupId, "posts"]
+      const baseUrl = queryKey[0] as string;
+      const segments = queryKey.slice(1).map(segment => String(segment));
+      url = `${baseUrl}/${segments.join('/')}`;
+    } else {
+      // Handle simple string queryKeys
+      url = queryKey[0] as string;
+    }
+
+    const res = await fetch(url, {
       credentials: "include",
     });
 

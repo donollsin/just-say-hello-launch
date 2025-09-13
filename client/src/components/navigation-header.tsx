@@ -1,4 +1,4 @@
-import { Sprout, Settings, Menu, Camera, Heart, Home, Gift, GraduationCap, Globe } from "lucide-react";
+import { Sprout, Settings, Menu, Camera, Heart, Home, Gift, GraduationCap, Globe, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
@@ -75,6 +75,12 @@ export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
                 <Link href="/world-map" className="flex items-center space-x-2 w-full">
                   <Globe className="w-4 h-4" />
                   <span>World Map</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/groups" className="flex items-center space-x-2 w-full">
+                  <Users className="w-4 h-4" />
+                  <span>Groups</span>
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
