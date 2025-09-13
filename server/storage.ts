@@ -1620,6 +1620,7 @@ export class MemStorage implements IStorage {
   async confirmMeeting(confirmation: InsertPlantMeetingConfirmation): Promise<PlantMeetingConfirmation> { throw new Error("Not implemented in MemStorage"); }
   async getMyMeetings(userId: number): Promise<PlantMeetingConfirmation[]> { return []; }
   async updateSlotAvailability(slotId: number, isAvailable: boolean): Promise<void> {}
+  async getCalendarSlotById(id: number): Promise<PlantCalendarSlot | undefined> { return undefined; }
   async getAllCourses(): Promise<Course[]> { return []; }
   async getCourseById(id: number): Promise<Course | undefined> { return undefined; }
   async createCourse(course: InsertCourse): Promise<Course> { throw new Error("Not implemented in MemStorage"); }
@@ -1633,6 +1634,7 @@ export class MemStorage implements IStorage {
   async initializeStudentProgress(enrollmentId: number): Promise<void> {}
   async getStudentProgress(enrollmentId: number): Promise<StudentProgress[]> { return []; }
   async unlockNextLesson(enrollmentId: number): Promise<StudentProgress | null> { return null; }
+  async unlockAllLessons(enrollmentId: number): Promise<void> {}
   async markLessonViewed(enrollmentId: number, lessonId: number): Promise<void> {}
   async markLessonCompleted(enrollmentId: number, lessonId: number): Promise<void> {}
   async getAvailableLessons(enrollmentId: number): Promise<Lesson[]> { return []; }

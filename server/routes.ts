@@ -25,7 +25,11 @@ import {
   insertPodcastEpisodeSchema,
   insertEmailCampaignSchema,
   insertContactSchema,
-  insertContactImportBatchSchema
+  insertContactImportBatchSchema,
+  insertGroupSchema,
+  insertGroupMembershipSchema,
+  insertGroupPostSchema,
+  Contact
 } from "@shared/schema";
 import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import bcrypt from "bcryptjs";
@@ -1455,7 +1459,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           guestId: guestId,
           campaignType: "initial_invite",
           subject: `🎙️ Podcast Invitation: Share Your ${guest.expertise || "plant wisdom"} Wisdom on EarthSong Movement Podcast`,
-          sentAt: new Date().toISOString(),
+          emailTemplate: "initial_invite",
+          sentAt: new Date(),
           responseType: "pending"
         });
 
@@ -1506,7 +1511,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           guestId: guestId,
           campaignType: "follow_up",
           subject: `🌿 Following Up: ${originalSubject || "Podcast Invitation"}`,
-          sentAt: new Date().toISOString(),
+          emailTemplate: "follow_up",
+          sentAt: new Date(),
           responseType: "pending"
         });
 
@@ -1558,7 +1564,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           guestId: guestId,
           campaignType: "interview_confirmation",
           subject: `🎙️ Interview Confirmed: EarthSong Movement Podcast - ${interviewDate}`,
-          sentAt: new Date().toISOString(),
+          emailTemplate: "interview_confirmation",
+          sentAt: new Date(),
           responseType: "confirmed"
         });
 
@@ -1721,7 +1728,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let recipients: string[] = [];
       
       // Handle both old underscore format and new camelCase format from frontend
-      const segmentType = campaign.segmentType || campaign.segment;
+      const segmentType = campaign.segmentType;
       
       switch (segmentType) {
         case 'challenge_participants':
@@ -1743,16 +1750,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           break;
         }
         case 'allContacts': {
-          const contacts = await storage.getContacts({ status: 'subscribed' });
-          recipients = contacts.map(c => c.email);
+          const contacts = await storage.getAllContacts({ status: 'subscribed' });
+          recipients = contacts.map((c: Contact) => c.email);
           break;
         }
         case 'allAudience': {
           // Merge all users and all imported contacts
           const users = await storage.getAllUsersForCampaign();
-          const contacts = await storage.getContacts({ status: 'subscribed' });
+          const contacts = await storage.getAllContacts({ status: 'subscribed' });
           const userEmails = users.map(u => u.email);
-          const contactEmails = contacts.map(c => c.email);
+          const contactEmails = contacts.map((c: Contact) => c.email);
           
           // Combine and deduplicate emails (case-insensitive)
           const allEmails = [...userEmails, ...contactEmails];
@@ -1763,8 +1770,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Handle tag-based segments like "tag:newsletter", "tag:leads", etc.
           if (typeof segmentType === 'string' && segmentType.startsWith('tag:')) {
             const tag = segmentType.substring(4); // Remove "tag:" prefix
-            const contacts = await storage.getContacts({ tags: [tag], status: 'subscribed' });
-            recipients = contacts.map(c => c.email);
+            const contacts = await storage.getAllContacts({ tags: [tag], status: 'subscribed' });
+            recipients = contacts.map((c: Contact) => c.email);
           } else {
             return res.status(400).json({ error: "Invalid segment type" });
           }
@@ -2056,6 +2063,330 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching extended email segments:", error);
       res.status(500).json({ error: "Failed to fetch email segments" });
+    }
+  });
+
+  // GROUP MANAGEMENT API ENDPOINTS
+  
+  // Create a new group
+  app.post("/api/groups", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+
+      const validatedData = insertGroupSchema.parse({
+        ...req.body,
+        createdBy: userId
+      });
+
+      const group = await storage.createGroup(validatedData);
+      res.status(201).json(group);
+    } catch (error) {
+      console.error("Error creating group:", error);
+      res.status(400).json({ error: "Invalid group data" });
+    }
+  });
+
+  // Get all groups (public groups only, unless user is a member)
+  app.get("/api/groups", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+
+      // Get user's groups
+      const userGroups = await storage.getUserGroups(userId);
+      
+      // Get all public groups
+      const allGroups = await storage.getAllGroups();
+      const publicGroups = allGroups.filter(g => g.privacyLevel === "public");
+      
+      // Combine and deduplicate
+      const groupsMap = new Map();
+      userGroups.forEach(g => groupsMap.set(g.id, { ...g, isMember: true }));
+      publicGroups.forEach(g => {
+        if (!groupsMap.has(g.id)) {
+          groupsMap.set(g.id, { ...g, isMember: false });
+        }
+      });
+
+      res.json(Array.from(groupsMap.values()));
+    } catch (error) {
+      console.error("Error fetching groups:", error);
+      res.status(500).json({ error: "Failed to fetch groups" });
+    }
+  });
+
+  // Get group by ID
+  app.get("/api/groups/:id", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.id);
+      
+      if (isNaN(groupId)) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      const group = await storage.getGroupById(groupId);
+      if (!group) {
+        return res.status(404).json({ error: "Group not found" });
+      }
+
+      // Check if user is a member or if group is public
+      const isMember = await storage.isMember(groupId, userId);
+      if (!isMember && group.privacyLevel === "private") {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      // Get group members if user is a member
+      let members: any[] = [];
+      if (isMember) {
+        members = await storage.getGroupMembers(groupId);
+      }
+
+      res.json({ ...group, members, isMember });
+    } catch (error) {
+      console.error("Error fetching group:", error);
+      res.status(500).json({ error: "Failed to fetch group" });
+    }
+  });
+
+  // Join group by invite code
+  app.post("/api/groups/join", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const { inviteCode } = req.body;
+      
+      if (!inviteCode) {
+        return res.status(400).json({ error: "Invite code required" });
+      }
+
+      // Find group by invite code
+      const group = await storage.getGroupByInviteCode(inviteCode);
+      if (!group) {
+        return res.status(404).json({ error: "Invalid invite code" });
+      }
+
+      // Check if already a member
+      const isMember = await storage.isMember(group.id, userId);
+      if (isMember) {
+        return res.status(400).json({ error: "Already a member of this group" });
+      }
+
+      // Join the group
+      const membership = await storage.joinGroup({
+        groupId: group.id,
+        userId: userId,
+        role: "member",
+        status: "active"
+      });
+
+      res.status(201).json({ message: "Successfully joined group", group, membership });
+    } catch (error: any) {
+      console.error("Error joining group:", error);
+      if (error?.message === "User is already a member of this group") {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to join group" });
+      }
+    }
+  });
+
+  // Leave group
+  app.delete("/api/groups/:id/leave", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.id);
+      
+      if (isNaN(groupId)) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      // Check if user is a member
+      const isMember = await storage.isMember(groupId, userId);
+      if (!isMember) {
+        return res.status(400).json({ error: "Not a member of this group" });
+      }
+
+      await storage.leaveGroup(groupId, userId);
+      res.json({ message: "Successfully left group" });
+    } catch (error) {
+      console.error("Error leaving group:", error);
+      res.status(500).json({ error: "Failed to leave group" });
+    }
+  });
+
+  // Update group (creator only)
+  app.put("/api/groups/:id", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.id);
+      
+      if (isNaN(groupId)) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      const group = await storage.getGroupById(groupId);
+      if (!group) {
+        return res.status(404).json({ error: "Group not found" });
+      }
+
+      // Only creator can update group
+      if (group.createdBy !== userId) {
+        return res.status(403).json({ error: "Only the group creator can update this group" });
+      }
+
+      const validatedData = insertGroupSchema.partial().parse(req.body);
+      const updatedGroup = await storage.updateGroup(groupId, validatedData);
+      
+      res.json(updatedGroup);
+    } catch (error) {
+      console.error("Error updating group:", error);
+      res.status(400).json({ error: "Invalid group data" });
+    }
+  });
+
+  // Get group members
+  app.get("/api/groups/:id/members", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.id);
+      
+      if (isNaN(groupId)) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      // Check if user is a member
+      const isMember = await storage.isMember(groupId, userId);
+      if (!isMember) {
+        return res.status(403).json({ error: "Must be a member to view members" });
+      }
+
+      const members = await storage.getGroupMembers(groupId);
+      res.json(members);
+    } catch (error) {
+      console.error("Error fetching group members:", error);
+      res.status(500).json({ error: "Failed to fetch group members" });
+    }
+  });
+
+  // Share plant greeting to group
+  app.post("/api/groups/:id/posts", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.id);
+      const { plantGreetingId } = req.body;
+      
+      if (isNaN(groupId) || !plantGreetingId) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      // Check if user is a member
+      const isMember = await storage.isMember(groupId, userId);
+      if (!isMember) {
+        return res.status(403).json({ error: "Must be a member to share posts" });
+      }
+
+      // Check if greeting exists and belongs to user
+      const greeting = await storage.getPlantGreeting(plantGreetingId);
+      if (!greeting) {
+        return res.status(404).json({ error: "Plant greeting not found" });
+      }
+
+      if (greeting.userId !== userId) {
+        return res.status(403).json({ error: "Can only share your own plant greetings" });
+      }
+
+      const groupPost = await storage.sharePostToGroup({
+        plantGreetingId,
+        groupId,
+        approvalStatus: "pending" // Default to pending for moderation
+      });
+
+      res.status(201).json(groupPost);
+    } catch (error: any) {
+      console.error("Error sharing post to group:", error);
+      if (error?.message === "This greeting is already shared to this group") {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to share post to group" });
+      }
+    }
+  });
+
+  // Get group posts
+  app.get("/api/groups/:id/posts", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.id);
+      const status = req.query.status as string;
+      
+      if (isNaN(groupId)) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      // Check if user is a member
+      const isMember = await storage.isMember(groupId, userId);
+      if (!isMember) {
+        return res.status(403).json({ error: "Must be a member to view posts" });
+      }
+
+      const posts = await storage.getGroupPosts(groupId, status);
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching group posts:", error);
+      res.status(500).json({ error: "Failed to fetch group posts" });
+    }
+  });
+
+  // Moderate group post (leaders and moderators only)
+  app.put("/api/groups/:groupId/posts/:postId/moderate", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.groupId);
+      const postId = parseInt(req.params.postId);
+      const { status } = req.body; // approved, rejected, pending
+      
+      if (isNaN(groupId) || isNaN(postId) || !status) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      // Check if user is a leader or moderator
+      const members = await storage.getGroupMembers(groupId);
+      const userMembership = members.find(m => m.userId === userId);
+      
+      if (!userMembership || !["leader", "moderator"].includes(userMembership.role)) {
+        return res.status(403).json({ error: "Must be a leader or moderator to moderate posts" });
+      }
+
+      const moderatedPost = await storage.moderateGroupPost(postId, status, userId);
+      res.json(moderatedPost);
+    } catch (error) {
+      console.error("Error moderating group post:", error);
+      res.status(500).json({ error: "Failed to moderate post" });
+    }
+  });
+
+  // Get posts awaiting moderation (leaders and moderators only)
+  app.get("/api/groups/:id/posts/pending", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.id);
+      
+      if (isNaN(groupId)) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      // Check if user is a leader or moderator
+      const members = await storage.getGroupMembers(groupId);
+      const userMembership = members.find(m => m.userId === userId);
+      
+      if (!userMembership || !["leader", "moderator"].includes(userMembership.role)) {
+        return res.status(403).json({ error: "Must be a leader or moderator to view pending posts" });
+      }
+
+      const pendingPosts = await storage.getPostsAwaitingModeration(groupId);
+      res.json(pendingPosts);
+    } catch (error) {
+      console.error("Error fetching pending posts:", error);
+      res.status(500).json({ error: "Failed to fetch pending posts" });
     }
   });
 
