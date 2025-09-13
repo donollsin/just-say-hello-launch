@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, varchar, index, jsonb, date } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, varchar, index, uniqueIndex, jsonb, date } from "drizzle-orm/pg-core";
 import { relations } from 'drizzle-orm';
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -234,7 +234,7 @@ export const groupMemberships = pgTable("group_memberships", {
   index("idx_group_memberships_role").on(table.role),
   index("idx_group_memberships_status").on(table.status),
   // Unique constraint to prevent duplicate memberships
-  index("idx_group_memberships_unique").on(table.groupId, table.userId),
+  uniqueIndex("unique_group_user_membership").on(table.groupId, table.userId),
 ]);
 
 export const groupPosts = pgTable("group_posts", {
@@ -254,7 +254,7 @@ export const groupPosts = pgTable("group_posts", {
   index("idx_group_posts_shared_globally").on(table.sharedGlobally),
   index("idx_group_posts_moderated_by").on(table.moderatedBy),
   // Unique constraint to prevent duplicate posts in groups
-  index("idx_group_posts_unique").on(table.plantGreetingId, table.groupId),
+  uniqueIndex("unique_greeting_group_post").on(table.plantGreetingId, table.groupId),
 ]);
 
 // Course System Tables

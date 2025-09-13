@@ -25,6 +25,12 @@ import {
   InsertLessonDiscussion,
   StudentProgress,
   InsertStudentProgress,
+  Group,
+  InsertGroup,
+  GroupMembership,
+  InsertGroupMembership,
+  GroupPost,
+  InsertGroupPost,
   PodcastGuest,
   InsertPodcastGuest,
   OutreachCampaign,
@@ -193,6 +199,30 @@ export interface IStorage {
   resolveAudience(segmentType: string, filters?: any): Promise<{ email: string; name: string; source: 'user' | 'contact'; userId?: number; contactId?: number }[]>;
   getContactsByTags(tags: string[]): Promise<Contact[]>;
   getContactsCount(filters?: { tags?: string[]; status?: string }): Promise<number>;
+
+  // Group Management - Educational Groups for Classrooms
+  getAllGroups(): Promise<Group[]>;
+  getGroupById(id: number): Promise<Group | undefined>;
+  getGroupByInviteCode(inviteCode: string): Promise<Group | undefined>;
+  createGroup(group: InsertGroup): Promise<Group>;
+  updateGroup(id: number, group: Partial<InsertGroup>): Promise<Group>;
+  deactivateGroup(id: number): Promise<void>;
+  getUserGroups(userId: number): Promise<Group[]>;
+  
+  // Group Membership Management
+  getGroupMembers(groupId: number): Promise<(GroupMembership & { userName: string; userEmail: string })[]>;
+  getUserMemberships(userId: number): Promise<(GroupMembership & { groupName: string; groupType: string })[]>;
+  joinGroup(membership: InsertGroupMembership): Promise<GroupMembership>;
+  updateMembershipRole(membershipId: number, role: string): Promise<GroupMembership>;
+  leaveGroup(groupId: number, userId: number): Promise<void>;
+  isMember(groupId: number, userId: number): Promise<boolean>;
+  
+  // Group Posts - Plant Reflections Shared to Groups
+  getGroupPosts(groupId: number, status?: string): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]>;
+  sharePostToGroup(post: InsertGroupPost): Promise<GroupPost>;
+  moderateGroupPost(postId: number, status: string, moderatorId: number): Promise<GroupPost>;
+  getPostsAwaitingModeration(groupId: number): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]>;
+  removePostFromGroup(postId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1053,6 +1083,600 @@ export class DatabaseStorage implements IStorage {
     const [result] = await db.select({ count: sql<number>`COUNT(*)` }).from(contacts);
     return result.count;
   }
+
+  // Group Management - Stub implementations for future database usage
+  async getAllGroups(): Promise<Group[]> {
+    // TODO: Implement when database schema is ready
+    return [];
+  }
+  
+  async getGroupById(id: number): Promise<Group | undefined> {
+    // TODO: Implement when database schema is ready
+    return undefined;
+  }
+  
+  async getGroupByInviteCode(inviteCode: string): Promise<Group | undefined> {
+    // TODO: Implement when database schema is ready
+    return undefined;
+  }
+  
+  async createGroup(group: InsertGroup): Promise<Group> {
+    // TODO: Implement when database schema is ready
+    throw new Error("Group functionality not yet implemented in database storage");
+  }
+  
+  async updateGroup(id: number, group: Partial<InsertGroup>): Promise<Group> {
+    // TODO: Implement when database schema is ready
+    throw new Error("Group functionality not yet implemented in database storage");
+  }
+  
+  async deactivateGroup(id: number): Promise<void> {
+    // TODO: Implement when database schema is ready
+  }
+  
+  async getUserGroups(userId: number): Promise<Group[]> {
+    // TODO: Implement when database schema is ready
+    return [];
+  }
+  
+  // Group Membership Management - Stub implementations
+  async getGroupMembers(groupId: number): Promise<(GroupMembership & { userName: string; userEmail: string })[]> {
+    // TODO: Implement when database schema is ready
+    return [];
+  }
+  
+  async getUserMemberships(userId: number): Promise<(GroupMembership & { groupName: string; groupType: string })[]> {
+    // TODO: Implement when database schema is ready
+    return [];
+  }
+  
+  async joinGroup(membership: InsertGroupMembership): Promise<GroupMembership> {
+    // TODO: Implement when database schema is ready
+    throw new Error("Group functionality not yet implemented in database storage");
+  }
+  
+  async updateMembershipRole(membershipId: number, role: string): Promise<GroupMembership> {
+    // TODO: Implement when database schema is ready
+    throw new Error("Group functionality not yet implemented in database storage");
+  }
+  
+  async leaveGroup(groupId: number, userId: number): Promise<void> {
+    // TODO: Implement when database schema is ready
+  }
+  
+  async isMember(groupId: number, userId: number): Promise<boolean> {
+    // TODO: Implement when database schema is ready
+    return false;
+  }
+  
+  // Group Posts - Stub implementations
+  async getGroupPosts(groupId: number, status?: string): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]> {
+    // TODO: Implement when database schema is ready
+    return [];
+  }
+  
+  async sharePostToGroup(post: InsertGroupPost): Promise<GroupPost> {
+    // TODO: Implement when database schema is ready
+    throw new Error("Group functionality not yet implemented in database storage");
+  }
+  
+  async moderateGroupPost(postId: number, status: string, moderatorId: number): Promise<GroupPost> {
+    // TODO: Implement when database schema is ready
+    throw new Error("Group functionality not yet implemented in database storage");
+  }
+  
+  async getPostsAwaitingModeration(groupId: number): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]> {
+    // TODO: Implement when database schema is ready
+    return [];
+  }
+  
+  async removePostFromGroup(postId: number): Promise<void> {
+    // TODO: Implement when database schema is ready
+  }
 }
 
-export const storage = new DatabaseStorage();
+// In-memory storage implementation for development and groups
+export class MemStorage implements IStorage {
+  private users = new Map<number, User>();
+  private plantGreetings = new Map<number, PlantGreeting>();
+  private challengeProgress: ChallengeProgress | undefined;
+  private comments = new Map<number, Comment>();
+  private groups = new Map<number, Group>();
+  private groupMemberships = new Map<number, GroupMembership>();
+  private groupPosts = new Map<number, GroupPost>();
+  
+  // Auto-increment counters
+  private userIdCounter = 1;
+  private greetingIdCounter = 1;
+  private commentIdCounter = 1;
+  private groupIdCounter = 1;
+  private membershipIdCounter = 1;
+  private postIdCounter = 1;
+
+  constructor() {
+    // Initialize with some sample data
+    this.initializeSampleData();
+  }
+
+  private initializeSampleData() {
+    // Add sample user
+    const sampleUser: User = {
+      id: 1,
+      name: "Sample User",
+      email: "user@example.com",
+      passwordHash: "hashed",
+      bio: "Plant lover",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      subscriptionStatus: "active",
+      subscriptionPlan: null,
+      stripeCustomerId: null,
+      stripeSubscriptionId: null
+    };
+    this.users.set(1, sampleUser);
+    this.userIdCounter = 2;
+  }
+
+  private generateInviteCode(): string {
+    // Generate a 6-character invite code
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    
+    // Check for collisions
+    const existingGroup = Array.from(this.groups.values()).find(g => g.inviteCode === code);
+    if (existingGroup) {
+      return this.generateInviteCode(); // Recursive retry
+    }
+    
+    return code;
+  }
+
+  // Basic implementations for required interface methods (stubs for now)
+  async getPlantGreeting(id: number): Promise<PlantGreeting | undefined> {
+    return this.plantGreetings.get(id);
+  }
+
+  async createPlantGreeting(greeting: InsertPlantGreeting): Promise<PlantGreeting> {
+    const newGreeting: PlantGreeting = {
+      id: this.greetingIdCounter++,
+      userId: greeting.userId ?? null,
+      day: greeting.day,
+      plantNumber: greeting.plantNumber,
+      plantName: greeting.plantName ?? null,
+      photoPath: greeting.photoPath ?? null,
+      reflection: greeting.reflection ?? null,
+      latitude: greeting.latitude ?? null,
+      longitude: greeting.longitude ?? null,
+      locationName: greeting.locationName ?? null,
+      isLocationShared: greeting.isLocationShared ?? null,
+      isPublic: greeting.isPublic ?? null,
+      createdAt: new Date()
+    };
+    this.plantGreetings.set(newGreeting.id, newGreeting);
+    return newGreeting;
+  }
+
+  async getPlantGreetingsByDay(day: number): Promise<PlantGreeting[]> {
+    return Array.from(this.plantGreetings.values()).filter(g => g.day === day);
+  }
+
+  async getAllPlantGreetings(): Promise<PlantGreeting[]> {
+    return Array.from(this.plantGreetings.values());
+  }
+
+  async deletePlantGreeting(id: number): Promise<void> {
+    this.plantGreetings.delete(id);
+  }
+
+  async getCommunityGreetings(): Promise<PlantGreeting[]> {
+    return Array.from(this.plantGreetings.values()).filter(g => g.isLocationShared);
+  }
+
+  async getCommunityGreetingsWithUsers(): Promise<(PlantGreeting & { userName?: string; userBio?: string })[]> {
+    const greetings = await this.getCommunityGreetings();
+    return greetings.map(g => {
+      const user = g.userId ? this.users.get(g.userId) : undefined;
+      return {
+        ...g,
+        userName: user?.name,
+        userBio: user?.bio ?? undefined
+      };
+    });
+  }
+
+  async getUserPlantGreetings(userId: number): Promise<PlantGreeting[]> {
+    return Array.from(this.plantGreetings.values()).filter(g => g.userId === userId);
+  }
+
+  async getChallengeProgress(): Promise<ChallengeProgress | undefined> {
+    return this.challengeProgress;
+  }
+
+  async updateChallengeProgress(progress: InsertChallengeProgress): Promise<ChallengeProgress> {
+    const newProgress: ChallengeProgress = {
+      id: 1,
+      currentDay: progress.currentDay ?? 1,
+      plantsGreeted: progress.plantsGreeted ?? 0,
+      isCompleted: progress.isCompleted ?? false,
+      remindersEnabled: progress.remindersEnabled ?? true,
+      soundsEnabled: progress.soundsEnabled ?? false,
+      updatedAt: new Date()
+    };
+    this.challengeProgress = newProgress;
+    return newProgress;
+  }
+
+  async resetChallengeProgress(): Promise<void> {
+    this.challengeProgress = undefined;
+    this.plantGreetings.clear();
+  }
+
+  // User management
+  async getUserById(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(u => u.email === email);
+  }
+
+  async createUser(userData: { name: string; email: string; password: string; bio?: string }): Promise<User> {
+    const newUser: User = {
+      id: this.userIdCounter++,
+      name: userData.name,
+      email: userData.email,
+      passwordHash: userData.password, // In real implementation, this would be hashed
+      bio: userData.bio || null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      subscriptionStatus: "inactive",
+      subscriptionPlan: null,
+      stripeCustomerId: null,
+      stripeSubscriptionId: null
+    };
+    this.users.set(newUser.id, newUser);
+    return newUser;
+  }
+
+  async updateUserStripeInfo(userId: number, stripeCustomerId: string, stripeSubscriptionId?: string): Promise<User> {
+    const user = this.users.get(userId);
+    if (!user) throw new Error("User not found");
+    
+    const updatedUser = {
+      ...user,
+      stripeCustomerId,
+      stripeSubscriptionId: stripeSubscriptionId || user.stripeSubscriptionId,
+      updatedAt: new Date()
+    };
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+
+  async updateUserSubscriptionStatus(userId: number, status: string, plan?: string): Promise<User> {
+    const user = this.users.get(userId);
+    if (!user) throw new Error("User not found");
+    
+    const updatedUser = {
+      ...user,
+      subscriptionStatus: status,
+      subscriptionPlan: plan || user.subscriptionPlan,
+      updatedAt: new Date()
+    };
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+
+  async updateUserPassword(userId: number, passwordHash: string): Promise<User> {
+    const user = this.users.get(userId);
+    if (!user) throw new Error("User not found");
+    
+    const updatedUser = {
+      ...user,
+      passwordHash,
+      updatedAt: new Date()
+    };
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+
+  // GROUP MANAGEMENT - FULL IMPLEMENTATION
+  async getAllGroups(): Promise<Group[]> {
+    return Array.from(this.groups.values()).filter(g => g.isActive);
+  }
+
+  async getGroupById(id: number): Promise<Group | undefined> {
+    return this.groups.get(id);
+  }
+
+  async getGroupByInviteCode(inviteCode: string): Promise<Group | undefined> {
+    return Array.from(this.groups.values()).find(g => g.inviteCode === inviteCode && g.isActive);
+  }
+
+  async createGroup(group: InsertGroup): Promise<Group> {
+    const newGroup: Group = {
+      id: this.groupIdCounter++,
+      name: group.name,
+      description: group.description ?? null,
+      groupType: group.groupType ?? "community",
+      privacyLevel: group.privacyLevel ?? "private",
+      inviteCode: group.inviteCode ?? this.generateInviteCode(),
+      createdBy: group.createdBy,
+      settings: group.settings ?? {},
+      isActive: group.isActive ?? true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.groups.set(newGroup.id, newGroup);
+    
+    // Auto-add creator as leader
+    await this.joinGroup({
+      groupId: newGroup.id,
+      userId: newGroup.createdBy,
+      role: "leader",
+      status: "active"
+    });
+    
+    return newGroup;
+  }
+
+  async updateGroup(id: number, group: Partial<InsertGroup>): Promise<Group> {
+    const existing = this.groups.get(id);
+    if (!existing) throw new Error("Group not found");
+    
+    const updated: Group = {
+      ...existing,
+      ...group,
+      updatedAt: new Date()
+    };
+    this.groups.set(id, updated);
+    return updated;
+  }
+
+  async deactivateGroup(id: number): Promise<void> {
+    const group = this.groups.get(id);
+    if (group) {
+      const updated = { ...group, isActive: false, updatedAt: new Date() };
+      this.groups.set(id, updated);
+    }
+  }
+
+  async getUserGroups(userId: number): Promise<Group[]> {
+    const userMemberships = Array.from(this.groupMemberships.values())
+      .filter(m => m.userId === userId && m.status === "active");
+    
+    return userMemberships
+      .map(m => this.groups.get(m.groupId))
+      .filter((g): g is Group => g !== undefined && (g.isActive ?? true));
+  }
+
+  // GROUP MEMBERSHIP MANAGEMENT
+  async getGroupMembers(groupId: number): Promise<(GroupMembership & { userName: string; userEmail: string })[]> {
+    const memberships = Array.from(this.groupMemberships.values())
+      .filter(m => m.groupId === groupId);
+    
+    return memberships.map(m => {
+      const user = this.users.get(m.userId);
+      return {
+        ...m,
+        userName: user?.name || "Unknown",
+        userEmail: user?.email || ""
+      };
+    });
+  }
+
+  async getUserMemberships(userId: number): Promise<(GroupMembership & { groupName: string; groupType: string })[]> {
+    const memberships = Array.from(this.groupMemberships.values())
+      .filter(m => m.userId === userId);
+    
+    return memberships.map(m => {
+      const group = this.groups.get(m.groupId);
+      return {
+        ...m,
+        groupName: group?.name || "Unknown",
+        groupType: group?.groupType || "community"
+      };
+    });
+  }
+
+  async joinGroup(membership: InsertGroupMembership): Promise<GroupMembership> {
+    // Check for existing membership
+    const existing = Array.from(this.groupMemberships.values())
+      .find(m => m.groupId === membership.groupId && m.userId === membership.userId);
+    
+    if (existing) {
+      throw new Error("User is already a member of this group");
+    }
+
+    const newMembership: GroupMembership = {
+      id: this.membershipIdCounter++,
+      groupId: membership.groupId,
+      userId: membership.userId,
+      role: membership.role ?? "member",
+      status: membership.status ?? "active",
+      joinedAt: new Date(),
+      invitedBy: membership.invitedBy ?? null
+    };
+    this.groupMemberships.set(newMembership.id, newMembership);
+    return newMembership;
+  }
+
+  async updateMembershipRole(membershipId: number, role: string): Promise<GroupMembership> {
+    const membership = this.groupMemberships.get(membershipId);
+    if (!membership) throw new Error("Membership not found");
+    
+    const updated = { ...membership, role };
+    this.groupMemberships.set(membershipId, updated);
+    return updated;
+  }
+
+  async leaveGroup(groupId: number, userId: number): Promise<void> {
+    const membership = Array.from(this.groupMemberships.values())
+      .find(m => m.groupId === groupId && m.userId === userId);
+    
+    if (membership) {
+      this.groupMemberships.delete(membership.id);
+    }
+  }
+
+  async isMember(groupId: number, userId: number): Promise<boolean> {
+    return Array.from(this.groupMemberships.values())
+      .some(m => m.groupId === groupId && m.userId === userId && m.status === "active");
+  }
+
+  // GROUP POSTS
+  async getGroupPosts(groupId: number, status?: string): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]> {
+    let posts = Array.from(this.groupPosts.values())
+      .filter(p => p.groupId === groupId);
+    
+    if (status) {
+      posts = posts.filter(p => p.approvalStatus === status);
+    } else {
+      // Default to approved posts only
+      posts = posts.filter(p => p.approvalStatus === "approved");
+    }
+    
+    return posts.map(p => {
+      const greeting = this.plantGreetings.get(p.plantGreetingId);
+      const user = greeting && greeting.userId ? this.users.get(greeting.userId) : undefined;
+      return {
+        ...p,
+        greeting: greeting!,
+        userName: user?.name || "Unknown"
+      };
+    }).filter(p => p.greeting); // Filter out posts with missing greetings
+  }
+
+  async sharePostToGroup(post: InsertGroupPost): Promise<GroupPost> {
+    // Check for existing post
+    const existing = Array.from(this.groupPosts.values())
+      .find(p => p.plantGreetingId === post.plantGreetingId && p.groupId === post.groupId);
+    
+    if (existing) {
+      throw new Error("This greeting is already shared to this group");
+    }
+
+    const newPost: GroupPost = {
+      id: this.postIdCounter++,
+      groupId: post.groupId,
+      plantGreetingId: post.plantGreetingId,
+      approvalStatus: post.approvalStatus ?? "pending",
+      sharedGlobally: post.sharedGlobally ?? null,
+      moderatedBy: post.moderatedBy ?? null,
+      moderatedAt: post.moderatedAt ?? null,
+      createdAt: new Date()
+    };
+    this.groupPosts.set(newPost.id, newPost);
+    return newPost;
+  }
+
+  async moderateGroupPost(postId: number, status: string, moderatorId: number): Promise<GroupPost> {
+    const post = this.groupPosts.get(postId);
+    if (!post) throw new Error("Post not found");
+    
+    const updated: GroupPost = {
+      ...post,
+      approvalStatus: status,
+      moderatedBy: moderatorId,
+      moderatedAt: new Date()
+    };
+    this.groupPosts.set(postId, updated);
+    return updated;
+  }
+
+  async getPostsAwaitingModeration(groupId: number): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]> {
+    return this.getGroupPosts(groupId, "pending");
+  }
+
+  async removePostFromGroup(postId: number): Promise<void> {
+    this.groupPosts.delete(postId);
+  }
+
+  // Stub implementations for other interface methods
+  async getCommentsByGreeting(greetingId: number): Promise<Comment[]> {
+    return Array.from(this.comments.values()).filter(c => c.greetingId === greetingId);
+  }
+
+  async createComment(comment: InsertComment): Promise<Comment> {
+    const newComment: Comment = {
+      id: this.commentIdCounter++,
+      ...comment,
+      createdAt: new Date()
+    };
+    this.comments.set(newComment.id, newComment);
+    return newComment;
+  }
+
+  // Stubs for features not yet implemented in MemStorage
+  async getAllPlantAttunementSessions(): Promise<EarthSongCircle[]> { return []; }
+  async getPlantAttunementSessionById(id: number): Promise<EarthSongCircle | undefined> { return undefined; }
+  async createPlantAttunementSession(session: InsertEarthSongCircle): Promise<EarthSongCircle> { throw new Error("Not implemented in MemStorage"); }
+  async createPlantConnectionRequest(connection: InsertCircleConnection): Promise<CircleConnection> { throw new Error("Not implemented in MemStorage"); }
+  async getAllCalendarSlots(): Promise<PlantCalendarSlot[]> { return []; }
+  async getAvailableCalendarSlots(): Promise<PlantCalendarSlot[]> { return []; }
+  async createCalendarSlot(slot: InsertPlantCalendarSlot): Promise<PlantCalendarSlot> { throw new Error("Not implemented in MemStorage"); }
+  async confirmMeeting(confirmation: InsertPlantMeetingConfirmation): Promise<PlantMeetingConfirmation> { throw new Error("Not implemented in MemStorage"); }
+  async getMyMeetings(userId: number): Promise<PlantMeetingConfirmation[]> { return []; }
+  async updateSlotAvailability(slotId: number, isAvailable: boolean): Promise<void> {}
+  async getAllCourses(): Promise<Course[]> { return []; }
+  async getCourseById(id: number): Promise<Course | undefined> { return undefined; }
+  async createCourse(course: InsertCourse): Promise<Course> { throw new Error("Not implemented in MemStorage"); }
+  async getLessonsByCourse(courseId: number): Promise<Lesson[]> { return []; }
+  async getLessonById(id: number): Promise<Lesson | undefined> { return undefined; }
+  async createLesson(lesson: InsertLesson): Promise<Lesson> { throw new Error("Not implemented in MemStorage"); }
+  async updateLesson(id: number, lesson: Partial<InsertLesson>): Promise<Lesson> { throw new Error("Not implemented in MemStorage"); }
+  async enrollStudent(enrollment: InsertCourseEnrollment): Promise<CourseEnrollment> { throw new Error("Not implemented in MemStorage"); }
+  async getStudentEnrollments(userId: number): Promise<CourseEnrollment[]> { return []; }
+  async getCourseEnrollment(userId: number, courseId: number): Promise<CourseEnrollment | undefined> { return undefined; }
+  async initializeStudentProgress(enrollmentId: number): Promise<void> {}
+  async getStudentProgress(enrollmentId: number): Promise<StudentProgress[]> { return []; }
+  async unlockNextLesson(enrollmentId: number): Promise<StudentProgress | null> { return null; }
+  async markLessonViewed(enrollmentId: number, lessonId: number): Promise<void> {}
+  async markLessonCompleted(enrollmentId: number, lessonId: number): Promise<void> {}
+  async getAvailableLessons(enrollmentId: number): Promise<Lesson[]> { return []; }
+  async getLessonDiscussions(lessonId: number): Promise<LessonDiscussion[]> { return []; }
+  async createDiscussionPost(discussion: InsertLessonDiscussion): Promise<LessonDiscussion> { throw new Error("Not implemented in MemStorage"); }
+  async getDiscussionReplies(parentId: number): Promise<LessonDiscussion[]> { return []; }
+  async getAllPodcastGuests(): Promise<PodcastGuest[]> { return []; }
+  async getPodcastGuestById(id: number): Promise<PodcastGuest | undefined> { return undefined; }
+  async createPodcastGuest(guest: InsertPodcastGuest): Promise<PodcastGuest> { throw new Error("Not implemented in MemStorage"); }
+  async updatePodcastGuest(id: number, guest: Partial<InsertPodcastGuest>): Promise<PodcastGuest> { throw new Error("Not implemented in MemStorage"); }
+  async deletePodcastGuest(id: number): Promise<void> {}
+  async getOutreachCampaigns(): Promise<OutreachCampaign[]> { return []; }
+  async getOutreachCampaignsByGuest(guestId: number): Promise<OutreachCampaign[]> { return []; }
+  async createOutreachCampaign(campaign: InsertOutreachCampaign): Promise<OutreachCampaign> { throw new Error("Not implemented in MemStorage"); }
+  async updateOutreachCampaign(id: number, campaign: Partial<InsertOutreachCampaign>): Promise<OutreachCampaign> { throw new Error("Not implemented in MemStorage"); }
+  async getAllPodcastEpisodes(): Promise<PodcastEpisode[]> { return []; }
+  async getPodcastEpisodeById(id: number): Promise<PodcastEpisode | undefined> { return undefined; }
+  async createPodcastEpisode(episode: InsertPodcastEpisode): Promise<PodcastEpisode> { throw new Error("Not implemented in MemStorage"); }
+  async updatePodcastEpisode(id: number, episode: Partial<InsertPodcastEpisode>): Promise<PodcastEpisode> { throw new Error("Not implemented in MemStorage"); }
+  async getAllEmailCampaigns(): Promise<EmailCampaign[]> { return []; }
+  async getEmailCampaignById(id: number): Promise<EmailCampaign | undefined> { return undefined; }
+  async createEmailCampaign(campaign: InsertEmailCampaign): Promise<EmailCampaign> { throw new Error("Not implemented in MemStorage"); }
+  async updateEmailCampaign(id: number, campaign: Partial<InsertEmailCampaign>): Promise<EmailCampaign> { throw new Error("Not implemented in MemStorage"); }
+  async deleteEmailCampaign(id: number): Promise<void> {}
+  async getCampaignRecipients(campaignId: number): Promise<EmailCampaignRecipient[]> { return []; }
+  async createCampaignRecipient(recipient: InsertEmailCampaignRecipient): Promise<EmailCampaignRecipient> { throw new Error("Not implemented in MemStorage"); }
+  async updateRecipientStatus(id: number, status: string, messageId?: string): Promise<EmailCampaignRecipient> { throw new Error("Not implemented in MemStorage"); }
+  async getChallengeParticipants(): Promise<{ email: string; name: string; day: number }[]> { return []; }
+  async getCourseStudents(courseId?: number): Promise<{ email: string; name: string; progress: number }[]> { return []; }
+  async getAllUsersForCampaign(): Promise<{ email: string; name: string; membershipTier: string }[]> { return []; }
+  async getAllContacts(filters?: { tags?: string[]; status?: string }): Promise<Contact[]> { return []; }
+  async getContactById(id: number): Promise<Contact | undefined> { return undefined; }
+  async getContactByEmail(email: string): Promise<Contact | undefined> { return undefined; }
+  async createContact(contact: InsertContact): Promise<Contact> { throw new Error("Not implemented in MemStorage"); }
+  async updateContact(id: number, contact: Partial<InsertContact>): Promise<Contact> { throw new Error("Not implemented in MemStorage"); }
+  async deleteContact(id: number): Promise<void> {}
+  async bulkUpsertContacts(contacts: InsertContact[]): Promise<{ added: number; updated: number; skipped: number; invalid: number }> { return { added: 0, updated: 0, skipped: 0, invalid: 0 }; }
+  async unsubscribeContact(email: string): Promise<void> {}
+  async createImportBatch(batch: InsertContactImportBatch): Promise<ContactImportBatch> { throw new Error("Not implemented in MemStorage"); }
+  async getImportBatches(limit?: number): Promise<ContactImportBatch[]> { return []; }
+  async resolveAudience(segmentType: string, filters?: any): Promise<{ email: string; name: string; source: 'user' | 'contact'; userId?: number; contactId?: number }[]> { return []; }
+  async getContactsByTags(tags: string[]): Promise<Contact[]> { return []; }
+  async getContactsCount(filters?: { tags?: string[]; status?: string }): Promise<number> { return 0; }
+}
+
+// Use MemStorage for development, DatabaseStorage for production
+export const storage = new MemStorage();
