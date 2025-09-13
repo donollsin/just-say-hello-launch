@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Map } from "pigeon-maps";
-import { ArrowLeft, MapPin, Leaf, Users, Globe, X, Calendar, MessageCircle, User, Heart } from "lucide-react";
+import { Map, Marker } from "pigeon-maps";
+import { ArrowLeft, MapPin, Leaf, Users, Globe, X, Calendar, MessageCircle, User, Heart, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation } from "wouter";
 
 interface MapGreeting {
@@ -23,32 +24,75 @@ interface MapGreeting {
   createdAt: string;
 }
 
+interface GroupMapPost {
+  id: number;
+  latitude: number;
+  longitude: number;
+  plantName: string;
+  locationName: string;
+  day: number;
+  reflection?: string;
+  groupId: number;
+  groupName: string;
+  groupType: string;
+  userName: string;
+  createdAt: string;
+}
+
 export default function WorldMap() {
   const [, setLocation] = useLocation();
   const [mapCenter, setMapCenter] = useState<[number, number]>([20, 0]); // World center
   const [mapZoom, setMapZoom] = useState(2);
   const [selectedGreeting, setSelectedGreeting] = useState<MapGreeting | null>(null);
+  const [selectedGroupPost, setSelectedGroupPost] = useState<GroupMapPost | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<'individual' | 'groups'>('individual');
 
-  const { data: mapData = [], isLoading } = useQuery({
+  // Individual greetings query
+  const { data: individualData = [], isLoading: isLoadingIndividual } = useQuery({
     queryKey: ['/api/map-data'],
+    enabled: viewMode === 'individual',
     queryFn: async () => {
       const response = await fetch('/api/map-data');
       if (!response.ok) {
         throw new Error('Failed to fetch map data');
       }
       const rawData = await response.json();
-      // Convert string coordinates to numbers
+      // Convert string coordinates to numbers and preserve camelCase fields from server
       return rawData.map((greeting: any) => ({
         ...greeting,
         latitude: parseFloat(greeting.latitude),
         longitude: parseFloat(greeting.longitude),
-        plantName: greeting.plant_name || `Plant ${greeting.plant_number}`,
-        userName: greeting.user_name || 'Anonymous',
-        userBio: greeting.user_bio
+        plantName: greeting.plantName || greeting.plant_name || `Plant ${greeting.plantNumber || greeting.plant_number}`,
+        userName: greeting.userName || greeting.user_name || 'Anonymous',
+        userBio: greeting.userBio || greeting.user_bio
       })) as MapGreeting[];
     }
   });
+
+  // Group posts query
+  const { data: groupData = [], isLoading: isLoadingGroups } = useQuery({
+    queryKey: ['/api/group-posts/map'],
+    enabled: viewMode === 'groups',
+    queryFn: async () => {
+      const response = await fetch('/api/group-posts/map');
+      if (!response.ok) {
+        throw new Error('Failed to fetch group map data');
+      }
+      const rawData = await response.json();
+      // Convert string coordinates to numbers and preserve camelCase fields from server
+      return rawData.map((post: any) => ({
+        ...post,
+        latitude: parseFloat(post.latitude),
+        longitude: parseFloat(post.longitude),
+        plantName: post.plantName || post.plant_name || `Plant ${post.plantNumber || post.plant_number}`,
+        userName: post.userName || post.user_name || 'Anonymous',
+      })) as GroupMapPost[];
+    }
+  });
+
+  const mapData = viewMode === 'individual' ? individualData : groupData;
+  const isLoading = viewMode === 'individual' ? isLoadingIndividual : isLoadingGroups;
 
   // Get user's location for centering map
   useEffect(() => {
@@ -67,12 +111,18 @@ export default function WorldMap() {
     }
   }, []);
 
-  const handleMarkerClick = (greeting: MapGreeting) => {
-    console.log('Plant marker clicked:', greeting.plantName, greeting.userName);
-    setSelectedGreeting(greeting);
+  const handleMarkerClick = (item: MapGreeting | GroupMapPost) => {
+    console.log('Plant marker clicked:', item.plantName, item.userName);
+    if (viewMode === 'individual') {
+      setSelectedGreeting(item as MapGreeting);
+      setSelectedGroupPost(null);
+    } else {
+      setSelectedGroupPost(item as GroupMapPost);
+      setSelectedGreeting(null);
+    }
     setIsDialogOpen(true);
     // Center map on clicked location
-    setMapCenter([greeting.latitude, greeting.longitude]);
+    setMapCenter([item.latitude, item.longitude]);
     setMapZoom(10);
   };
 
@@ -112,10 +162,67 @@ export default function WorldMap() {
           </Button>
           <div className="text-center">
             <h1 className="font-nature text-xl font-bold text-forest">Plant Connection Map</h1>
-            <p className="text-sm text-leaf/60">{mapData.length} shared greetings worldwide</p>
+            <p className="text-sm text-leaf/60">
+              {mapData.length} {viewMode === 'individual' ? 'individual greetings' : 'group posts'} worldwide
+            </p>
           </div>
           <div className="w-16"></div> {/* Spacer for centering */}
         </div>
+
+        {/* Map View Toggle */}
+        <Card className="shadow-sm border-sage/10 mb-6">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-3">
+                <Filter className="w-5 h-5 text-forest" />
+                <h2 className="font-nature text-lg font-semibold text-forest">
+                  Map View Filter
+                </h2>
+              </div>
+            </div>
+            
+            <Tabs value={viewMode} onValueChange={(value) => {
+              setViewMode(value as 'individual' | 'groups');
+              // Clear selected items when switching tabs
+              setSelectedGreeting(null);
+              setSelectedGroupPost(null);
+              setIsDialogOpen(false);
+            }}>
+              <TabsList className="grid w-full grid-cols-2 bg-sage/10">
+                <TabsTrigger 
+                  value="individual" 
+                  className="data-[state=active]:bg-white data-[state=active]:text-forest"
+                  data-testid="tab-individual"
+                >
+                  <User className="w-4 h-4 mr-2" />
+                  Individual Greetings
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="groups" 
+                  className="data-[state=active]:bg-white data-[state=active]:text-forest"
+                  data-testid="tab-groups"
+                >
+                  <Users className="w-4 h-4 mr-2" />
+                  Group Posts
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="individual" className="mt-4">
+                <p className="text-sm text-leaf/70">
+                  Viewing individual plant greetings shared by community members worldwide. 
+                  Each marker represents a personal connection with a plant.
+                </p>
+              </TabsContent>
+              
+              <TabsContent value="groups" className="mt-4">
+                <p className="text-sm text-leaf/70">
+                  Viewing plant greetings shared from educational groups and communities. 
+                  These posts come from classrooms, herbal study groups, and other organized plant communities.
+                </p>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
 
         {/* Map Statistics */}
         <Card className="shadow-sm border-sage/10 mb-6">
@@ -128,17 +235,26 @@ export default function WorldMap() {
                 </h2>
               </div>
               <div className="flex items-center space-x-4 text-sm text-leaf/70">
-                <div className="flex items-center space-x-2">
-                  <div className="w-3 h-3 bg-green-600 rounded-full"></div>
-                  <span>Plant Greetings</span>
-                </div>
+                {viewMode === 'individual' ? (
+                  <div className="flex items-center space-x-2">
+                    <div className="w-3 h-3 bg-green-600 rounded-full"></div>
+                    <span>Individual Plant Greetings</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center space-x-2">
+                    <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+                    <span>Group Plant Posts</span>
+                  </div>
+                )}
               </div>
             </div>
             
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
               <div className="p-3 bg-sage/5 rounded-lg">
                 <div className="text-lg font-semibold text-forest">{mapData.length}</div>
-                <div className="text-xs text-leaf/60">Total Greetings</div>
+                <div className="text-xs text-leaf/60">
+                  Total {viewMode === 'individual' ? 'Greetings' : 'Group Posts'}
+                </div>
               </div>
               <div className="p-3 bg-earth/5 rounded-lg">
                 <div className="text-lg font-semibold text-forest">
@@ -153,8 +269,12 @@ export default function WorldMap() {
                 <div className="text-xs text-leaf/60">Plant Types</div>
               </div>
               <div className="p-3 bg-earth/5 rounded-lg">
-                <div className="text-lg font-semibold text-forest">3</div>
-                <div className="text-xs text-leaf/60">Challenge Days</div>
+                <div className="text-lg font-semibold text-forest">
+                  {viewMode === 'groups' ? new Set((mapData as GroupMapPost[]).map(g => g.groupName)).size : '3'}
+                </div>
+                <div className="text-xs text-leaf/60">
+                  {viewMode === 'groups' ? 'Active Groups' : 'Challenge Days'}
+                </div>
               </div>
             </div>
           </CardContent>
@@ -178,7 +298,7 @@ export default function WorldMap() {
               </div>
             ) : (
               <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg">
-                {/* Base Map */}
+                {/* Map with Markers */}
                 <Map 
                   height={500} 
                   center={mapCenter} 
@@ -187,64 +307,31 @@ export default function WorldMap() {
                     setMapCenter(center);
                     setMapZoom(zoom);
                   }}
-                />
-                
-                {/* Overlay with clickable plant markers */}
-                <div className="absolute inset-0 pointer-events-none">
+                >
                   {mapData.map((greeting) => {
-                    // Get map container dimensions
-                    const mapWidth = 500;
-                    const mapHeight = 500;
-                    
-                    // Use pigeon-maps built-in coordinate conversion
-                    // This matches exactly how pigeon-maps converts lat/lng to pixels
-                    const zoom = mapZoom;
-                    const centerLat = mapCenter[0];
-                    const centerLng = mapCenter[1];
-                    
-                    // Web Mercator projection (same as pigeon-maps)
-                    const latToY = (lat: number) => {
-                      const latRad = (lat * Math.PI) / 180;
-                      return Math.log(Math.tan(Math.PI / 4 + latRad / 2));
-                    };
-                    
-                    const scale = Math.pow(2, zoom);
-                    const centerY = latToY(centerLat);
-                    const greetingY = latToY(greeting.latitude);
-                    
-                    // Calculate pixel positions
-                    const pixelX = ((greeting.longitude - centerLng) * scale * 256 / 360) + mapWidth / 2;
-                    const pixelY = ((centerY - greetingY) * scale * 256 / (2 * Math.PI)) + mapHeight / 2;
-                    
-                    // Only show markers that are within the visible map area
-                    if (pixelX < -25 || pixelX > mapWidth + 25 || pixelY < -25 || pixelY > mapHeight + 25) {
-                      return null;
-                    }
-                    
+                    // Determine marker styling based on view mode
+                    const isGroupPost = viewMode === 'groups';
+                    const markerIcon = isGroupPost ? <Users className="w-5 h-5 text-white" /> : <Leaf className="w-5 h-5 text-white" />;
+                    const tooltipText = isGroupPost 
+                      ? `${(greeting as GroupMapPost).groupName} • ${greeting.userName} • Day ${greeting.day}`
+                      : `${greeting.userName} • Day ${greeting.day} • ${greeting.locationName}`;
+
                     return (
-                      <button
+                      <Marker
                         key={greeting.id}
-                        className="absolute bg-green-600 rounded-full border-2 border-white shadow-lg w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform hover:bg-green-700 active:scale-95 pointer-events-auto"
-                        style={{
-                          left: `${pixelX - 20}px`,
-                          top: `${pixelY - 20}px`,
-                          zIndex: 1000,
-                        }}
+                        anchor={[greeting.latitude, greeting.longitude]}
+                        width={40}
+                        height={40}
+                        color={isGroupPost ? '#2563eb' : '#16a34a'}
                         onClick={() => {
-                          console.log('Overlay button clicked:', greeting.userName, greeting.plantName);
+                          console.log('Marker clicked:', greeting.userName, greeting.plantName);
                           handleMarkerClick(greeting);
                         }}
-                        onTouchStart={() => {
-                          console.log('Overlay touch:', greeting.userName);
-                          handleMarkerClick(greeting);
-                        }}
-                        title={`${greeting.userName} • Day ${greeting.day} • ${greeting.locationName}`}
-                      >
-                        <Leaf className="w-5 h-5 text-white" />
-                      </button>
+                        data-testid={`marker-${isGroupPost ? 'group' : 'individual'}-${greeting.id}`}
+                      />
                     );
                   })}
-                </div>
+                </Map>
               </div>
             )}
           </CardContent>
@@ -272,7 +359,8 @@ export default function WorldMap() {
       {/* Interactive Plant Greeting Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-          {selectedGreeting && (
+          {/* Individual Greeting Dialog */}
+          {selectedGreeting && viewMode === 'individual' && (
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center space-x-2 text-forest">
@@ -356,6 +444,85 @@ export default function WorldMap() {
                       This is {selectedGreeting.userName}'s first shared plant greeting!
                     </p>
                   )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Group Post Dialog */}
+          {selectedGroupPost && viewMode === 'groups' && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center space-x-2 text-forest">
+                  <Users className="w-5 h-5" />
+                  <span>{selectedGroupPost.plantName || 'Group Plant Post'}</span>
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-4">
+                {/* Group Info */}
+                <div className="flex items-start space-x-4 p-4 bg-blue-50 rounded-lg">
+                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                    <Users className="w-6 h-6 text-blue-700" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-forest">{selectedGroupPost.groupName}</h3>
+                    <p className="text-sm text-leaf/80 mt-1 capitalize">
+                      {selectedGroupPost.groupType.replace('_', ' ')} Group
+                    </p>
+                    <div className="flex items-center space-x-4 mt-2 text-xs text-leaf/60">
+                      <div className="flex items-center space-x-1">
+                        <MapPin className="w-3 h-3" />
+                        <span>{selectedGroupPost.locationName}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Calendar className="w-3 h-3" />
+                        <span>{formatDate(selectedGroupPost.createdAt)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-200">
+                    Day {selectedGroupPost.day}
+                  </Badge>
+                </div>
+
+                {/* Member Info */}
+                <div className="flex items-start space-x-4 p-4 bg-sage/5 rounded-lg">
+                  <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center">
+                    <User className="w-5 h-5 text-forest" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-medium text-forest">Shared by {selectedGroupPost.userName}</h4>
+                    <p className="text-sm text-leaf/80">Group member plant greeting</p>
+                  </div>
+                </div>
+
+                {/* Plant Reflection */}
+                {selectedGroupPost.reflection && (
+                  <div className="p-4 bg-earth/5 rounded-lg">
+                    <h4 className="font-medium text-forest mb-2 flex items-center space-x-2">
+                      <MessageCircle className="w-4 h-4" />
+                      <span>Plant Connection Reflection</span>
+                    </h4>
+                    <p className="text-sm text-leaf leading-relaxed">
+                      "{selectedGroupPost.reflection}"
+                    </p>
+                  </div>
+                )}
+
+                <Separator />
+
+                {/* Group Context */}
+                <div className="p-4 bg-gradient-to-r from-blue-50 to-sage/5 rounded-lg">
+                  <h4 className="font-medium text-forest mb-2 flex items-center space-x-2">
+                    <Users className="w-4 h-4" />
+                    <span>About Group Sharing</span>
+                  </h4>
+                  <p className="text-sm text-leaf/70 leading-relaxed">
+                    This plant greeting was shared within the <strong>{selectedGroupPost.groupName}</strong> group 
+                    and made available on the global map to inspire others. Group posts help educational 
+                    communities and organized plant circles share their collective plant connection journey.
+                  </p>
                 </div>
               </div>
             </>

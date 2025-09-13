@@ -223,6 +223,7 @@ export interface IStorage {
   moderateGroupPost(postId: number, status: string, moderatorId: number): Promise<GroupPost>;
   getPostsAwaitingModeration(groupId: number): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]>;
   removePostFromGroup(postId: number): Promise<void>;
+  getGlobalGroupPosts(): Promise<any[]>; // For world map display
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1173,6 +1174,11 @@ export class DatabaseStorage implements IStorage {
   async removePostFromGroup(postId: number): Promise<void> {
     // TODO: Implement when database schema is ready
   }
+
+  async getGlobalGroupPosts(): Promise<any[]> {
+    // TODO: Implement when database schema is ready
+    return [];
+  }
 }
 
 // In-memory storage implementation for development and groups
@@ -1592,6 +1598,36 @@ export class MemStorage implements IStorage {
 
   async removePostFromGroup(postId: number): Promise<void> {
     this.groupPosts.delete(postId);
+  }
+
+  async getGlobalGroupPosts(): Promise<any[]> {
+    // Get all group posts that are approved and shared globally
+    const globalPosts = Array.from(this.groupPosts.values())
+      .filter(p => p.approvalStatus === "approved" && p.sharedGlobally === true);
+    
+    return globalPosts.map(p => {
+      const greeting = this.plantGreetings.get(p.plantGreetingId);
+      const group = this.groups.get(p.groupId);
+      const user = greeting && greeting.userId ? this.users.get(greeting.userId) : undefined;
+      
+      if (!greeting || !group) return null;
+      
+      return {
+        id: p.id,
+        latitude: greeting.latitude,
+        longitude: greeting.longitude,
+        plant_name: greeting.plantName,
+        plant_number: greeting.plantNumber,
+        locationName: greeting.locationName,
+        day: greeting.day,
+        reflection: greeting.reflection,
+        groupId: group.id,
+        groupName: group.name,
+        groupType: group.groupType,
+        user_name: user?.name || "Unknown",
+        createdAt: p.createdAt.toISOString()
+      };
+    }).filter(p => p !== null); // Remove null entries
   }
 
   // Stub implementations for other interface methods

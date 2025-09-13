@@ -2390,6 +2390,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get globally shared group posts for world map
+  app.get("/api/group-posts/map", async (req, res) => {
+    try {
+      const globalGroupPosts = await storage.getGlobalGroupPosts();
+      res.json(globalGroupPosts);
+    } catch (error) {
+      console.error("Error fetching global group posts:", error);
+      res.status(500).json({ error: "Failed to fetch global group posts" });
+    }
+  });
+
   // Serve attached assets (videos, images, etc.)
   app.use('/attached_assets', express.static('attached_assets'));
 
