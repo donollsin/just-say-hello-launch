@@ -1,13 +1,20 @@
 import { useState } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Users, Lock, Globe, Copy, Check, Plus, UserPlus, UserMinus, Crown, Shield } from "lucide-react";
+import { 
+  ArrowLeft, Users, Lock, Globe, Copy, Check, Plus, UserPlus, UserMinus, 
+  Crown, Shield, CheckCircle, XCircle, MoreVertical, Settings, AlertTriangle 
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, 
+  DropdownMenuSeparator, DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
@@ -88,6 +95,69 @@ export default function GroupDetailPage() {
     },
   });
 
+  // Post moderation mutations
+  const moderatePostMutation = useMutation({
+    mutationFn: async ({ postId, status }: { postId: number; status: string }) => {
+      return apiRequest(`/api/groups/${groupId}/posts/${postId}/moderate`, "PUT", { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups", groupId, "posts"] });
+      toast({
+        title: "Post Updated",
+        description: "Post moderation status has been updated.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error Moderating Post",
+        description: error.message || "Failed to moderate post",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Member role update mutation
+  const updateMemberRoleMutation = useMutation({
+    mutationFn: async ({ memberId, role }: { memberId: number; role: string }) => {
+      return apiRequest(`/api/groups/${groupId}/members/${memberId}/role`, "PUT", { role });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups", groupId] });
+      toast({
+        title: "Member Role Updated",
+        description: "Member role has been successfully updated.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error Updating Role",
+        description: error.message || "Failed to update member role",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Remove member mutation
+  const removeMemberMutation = useMutation({
+    mutationFn: async (memberId: number) => {
+      return apiRequest(`/api/groups/${groupId}/members/${memberId}/remove`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups", groupId] });
+      toast({
+        title: "Member Removed",
+        description: "Member has been removed from the group.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error Removing Member",
+        description: error.message || "Failed to remove member",
+        variant: "destructive",
+      });
+    },
+  });
+
   const copyInviteCode = (inviteCode: string) => {
     navigator.clipboard.writeText(inviteCode);
     setCopiedCode(inviteCode);
@@ -111,6 +181,27 @@ export default function GroupDetailPage() {
   const canModerate = () => {
     const membership = getUserMembership();
     return membership && ["leader", "moderator"].includes(membership.role);
+  };
+
+  const canManageMembers = () => {
+    const membership = getUserMembership();
+    return membership && membership.role === "leader";
+  };
+
+  const handleModeratePost = (postId: number, status: string) => {
+    moderatePostMutation.mutate({ postId, status });
+  };
+
+  const handleUpdateMemberRole = (memberId: number, newRole: string) => {
+    if (confirm(`Are you sure you want to change this member's role to ${newRole}?`)) {
+      updateMemberRoleMutation.mutate({ memberId, role: newRole });
+    }
+  };
+
+  const handleRemoveMember = (memberId: number, memberName: string) => {
+    if (confirm(`Are you sure you want to remove ${memberName} from the group?`)) {
+      removeMemberMutation.mutate(memberId);
+    }
   };
 
   const getRoleIcon = (role: string) => {
@@ -320,6 +411,9 @@ export default function GroupDetailPage() {
                   <CardTitle>Shared Plant Experiences</CardTitle>
                   <CardDescription>
                     Plant greetings and reflections shared by group members
+                    {canModerate() && (
+                      <span className="text-blue-600 ml-1">(Moderation View)</span>
+                    )}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -351,18 +445,52 @@ export default function GroupDetailPage() {
                                 </AvatarFallback>
                               </Avatar>
                               <div className="flex-1">
-                                <div className="flex items-center space-x-2 mb-2">
-                                  <h4 className="font-medium">{post.userName || "Unknown"}</h4>
-                                  <Badge 
-                                    variant={post.approvalStatus === "approved" ? "default" : "secondary"}
-                                    className="text-xs"
-                                  >
-                                    {post.approvalStatus}
-                                  </Badge>
-                                  <span className="text-xs text-gray-500">
-                                    {new Date(post.createdAt).toLocaleDateString()}
-                                  </span>
+                                <div className="flex items-center justify-between mb-2">
+                                  <div className="flex items-center space-x-2">
+                                    <h4 className="font-medium">{post.userName || "Unknown"}</h4>
+                                    <Badge 
+                                      variant={
+                                        post.approvalStatus === "approved" ? "default" : 
+                                        post.approvalStatus === "rejected" ? "destructive" : "secondary"
+                                      }
+                                      className="text-xs"
+                                    >
+                                      {post.approvalStatus}
+                                    </Badge>
+                                    <span className="text-xs text-gray-500">
+                                      {new Date(post.createdAt).toLocaleDateString()}
+                                    </span>
+                                  </div>
+                                  
+                                  {/* Moderation Controls */}
+                                  {canModerate() && post.approvalStatus === "pending" && (
+                                    <div className="flex items-center space-x-2">
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => handleModeratePost(post.id, "approved")}
+                                        disabled={moderatePostMutation.isPending}
+                                        className="text-green-600 hover:text-green-700"
+                                        data-testid={`button-approve-post-${post.id}`}
+                                      >
+                                        <CheckCircle className="w-4 h-4 mr-1" />
+                                        Approve
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => handleModeratePost(post.id, "rejected")}
+                                        disabled={moderatePostMutation.isPending}
+                                        className="text-red-600 hover:text-red-700"
+                                        data-testid={`button-reject-post-${post.id}`}
+                                      >
+                                        <XCircle className="w-4 h-4 mr-1" />
+                                        Reject
+                                      </Button>
+                                    </div>
+                                  )}
                                 </div>
+                                
                                 {post.plantName && (
                                   <p className="font-medium text-forest mb-1">Plant: {post.plantName}</p>
                                 )}
@@ -375,6 +503,18 @@ export default function GroupDetailPage() {
                                     alt="Plant greeting" 
                                     className="rounded-md max-w-sm max-h-64 object-cover"
                                   />
+                                )}
+                                
+                                {/* Approval Info */}
+                                {post.approvalStatus === "approved" && post.approvedAt && (
+                                  <div className="mt-2 text-xs text-green-600 bg-green-50 p-2 rounded">
+                                    ✅ Approved on {new Date(post.approvedAt).toLocaleDateString()}
+                                  </div>
+                                )}
+                                {post.approvalStatus === "rejected" && (
+                                  <div className="mt-2 text-xs text-red-600 bg-red-50 p-2 rounded">
+                                    ❌ This post was rejected by moderators
+                                  </div>
                                 )}
                               </div>
                             </div>
@@ -393,34 +533,105 @@ export default function GroupDetailPage() {
                   <CardTitle>Group Members</CardTitle>
                   <CardDescription>
                     People in this plant communication community
+                    {canManageMembers() && (
+                      <span className="text-blue-600 ml-1">(Management View)</span>
+                    )}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {group.members.map((member) => (
-                      <div key={member.id} className="flex items-center justify-between p-3 rounded-lg border">
-                        <div className="flex items-center space-x-3">
-                          <Avatar>
-                            <AvatarFallback>
-                              {member.userName ? member.userName.charAt(0).toUpperCase() : "?"}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <p className="font-medium">{member.userName || "Unknown"}</p>
-                            <p className="text-sm text-gray-600">{member.userEmail}</p>
+                    {group.members.map((member) => {
+                      const isCurrentUser = member.userId === user?.id;
+                      const currentUserMembership = getUserMembership();
+                      const canModifyThisMember = canManageMembers() && !isCurrentUser && 
+                        (currentUserMembership?.role === "leader" || member.role !== "leader");
+                      
+                      return (
+                        <div key={member.id} className="flex items-center justify-between p-3 rounded-lg border" data-testid={`member-${member.id}`}>
+                          <div className="flex items-center space-x-3">
+                            <Avatar>
+                              <AvatarFallback>
+                                {member.userName ? member.userName.charAt(0).toUpperCase() : "?"}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <div className="flex items-center space-x-2">
+                                <p className="font-medium">{member.userName || "Unknown"}</p>
+                                {isCurrentUser && (
+                                  <Badge variant="outline" className="text-xs">You</Badge>
+                                )}
+                              </div>
+                              <p className="text-sm text-gray-600">{member.userEmail}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            {getRoleIcon(member.role)}
+                            <Badge variant="outline" className="capitalize">
+                              {member.role}
+                            </Badge>
+                            <span className="text-xs text-gray-500">
+                              Joined {new Date(member.joinedAt).toLocaleDateString()}
+                            </span>
+                            
+                            {/* Member Management Controls */}
+                            {canModifyThisMember && (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm"
+                                    data-testid={`button-manage-member-${member.id}`}
+                                  >
+                                    <MoreVertical className="w-4 h-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem className="text-sm font-medium" disabled>
+                                    Change Role
+                                  </DropdownMenuItem>
+                                  {member.role !== "leader" && (
+                                    <DropdownMenuItem 
+                                      onClick={() => handleUpdateMemberRole(member.id, "leader")}
+                                      data-testid={`action-promote-leader-${member.id}`}
+                                    >
+                                      <Crown className="w-4 h-4 mr-2" />
+                                      Promote to Leader
+                                    </DropdownMenuItem>
+                                  )}
+                                  {member.role !== "moderator" && (
+                                    <DropdownMenuItem 
+                                      onClick={() => handleUpdateMemberRole(member.id, "moderator")}
+                                      data-testid={`action-promote-moderator-${member.id}`}
+                                    >
+                                      <Shield className="w-4 h-4 mr-2" />
+                                      Make Moderator
+                                    </DropdownMenuItem>
+                                  )}
+                                  {member.role !== "member" && (
+                                    <DropdownMenuItem 
+                                      onClick={() => handleUpdateMemberRole(member.id, "member")}
+                                      data-testid={`action-demote-member-${member.id}`}
+                                    >
+                                      <Users className="w-4 h-4 mr-2" />
+                                      Demote to Member
+                                    </DropdownMenuItem>
+                                  )}
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem 
+                                    onClick={() => handleRemoveMember(member.id, member.userName)}
+                                    className="text-red-600 focus:text-red-600"
+                                    data-testid={`action-remove-member-${member.id}`}
+                                  >
+                                    <UserMinus className="w-4 h-4 mr-2" />
+                                    Remove from Group
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            )}
                           </div>
                         </div>
-                        <div className="flex items-center space-x-2">
-                          {getRoleIcon(member.role)}
-                          <Badge variant="outline" className="capitalize">
-                            {member.role}
-                          </Badge>
-                          <span className="text-xs text-gray-500">
-                            Joined {new Date(member.joinedAt).toLocaleDateString()}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </CardContent>
               </Card>

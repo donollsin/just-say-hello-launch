@@ -2401,6 +2401,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update member role (leaders only)
+  app.put("/api/groups/:groupId/members/:memberId/role", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.groupId);
+      const memberId = parseInt(req.params.memberId);
+      const { role } = req.body;
+      
+      if (isNaN(groupId) || isNaN(memberId) || !role) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      // Validate role
+      if (!["leader", "moderator", "member"].includes(role)) {
+        return res.status(400).json({ error: "Invalid role" });
+      }
+
+      // Check if user is a leader
+      const members = await storage.getGroupMembers(groupId);
+      const userMembership = members.find(m => m.userId === userId);
+      
+      if (!userMembership || userMembership.role !== "leader") {
+        return res.status(403).json({ error: "Must be a leader to change member roles" });
+      }
+
+      // Can't change own role
+      if (userMembership.id === memberId) {
+        return res.status(400).json({ error: "Cannot change your own role" });
+      }
+
+      const updatedMembership = await storage.updateMembershipRole(memberId, role);
+      res.json(updatedMembership);
+    } catch (error) {
+      console.error("Error updating member role:", error);
+      res.status(500).json({ error: "Failed to update member role" });
+    }
+  });
+
+  // Remove member from group (leaders only)
+  app.delete("/api/groups/:groupId/members/:memberId/remove", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!; // requireAuth middleware ensures this exists
+      const groupId = parseInt(req.params.groupId);
+      const memberId = parseInt(req.params.memberId);
+      
+      if (isNaN(groupId) || isNaN(memberId)) {
+        return res.status(400).json({ error: "Invalid request" });
+      }
+
+      // Check if user is a leader
+      const members = await storage.getGroupMembers(groupId);
+      const userMembership = members.find(m => m.userId === userId);
+      
+      if (!userMembership || userMembership.role !== "leader") {
+        return res.status(403).json({ error: "Must be a leader to remove members" });
+      }
+
+      // Can't remove yourself
+      if (userMembership.id === memberId) {
+        return res.status(400).json({ error: "Cannot remove yourself from the group" });
+      }
+
+      // Find the member to remove
+      const memberToRemove = members.find(m => m.id === memberId);
+      if (!memberToRemove) {
+        return res.status(404).json({ error: "Member not found" });
+      }
+
+      // Remove the member using existing leaveGroup method
+      await storage.leaveGroup(groupId, memberToRemove.userId);
+      res.json({ message: "Member removed successfully" });
+    } catch (error) {
+      console.error("Error removing member:", error);
+      res.status(500).json({ error: "Failed to remove member" });
+    }
+  });
+
   // Serve attached assets (videos, images, etc.)
   app.use('/attached_assets', express.static('attached_assets'));
 
