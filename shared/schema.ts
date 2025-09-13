@@ -197,6 +197,66 @@ export const insertPlantMeetingConfirmationSchema = createInsertSchema(plantMeet
   createdAt: true
 });
 
+// Group Map Feature Tables
+export const groups = pgTable("groups", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  groupType: varchar("group_type", { length: 50 }).notNull().default("community"), // classroom, community, herbal_study, scouts
+  privacyLevel: varchar("privacy_level", { length: 20 }).notNull().default("private"), // private, public
+  inviteCode: varchar("invite_code", { length: 10 }).unique(), // Simple 6-10 character code for joining
+  createdBy: integer("created_by").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  settings: jsonb("settings").default({}), // Auto-approve members, content guidelines, etc.
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  // Performance indexes for group queries
+  index("idx_groups_created_by").on(table.createdBy),
+  index("idx_groups_invite_code").on(table.inviteCode),
+  index("idx_groups_group_type").on(table.groupType),
+  index("idx_groups_privacy_level").on(table.privacyLevel),
+  index("idx_groups_is_active").on(table.isActive),
+]);
+
+export const groupMemberships = pgTable("group_memberships", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").references(() => groups.id, { onDelete: "cascade" }).notNull(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  role: varchar("role", { length: 20 }).notNull().default("member"), // leader, moderator, member
+  status: varchar("status", { length: 20 }).notNull().default("active"), // active, pending, inactive
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  invitedBy: integer("invited_by").references(() => users.id, { onDelete: "set null" }),
+}, (table) => [
+  // Performance indexes for membership queries
+  index("idx_group_memberships_group_id").on(table.groupId),
+  index("idx_group_memberships_user_id").on(table.userId),
+  index("idx_group_memberships_role").on(table.role),
+  index("idx_group_memberships_status").on(table.status),
+  // Unique constraint to prevent duplicate memberships
+  index("idx_group_memberships_unique").on(table.groupId, table.userId),
+]);
+
+export const groupPosts = pgTable("group_posts", {
+  id: serial("id").primaryKey(),
+  plantGreetingId: integer("plant_greeting_id").references(() => plantGreetings.id, { onDelete: "cascade" }).notNull(),
+  groupId: integer("group_id").references(() => groups.id, { onDelete: "cascade" }).notNull(),
+  approvalStatus: varchar("approval_status", { length: 20 }).notNull().default("pending"), // pending, approved, rejected
+  sharedGlobally: boolean("shared_globally").default(false), // Whether also shared to world map
+  moderatedBy: integer("moderated_by").references(() => users.id, { onDelete: "set null" }),
+  moderatedAt: timestamp("moderated_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  // Performance indexes for group posts
+  index("idx_group_posts_plant_greeting_id").on(table.plantGreetingId),
+  index("idx_group_posts_group_id").on(table.groupId),
+  index("idx_group_posts_approval_status").on(table.approvalStatus),
+  index("idx_group_posts_shared_globally").on(table.sharedGlobally),
+  index("idx_group_posts_moderated_by").on(table.moderatedBy),
+  // Unique constraint to prevent duplicate posts in groups
+  index("idx_group_posts_unique").on(table.plantGreetingId, table.groupId),
+]);
+
 // Course System Tables
 export const courses = pgTable("courses", {
   id: serial("id").primaryKey(),
@@ -284,6 +344,23 @@ export const insertStudentProgressSchema = createInsertSchema(studentProgress).o
   unlockedAt: true,
 });
 
+// Group system insert schemas
+export const insertGroupSchema = createInsertSchema(groups).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertGroupMembershipSchema = createInsertSchema(groupMemberships).omit({
+  id: true,
+  joinedAt: true,
+});
+
+export const insertGroupPostSchema = createInsertSchema(groupPosts).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const registerUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Valid email is required"),
@@ -307,6 +384,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   meetingConfirmations: many(plantMeetingConfirmations),
   courseEnrollments: many(courseEnrollments),
   lessonDiscussions: many(lessonDiscussions),
+  createdGroups: many(groups),
+  groupMemberships: many(groupMemberships),
 }));
 
 export const plantGreetingsRelations = relations(plantGreetings, ({ one, many }) => ({
@@ -315,6 +394,7 @@ export const plantGreetingsRelations = relations(plantGreetings, ({ one, many })
     references: [users.id],
   }),
   comments: many(comments),
+  groupPosts: many(groupPosts),
 }));
 
 export const commentsRelations = relations(comments, ({ one }) => ({
@@ -366,6 +446,46 @@ export const plantMeetingConfirmationsRelations = relations(plantMeetingConfirma
   }),
 }));
 
+// Group relations
+export const groupsRelations = relations(groups, ({ one, many }) => ({
+  creator: one(users, {
+    fields: [groups.createdBy],
+    references: [users.id],
+  }),
+  memberships: many(groupMemberships),
+  posts: many(groupPosts),
+}));
+
+export const groupMembershipsRelations = relations(groupMemberships, ({ one }) => ({
+  group: one(groups, {
+    fields: [groupMemberships.groupId],
+    references: [groups.id],
+  }),
+  user: one(users, {
+    fields: [groupMemberships.userId],
+    references: [users.id],
+  }),
+  inviter: one(users, {
+    fields: [groupMemberships.invitedBy],
+    references: [users.id],
+  }),
+}));
+
+export const groupPostsRelations = relations(groupPosts, ({ one }) => ({
+  plantGreeting: one(plantGreetings, {
+    fields: [groupPosts.plantGreetingId],
+    references: [plantGreetings.id],
+  }),
+  group: one(groups, {
+    fields: [groupPosts.groupId],
+    references: [groups.id],
+  }),
+  moderator: one(users, {
+    fields: [groupPosts.moderatedBy],
+    references: [users.id],
+  }),
+}));
+
 export type InsertPlantGreeting = z.infer<typeof insertPlantGreetingSchema>;
 export type PlantGreeting = typeof plantGreetings.$inferSelect;
 export type InsertChallengeProgress = z.infer<typeof insertChallengeProgressSchema>;
@@ -396,6 +516,14 @@ export type LessonDiscussion = typeof lessonDiscussions.$inferSelect;
 export type InsertLessonDiscussion = z.infer<typeof insertLessonDiscussionSchema>;
 export type StudentProgress = typeof studentProgress.$inferSelect;
 export type InsertStudentProgress = z.infer<typeof insertStudentProgressSchema>;
+
+// Group system types
+export type Group = typeof groups.$inferSelect;
+export type InsertGroup = z.infer<typeof insertGroupSchema>;
+export type GroupMembership = typeof groupMemberships.$inferSelect;
+export type InsertGroupMembership = z.infer<typeof insertGroupMembershipSchema>;
+export type GroupPost = typeof groupPosts.$inferSelect;
+export type InsertGroupPost = z.infer<typeof insertGroupPostSchema>;
 
 // Podcast Management Tables for Creator Dashboard
 
