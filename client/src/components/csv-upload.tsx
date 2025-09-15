@@ -244,13 +244,24 @@ export function CsvUpload({ onImportComplete, onClose }: CsvUploadProps) {
       .map(tag => tag.trim())
       .filter(tag => tag.length > 0);
 
-    const contactsToImport = validContacts.map(contact => ({
-      email: contact.email,
-      firstName: contact.firstName || null,
-      lastName: contact.lastName || null,
-      tags: tags,
-      status: 'subscribed',
-    }));
+    const contactsToImport = validContacts.map(contact => {
+      // Combine firstName and lastName into single name field
+      let name = '';
+      if (contact.firstName && contact.lastName) {
+        name = `${contact.firstName} ${contact.lastName}`;
+      } else if (contact.firstName) {
+        name = contact.firstName;
+      } else if (contact.lastName) {
+        name = contact.lastName;
+      }
+
+      return {
+        email: contact.email,
+        name: name || null,
+        tags: tags,
+        status: 'subscribed',
+      };
+    });
 
     importMutation.mutate({
       contacts: contactsToImport,
