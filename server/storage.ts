@@ -1716,5 +1716,5 @@ export class MemStorage implements IStorage {
   async getContactsCount(filters?: { tags?: string[]; status?: string }): Promise<number> { return 0; }
 }
 
-// Use MemStorage for development, DatabaseStorage for production
-export const storage = new MemStorage();
+// Use DatabaseStorage for persistent storage
+export const storage = new DatabaseStorage();
