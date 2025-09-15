@@ -16,7 +16,7 @@ export function useAuth() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  const user = (data as any)?.user as User | undefined;
+  const user = data as User | undefined;
 
   return {
     user,
