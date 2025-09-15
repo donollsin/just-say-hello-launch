@@ -30,6 +30,7 @@ import Rosemary from "@/pages/rosemary";
 import CreatorDashboard from "@/pages/creator-dashboard";
 import Groups from "@/pages/groups";
 import GroupDetail from "@/pages/group-detail";
+import ContactImport from "@/pages/contact-import";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -66,6 +67,7 @@ function Router() {
       <Route path="/admin" component={CreatorDashboard} />
       <Route path="/groups" component={Groups} />
       <Route path="/groups/:id" component={GroupDetail} />
+      <Route path="/contact-import" component={ContactImport} />
       <Route component={NotFound} />
     </Switch>
   );
