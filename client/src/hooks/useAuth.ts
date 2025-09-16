@@ -11,7 +11,7 @@ export interface User {
 
 export function useAuth() {
   const { data, isLoading } = useQuery({
-    queryKey: ["/api/me"],
+    queryKey: ["/api/users/me"],
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
@@ -34,7 +34,7 @@ export function useRegister() {
       return await apiRequest("/api/users/register", "POST", userData);
     },
     onSuccess: (data) => {
-      queryClient.setQueryData(["/api/me"], data);
+      queryClient.setQueryData(["/api/users/me"], data);
     },
   });
 }
@@ -47,7 +47,7 @@ export function useLogin() {
       return await apiRequest("/api/users/login", "POST", credentials);
     },
     onSuccess: (data) => {
-      queryClient.setQueryData(["/api/me"], data);
+      queryClient.setQueryData(["/api/users/me"], data);
     },
   });
 }
@@ -60,8 +60,8 @@ export function useLogout() {
       return await apiRequest("/api/users/logout", "POST", {});
     },
     onSuccess: () => {
-      queryClient.setQueryData(["/api/me"], null);
-      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+      queryClient.setQueryData(["/api/users/me"], null);
+      queryClient.invalidateQueries({ queryKey: ["/api/users/me"] });
     },
   });
 }
