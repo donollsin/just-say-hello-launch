@@ -15,7 +15,10 @@ import {
   WifiOff,
   Send,
   Reply,
-  UserCheck
+  UserCheck,
+  Tag,
+  Users,
+  Upload
 } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
@@ -110,11 +113,7 @@ const CampaignComposer = ({ onCancel, communitySegments }: CampaignComposerProps
   });
 
   const createCampaignMutation = useMutation({
-    mutationFn: (data: z.infer<typeof insertEmailCampaignSchema>) => apiRequest('/api/email-campaigns', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    }),
+    mutationFn: (data: z.infer<typeof insertEmailCampaignSchema>) => apiRequest('/api/email-campaigns', 'POST', data),
     onSuccess: () => {
       toast({
         title: "Campaign created",
@@ -244,6 +243,7 @@ const CampaignComposer = ({ onCancel, communitySegments }: CampaignComposerProps
 
 export default function CreatorDashboard() {
   const { isAuthenticated, isActiveMember } = useAuth();
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showCampaignComposer, setShowCampaignComposer] = useState(false);
@@ -295,10 +295,7 @@ export default function CreatorDashboard() {
 
   // Send campaign mutation
   const sendCampaignMutation = useMutation({
-    mutationFn: (campaignId: number) => apiRequest(`/api/email-campaigns/${campaignId}/send`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    }),
+    mutationFn: (campaignId: number) => apiRequest(`/api/email-campaigns/${campaignId}/send`, 'POST'),
     onSuccess: () => {
       // Note: CampaignComposer has its own toast, so we only add toast if needed in main component
       queryClient.invalidateQueries({ queryKey: ['/api/email-campaigns'] });
@@ -362,11 +359,7 @@ export default function CreatorDashboard() {
   // Email sending mutations
   const sendPodcastInvite = useMutation({
     mutationFn: async ({ guestId, personalizedMessage }: { guestId: number, personalizedMessage: string }) => {
-      return apiRequest(`/api/send-podcast-invite`, {
-        method: 'POST',
-        body: JSON.stringify({ guestId, personalizedMessage }),
-        headers: { 'Content-Type': 'application/json' }
-      });
+      return apiRequest(`/api/send-podcast-invite`, 'POST', { guestId, personalizedMessage });
     },
     onSuccess: () => {
       toast({ title: "✅ Podcast Invitation Sent!", description: "Your professional invitation has been delivered successfully." });
@@ -381,11 +374,7 @@ export default function CreatorDashboard() {
 
   const sendFollowUp = useMutation({
     mutationFn: async ({ guestId, followUpMessage, originalSubject }: { guestId: number, followUpMessage: string, originalSubject?: string }) => {
-      return apiRequest(`/api/send-follow-up`, {
-        method: 'POST',
-        body: JSON.stringify({ guestId, followUpMessage, originalSubject }),
-        headers: { 'Content-Type': 'application/json' }
-      });
+      return apiRequest(`/api/send-follow-up`, 'POST', { guestId, followUpMessage, originalSubject });
     },
     onSuccess: () => {
       toast({ title: "✅ Follow-up Sent!", description: "Your follow-up message has been delivered successfully." });
@@ -400,11 +389,7 @@ export default function CreatorDashboard() {
 
   const sendInterviewConfirmation = useMutation({
     mutationFn: async ({ guestId, interviewDate, interviewTime, zoomLink }: { guestId: number, interviewDate: string, interviewTime: string, zoomLink: string }) => {
-      return apiRequest(`/api/send-interview-confirmation`, {
-        method: 'POST',
-        body: JSON.stringify({ guestId, interviewDate, interviewTime, zoomLink }),
-        headers: { 'Content-Type': 'application/json' }
-      });
+      return apiRequest(`/api/send-interview-confirmation`, 'POST', { guestId, interviewDate, interviewTime, zoomLink });
     },
     onSuccess: () => {
       toast({ title: "✅ Interview Confirmed!", description: "Interview confirmation sent successfully." });
