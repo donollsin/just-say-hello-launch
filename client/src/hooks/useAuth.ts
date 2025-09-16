@@ -31,7 +31,7 @@ export function useRegister() {
   
   return useMutation({
     mutationFn: async (userData: { name: string; email: string; password: string; bio?: string }) => {
-      return await apiRequest("/api/register", "POST", userData);
+      return await apiRequest("/api/users/register", "POST", userData);
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["/api/me"], data);
@@ -44,7 +44,7 @@ export function useLogin() {
   
   return useMutation({
     mutationFn: async (credentials: { email: string; password: string }) => {
-      return await apiRequest("/api/login", "POST", credentials);
+      return await apiRequest("/api/users/login", "POST", credentials);
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["/api/me"], data);
@@ -57,7 +57,7 @@ export function useLogout() {
   
   return useMutation({
     mutationFn: async () => {
-      return await apiRequest("/api/logout", "POST", {});
+      return await apiRequest("/api/users/logout", "POST", {});
     },
     onSuccess: () => {
       queryClient.setQueryData(["/api/me"], null);
