@@ -2004,31 +2004,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get contacts import statistics
-  app.get("/api/contacts/import-stats", requireAuth, async (req, res) => {
-    try {
-      const totalContacts = await storage.getContactsCount({ status: 'subscribed' });
-      const recentImports = await storage.getImportBatches(10); // Get last 10 imports
-
-      const importStats = {
-        totalContacts,
-        recentImports: recentImports.map(batch => ({
-          id: batch.id,
-          fileName: batch.fileName,
-          addedCount: batch.addedCount,
-          updatedCount: batch.updatedCount,  
-          skippedCount: batch.skippedCount,
-          createdAt: batch.createdAt
-        }))
-      };
-
-      res.json(importStats);
-    } catch (error) {
-      console.error("Error fetching import stats:", error);
-      res.status(500).json({ error: "Failed to fetch import statistics" });
-    }
-  });
-
   // Secure unsubscribe contact with token verification
   app.post("/api/contacts/unsubscribe", async (req, res) => {
     try {
