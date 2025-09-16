@@ -40,7 +40,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-// Removed useAuth import - no authentication required
+import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -243,9 +243,7 @@ const CampaignComposer = ({ onCancel, communitySegments }: CampaignComposerProps
 };
 
 export default function CreatorDashboard() {
-  // Removed setLocation to prevent any redirects
-  // Authentication re-enabled for Creator Dashboard security
-  // TODO: Add proper role-based access control for admin users
+  const { isAuthenticated, isActiveMember } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showCampaignComposer, setShowCampaignComposer] = useState(false);
@@ -447,6 +445,25 @@ export default function CreatorDashboard() {
     });
   };
 
+  // Authentication check for creator access
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
+        <NavigationHeader />
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center py-12">
+            <Settings className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Creator Access Required</h3>
+            <p className="text-gray-600 mb-4">Please log in to access the creator dashboard and email management tools.</p>
+            <Button onClick={() => window.location.href = '/login'}>
+              Log In
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-natural">
       <NavigationHeader />
@@ -553,6 +570,7 @@ export default function CreatorDashboard() {
             <TabsTrigger value="outreach">Outreach Campaigns</TabsTrigger>
             <TabsTrigger value="episodes">Episodes</TabsTrigger>
             <TabsTrigger value="community">Community Broadcasts</TabsTrigger>
+            <TabsTrigger value="contacts">Email Contacts</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
@@ -1222,6 +1240,190 @@ export default function CreatorDashboard() {
                   <TrendingUp className="w-12 h-12 text-forest/60 mx-auto mb-4" />
                   <p className="text-forest/60 mb-4">Analytics and insights will be displayed here</p>
                   <p className="text-sm text-forest/50">Track outreach success rates, response times, and partnership conversions</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Email Contacts Tab */}
+          <TabsContent value="contacts">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-nature text-xl text-forest">Email Contact Management</CardTitle>
+                <p className="text-forest/60">Import, organize, and manage your business email contacts</p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {/* Contact Statistics Overview */}
+                  <div className="grid md:grid-cols-4 gap-4">
+                    <Card className="border-forest/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-blue-100 rounded-lg">
+                            <Mail className="w-5 h-5 text-blue-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-forest">Total Contacts</p>
+                            <p className="text-2xl font-bold text-forest">{communitySegments?.allContacts || 0}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-forest/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-green-100 rounded-lg">
+                            <Users className="w-5 h-5 text-green-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-forest">Tag Categories</p>
+                            <p className="text-2xl font-bold text-forest">
+                              {communitySegments?.contactsByTag ? Object.keys(communitySegments.contactsByTag).length : 0}
+                            </p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-forest/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-purple-100 rounded-lg">
+                            <Upload className="w-5 h-5 text-purple-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-forest">Ready to Import</p>
+                            <p className="text-2xl font-bold text-forest">CSV</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="border-forest/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="p-2 bg-orange-100 rounded-lg">
+                            <Send className="w-5 h-5 text-orange-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-forest">Ready to Send</p>
+                            <p className="text-2xl font-bold text-forest">✓</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Contact Import Section */}
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-lg font-semibold text-forest">Import Business Contacts</h3>
+                      {!showCsvUpload && (
+                        <Button 
+                          onClick={() => setShowCsvUpload(true)}
+                          className="bg-forest hover:bg-forest/90 text-white"
+                          data-testid="button-import-contacts"
+                        >
+                          <Upload className="w-4 h-4 mr-2" />
+                          Import CSV File
+                        </Button>
+                      )}
+                    </div>
+
+                    {showCsvUpload && (
+                      <div className="mb-6">
+                        <CsvUpload 
+                          onImportComplete={(result) => {
+                            // Refresh community segments after import
+                            queryClient.invalidateQueries({ queryKey: ['/api/email-segments-extended'] });
+                            setShowCsvUpload(false);
+                          }}
+                          onClose={() => setShowCsvUpload(false)}
+                        />
+                      </div>
+                    )}
+
+                    {!showCsvUpload && (
+                      <Card className="border-dashed border-2 border-forest/20">
+                        <CardContent className="p-6 text-center">
+                          <Upload className="w-8 h-8 text-forest/60 mx-auto mb-3" />
+                          <h4 className="font-medium text-forest mb-2">Import Your Email Lists</h4>
+                          <p className="text-sm text-forest/60 mb-4">
+                            Upload CSV files with columns: Email Address, First Name, TAGS<br/>
+                            Supports tagging for targeted campaigns and segmentation
+                          </p>
+                          <Button 
+                            onClick={() => setShowCsvUpload(true)}
+                            variant="outline" 
+                            className="border-forest text-forest hover:bg-forest/10"
+                          >
+                            Choose CSV File
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+
+                  {/* Contact Segments */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-forest mb-4">Contact Segments</h3>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {/* All Imported Contacts */}
+                      <Card className="border-forest/20">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="font-medium text-forest">All Contacts</h4>
+                            <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+                              {communitySegments?.allContacts || 0} contacts
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-forest/60 mb-3">
+                            All imported business email contacts from CSV files
+                          </p>
+                          <Button variant="outline" size="sm" className="w-full border-forest text-forest hover:bg-forest/10">
+                            View All Contacts
+                          </Button>
+                        </CardContent>
+                      </Card>
+
+                      {/* Dynamic Tag-based Contact Segments */}
+                      {communitySegments?.contactsByTag && Object.entries(communitySegments.contactsByTag).length > 0 ? 
+                        Object.entries(communitySegments.contactsByTag).map(([tag, count]) => (
+                          <Card key={tag} className="border-forest/20">
+                            <CardContent className="p-4">
+                              <div className="flex items-center justify-between mb-3">
+                                <h4 className="font-medium text-forest flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                  {tag}
+                                </h4>
+                                <Badge variant="secondary" className="bg-green-100 text-green-800">
+                                  {count} contacts
+                                </Badge>
+                              </div>
+                              <p className="text-sm text-forest/60 mb-3">
+                                Contacts tagged "{tag}" for targeted outreach
+                              </p>
+                              <Button variant="outline" size="sm" className="w-full border-forest text-forest hover:bg-forest/10">
+                                View Tagged Contacts
+                              </Button>
+                            </CardContent>
+                          </Card>
+                        )) : (
+                          <Card className="border-dashed border-2 border-forest/20">
+                            <CardContent className="p-4 text-center">
+                              <div className="w-8 h-8 bg-forest/10 rounded-lg flex items-center justify-center mx-auto mb-3">
+                                <Users className="w-4 h-4 text-forest/60" />
+                              </div>
+                              <p className="text-sm text-forest/60">
+                                Import contacts with tags to create targeted segments
+                              </p>
+                            </CardContent>
+                          </Card>
+                        )
+                      }
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
