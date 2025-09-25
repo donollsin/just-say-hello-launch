@@ -30,9 +30,10 @@ export function useLocalStorage() {
       createdAt: new Date(),
       day: greeting.day,
       plantNumber: greeting.plantNumber,
-      photoPath: greeting.photoPath,
-      photoBlob: greeting.photoBlob,
+      plantName: greeting.plantName,
       reflection: greeting.reflection,
+      locationName: greeting.locationName,
+      isPublic: greeting.isPublic,
     };
 
     updateState(prev => {
@@ -44,7 +45,7 @@ export function useLocalStorage() {
       
       // Check if this completes the current day and auto-advance if needed
       const currentDayGreetings = newState.greetings.filter(g => g.day === prev.progress.currentDay);
-      const dayIsComplete = currentDayGreetings.some(g => g.photoPath && g.reflection);
+      const dayIsComplete = currentDayGreetings.some(g => g.reflection && g.plantName);
       
       if (dayIsComplete && prev.progress.currentDay < 3) {
         // Don't auto-advance yet - let user manually trigger it

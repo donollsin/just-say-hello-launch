@@ -9,7 +9,7 @@ import { getMembershipStatus } from "@/lib/membership";
 import type { Comment } from "@shared/schema";
 
 interface ReflectionCommentsProps {
-  greetingId: number;
+  greetingId: number | string;
   reflection: string;
 }
 
