@@ -54,7 +54,7 @@ export default function PlantCalendar() {
   });
 
   // Fetch available calendar slots
-  const { data: calendarSlots = [], isLoading } = useQuery({
+  const { data: calendarSlots = [], isLoading } = useQuery<any[]>({
     queryKey: ['/api/plant-calendar-slots'],
     enabled: isMember,
     retry: false,
@@ -220,7 +220,7 @@ export default function PlantCalendar() {
     }
   ];
 
-  const currentSlots = calendarSlots.length > 0 ? calendarSlots : sampleSlots;
+  const currentSlots: any[] = (Array.isArray(calendarSlots) && calendarSlots.length > 0) ? calendarSlots : sampleSlots;
 
   return (
     <div className="min-h-screen bg-natural">

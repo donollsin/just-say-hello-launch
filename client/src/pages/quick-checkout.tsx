@@ -12,10 +12,13 @@ import StripeTestInfo from "@/components/stripe-test-info";
 
 
 
-if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
-  throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
+// Load Stripe (optional for development)
+let stripePromise: Promise<any> | null = null;
+if (import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
+  stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+} else {
+  console.log("ℹ️ Stripe not configured - running in offline mode");
 }
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
 const CheckoutForm = ({ userEmail, planType, onSuccess }: { 
   userEmail: string; 
@@ -86,6 +89,42 @@ export default function QuickCheckout() {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [planType, setPlanType] = useState("monthly");
+
+  // If Stripe is not configured, show a message
+  if (!stripePromise) {
+    return (
+      <div className="min-h-screen bg-natural">
+        <div className="max-w-md mx-auto px-4 pt-4">
+          <Button variant="ghost" className="text-leaf hover:bg-sage/10 mb-4" onClick={() => setLocation("/")}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Home
+          </Button>
+        </div>
+
+        <div className="max-w-md mx-auto px-4 pb-8">
+          <Card className="shadow-lg border-sage/20">
+            <CardHeader className="text-center">
+              <CardTitle className="font-nature text-2xl text-forest">
+                Quick Checkout Offline
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 text-center">
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-6">
+                <h2 className="text-lg font-semibold text-amber-800 mb-2">Payment System Offline</h2>
+                <p className="text-amber-700 mb-4">
+                  The quick checkout system is currently in offline mode for development.
+                  Thank you for your interest in joining the EarthSong Movement!
+                </p>
+                <p className="text-sm text-amber-600">
+                  In the full version, you would be able to quickly sign up and pay for membership.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   // Get plan from URL params
   useEffect(() => {
