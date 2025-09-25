@@ -31,7 +31,7 @@ export default function EarthSongCircles() {
   console.log('EarthSong Circles - Demo member status:', isMember);
 
   // Fetch Plant Attunement Sessions (member-only)
-  const { data: sessions = [], isLoading } = useQuery({
+  const { data: sessions = [], isLoading } = useQuery<EarthSongCircle[]>({
     queryKey: ['/api/plant-attunement-sessions'],
     enabled: isMember,
     retry: false,
@@ -155,7 +155,7 @@ export default function EarthSongCircles() {
           </h2>
           <div className="flex items-center space-x-2 text-sm text-leaf/70">
             <Heart className="w-4 h-4 text-rose-500" />
-            <span>{circles.length} circles</span>
+            <span>{sessions.length} circles</span>
           </div>
         </div>
 
@@ -163,7 +163,7 @@ export default function EarthSongCircles() {
           <div className="text-center py-8 text-leaf/60">
             Loading available connections...
           </div>
-        ) : circles.length === 0 ? (
+        ) : sessions.length === 0 ? (
           <Card className="shadow-sm border-sage/10">
             <CardContent className="p-6 text-center">
               <Users className="w-8 h-8 text-leaf/30 mx-auto mb-3" />
@@ -173,110 +173,48 @@ export default function EarthSongCircles() {
             </CardContent>
           </Card>
         ) : (
-          circles.map((circle: EarthSongCircle) => {
-            const availableSlots = Array.isArray(circle.availableSlots) ? circle.availableSlots : [];
-            const hasBookedThisCircle = myBookings.some((booking: CircleBooking) => booking.circleId === circle.id);
-            
-            return (
-              <Card key={circle.id} className="shadow-sm border-sage/10">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="font-nature text-lg text-forest">
-                        {circle.title}
-                      </CardTitle>
-                      <p className="text-sm text-leaf/60 mt-1">
-                        {circle.description}
-                      </p>
-                    </div>
-                    <Badge variant="outline" className="text-xs">
-                      One-on-One
-                    </Badge>
+          sessions.map((circle: EarthSongCircle) => (
+            <Card key={circle.id} className="shadow-sm border-sage/10">
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <CardTitle className="font-nature text-lg text-forest">
+                      {circle.title}
+                    </CardTitle>
+                    <p className="text-sm text-leaf/60 mt-1">
+                      {circle.description}
+                    </p>
                   </div>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="space-y-3">
-                    <h4 className="font-medium text-forest text-sm">Available Times:</h4>
-                    <div className="space-y-2">
-                      {availableSlots.slice(0, 3).map((slot: any, index: number) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-sage/5 rounded-lg">
-                          <div className="flex items-center space-x-3">
-                            <Calendar className="w-4 h-4 text-forest" />
-                            <div>
-                              <p className="text-sm font-medium text-forest">
-                                {new Date(slot.date).toLocaleDateString()}
-                              </p>
-                              <div className="flex items-center space-x-2 text-xs text-leaf/70">
-                                <Clock className="w-3 h-3" />
-                                <span>{slot.time}</span>
-                                <span>•</span>
-                                <span>{slot.duration || '60'} min</span>
-                              </div>
-                            </div>
-                          </div>
-                          {hasBookedThisCircle ? (
-                            <Badge variant="secondary" className="text-xs">
-                              Booked
-                            </Badge>
-                          ) : (
-                            <Button
-                              size="sm"
-                              onClick={() => bookCircleMutation.mutate({ circleId: circle.id, slot })}
-                              disabled={bookCircleMutation.isPending}
-                              className="bg-forest hover:bg-forest/90 text-white text-xs"
-                            >
-                              Connect
-                            </Button>
-                          )}
+                  <Badge variant="outline" className="text-xs">
+                    One-on-One
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="space-y-3">
+                  <h4 className="font-medium text-forest text-sm">Available Time:</h4>
+                  <div className="flex items-center justify-between p-3 bg-sage/5 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <Calendar className="w-4 h-4 text-forest" />
+                      <div>
+                        <p className="text-sm font-medium text-forest">
+                          {new Date(circle.availableDate as unknown as string).toLocaleDateString()}
+                        </p>
+                        <div className="flex items-center space-x-2 text-xs text-leaf/70">
+                          <Clock className="w-3 h-3" />
+                          <span>{circle.availableTime}</span>
                         </div>
-                      ))}
+                      </div>
                     </div>
-                    
-                    {availableSlots.length > 3 && (
-                      <p className="text-xs text-leaf/50 text-center">
-                        +{availableSlots.length - 3} more slots available
-                      </p>
-                    )}
+                    <Badge className="text-xs">{circle.isActive ? 'Active' : 'Inactive'}</Badge>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })
+                </div>
+              </CardContent>
+            </Card>
+          ))
         )}
       </div>
 
-      {/* My Bookings */}
-      {myBookings.length > 0 && (
-        <div className="mt-8 space-y-4">
-          <h2 className="font-nature text-lg font-semibold text-forest">
-            My Upcoming Connections
-          </h2>
-          <div className="space-y-3">
-            {myBookings.map((booking: CircleBooking) => (
-              <Card key={booking.id} className="shadow-sm border-sage/10 bg-sage/5">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <div>
-                        <p className="text-sm font-medium text-forest">
-                          {new Date((booking.selectedSlot as any)?.date).toLocaleDateString()}
-                        </p>
-                        <p className="text-xs text-leaf/70">
-                          {(booking.selectedSlot as any)?.time} • One-on-one connection
-                        </p>
-                      </div>
-                    </div>
-                    <Badge className="bg-green-100 text-green-800 text-xs">
-                      Confirmed
-                    </Badge>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

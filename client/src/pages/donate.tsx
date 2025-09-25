@@ -9,11 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
-// Load Stripe
-if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
-  throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
+// Load Stripe (optional for development)
+let stripePromise: Promise<any> | null = null;
+if (import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
+  stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+} else {
+  console.log("ℹ️ Stripe not configured - running in offline mode");
 }
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
 const DonationForm = ({ amount }: { amount: number }) => {
   const stripe = useStripe();
@@ -90,6 +92,34 @@ export default function Donate() {
   const [clientSecret, setClientSecret] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // If Stripe is not configured, show a message
+  if (!stripePromise) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-forest/5 to-leaf/5">
+        <div className="container mx-auto px-4 py-8">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <h1 className="text-4xl md:text-5xl font-bold text-forest mb-4">
+                Support the EarthSong Movement
+              </h1>
+              <p className="text-xl text-leaf/80 max-w-2xl mx-auto mb-8">
+                Help us spread the message of plant consciousness and connection. 
+                Your contribution supports our mission to awaken humanity's relationship with the plant kingdom.
+              </p>
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 max-w-2xl mx-auto">
+                <h2 className="text-lg font-semibold text-amber-800 mb-2">Payment System Offline</h2>
+                <p className="text-amber-700">
+                  The donation system is currently in offline mode for development. 
+                  Thank you for your interest in supporting the EarthSong Movement!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const donationAmounts = [
     { label: "$3", value: 300, description: "A gentle thank you" },
     { label: "$7", value: 700, description: "Support mindful tech" },
@@ -124,7 +154,8 @@ export default function Donate() {
   };
 
   return (
-    <div className="min-h-screen bg-natural">
+    <Elements stripe={stripePromise}>
+      <div className="min-h-screen bg-natural">
       <NavigationHeader />
 
       <div className="max-w-md mx-auto px-4 py-6">
@@ -237,9 +268,7 @@ export default function Donate() {
               </p>
             </CardHeader>
             <CardContent>
-              <Elements stripe={stripePromise} options={{ clientSecret }}>
-                <DonationForm amount={selectedAmount} />
-              </Elements>
+              <DonationForm amount={selectedAmount} />
             </CardContent>
           </Card>
         )}
@@ -259,6 +288,7 @@ export default function Donate() {
           </CardContent>
         </Card>
       </div>
-    </div>
+      </div>
+    </Elements>
   );
 }
