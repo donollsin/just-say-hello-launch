@@ -43,7 +43,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuth } from "@/hooks/useAuth";
+// import { useAuth } from "@/hooks/useAuth"; // Disabled for creator dashboard access
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -242,12 +242,14 @@ const CampaignComposer = ({ onCancel, communitySegments }: CampaignComposerProps
 };
 
 export default function CreatorDashboard() {
-  const { isAuthenticated, isActiveMember } = useAuth();
+  // Authentication disabled for creator dashboard access
+  // const { isAuthenticated, isActiveMember } = useAuth();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showCampaignComposer, setShowCampaignComposer] = useState(false);
   const [showCsvUpload, setShowCsvUpload] = useState(false);
+  const [showContactsTable, setShowContactsTable] = useState(false);
   
   // Email functionality state
   const [selectedGuest, setSelectedGuest] = useState<any>(null);
@@ -289,6 +291,13 @@ export default function CreatorDashboard() {
 
   const { data: communitySegments } = useQuery<any>({
     queryKey: ['/api/email-segments-extended'],
+    enabled: true,
+    retry: false,
+  });
+
+  // Fetch contacts
+  const { data: contacts = [], isLoading: contactsLoading } = useQuery<any[]>({
+    queryKey: ['/api/contacts'],
     enabled: true,
     retry: false,
   });
@@ -430,24 +439,7 @@ export default function CreatorDashboard() {
     });
   };
 
-  // Authentication check for creator access
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
-        <NavigationHeader />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center py-12">
-            <Settings className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Creator Access Required</h3>
-            <p className="text-gray-600 mb-4">Please log in to access the creator dashboard and email management tools.</p>
-            <Button onClick={() => window.location.href = '/login'}>
-              Log In
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Authentication check removed - creator dashboard now accessible without login
 
   return (
     <div className="min-h-screen bg-natural">
@@ -1366,8 +1358,13 @@ export default function CreatorDashboard() {
                           <p className="text-sm text-forest/60 mb-3">
                             All imported business email contacts from CSV files
                           </p>
-                          <Button variant="outline" size="sm" className="w-full border-forest text-forest hover:bg-forest/10">
-                            View All Contacts
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full border-forest text-forest hover:bg-forest/10"
+                            onClick={() => setShowContactsTable(!showContactsTable)}
+                          >
+                            {showContactsTable ? 'Hide Contacts' : 'View All Contacts'}
                           </Button>
                         </CardContent>
                       </Card>
@@ -1409,6 +1406,77 @@ export default function CreatorDashboard() {
                       }
                     </div>
                   </div>
+
+                  {/* Contacts Table */}
+                  {showContactsTable && (
+                    <div className="mt-8">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="flex items-center gap-2">
+                            <Users className="w-5 h-5" />
+                            All Contacts ({contacts.length})
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          {contactsLoading ? (
+                            <div className="flex items-center justify-center py-8">
+                              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-forest"></div>
+                            </div>
+                          ) : contacts.length === 0 ? (
+                            <div className="text-center py-8 text-forest/60">
+                              No contacts imported yet. Use the CSV upload to import contacts.
+                            </div>
+                          ) : (
+                            <div className="overflow-x-auto">
+                              <Table>
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead>Email</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Tags</TableHead>
+                                    <TableHead>Source</TableHead>
+                                    <TableHead>Created</TableHead>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {contacts.map((contact) => (
+                                    <TableRow key={contact.id}>
+                                      <TableCell className="font-medium">
+                                        {contact.name || 'No name'}
+                                      </TableCell>
+                                      <TableCell>{contact.email}</TableCell>
+                                      <TableCell>
+                                        <Badge 
+                                          variant={contact.status === 'subscribed' ? 'default' : 'secondary'}
+                                          className={contact.status === 'subscribed' ? 'bg-green-100 text-green-800' : ''}
+                                        >
+                                          {contact.status}
+                                        </Badge>
+                                      </TableCell>
+                                      <TableCell>
+                                        <div className="flex flex-wrap gap-1">
+                                          {contact.tags?.map((tag: string, index: number) => (
+                                            <Badge key={index} variant="outline" className="text-xs">
+                                              {tag}
+                                            </Badge>
+                                          ))}
+                                        </div>
+                                      </TableCell>
+                                      <TableCell>{contact.source}</TableCell>
+                                      <TableCell>
+                                        {new Date(contact.createdAt).toLocaleDateString()}
+                                      </TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

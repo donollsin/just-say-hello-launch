@@ -162,9 +162,14 @@ export default function Community() {
   ];
 
   // Fetch community greetings or use demo data
-  const { data: fetchedGreetings = [], isLoading: communityLoading } = useQuery({
+  const { data: fetchedGreetings = [], isLoading: communityLoading } = useQuery<PlantGreeting[]>({
     queryKey: ['/api/community-greetings'],
-    enabled: !membershipStatus.isDemoAccess && membershipStatus.isActive
+    enabled: !membershipStatus.isDemoAccess && membershipStatus.isActive,
+    queryFn: async () => {
+      const res = await fetch('/api/community-greetings');
+      if (!res.ok) throw new Error('Failed to load community greetings');
+      return res.json();
+    }
   });
 
   const communityGreetings: PlantGreeting[] = membershipStatus.isDemoAccess ? demoGreetings : fetchedGreetings;
@@ -173,8 +178,9 @@ export default function Community() {
     return null; // Will redirect to membership
   }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+  const formatDate = (dateInput: string | Date) => {
+    const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+    return date.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric'

@@ -14,10 +14,13 @@ import { apiRequest } from "@/lib/queryClient";
 
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
-if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
-  throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
+// Load Stripe (optional for development)
+let stripePromise: Promise<any> | null = null;
+if (import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
+  stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+} else {
+  console.log("ℹ️ Stripe not configured - running in offline mode");
 }
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
 const EnrollmentForm = ({ paymentType, userId, onBack }: { paymentType: 'full' | 'plan', userId: number, onBack: () => void }) => {
   const stripe = useStripe();
@@ -116,6 +119,31 @@ export default function CourseEnrollment() {
   const [discountCode, setDiscountCode] = useState("");
   const [discountApplied, setDiscountApplied] = useState(false);
   const { toast } = useToast();
+
+  // If Stripe is not configured, show a message
+  if (!stripePromise) {
+    return (
+      <div className="min-h-screen bg-natural">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-5xl font-bold text-forest mb-4">
+              Course Enrollment
+            </h1>
+            <p className="text-xl text-leaf/80 max-w-2xl mx-auto mb-8">
+              Join our plant consciousness courses and deepen your connection with nature.
+            </p>
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 max-w-2xl mx-auto">
+              <h2 className="text-lg font-semibold text-amber-800 mb-2">Payment System Offline</h2>
+              <p className="text-amber-700">
+                The course enrollment system is currently in offline mode for development.
+                Thank you for your interest in our plant consciousness courses!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handlePlanSelection = async (planType: 'full' | 'plan') => {
     if (!email || !name) {
