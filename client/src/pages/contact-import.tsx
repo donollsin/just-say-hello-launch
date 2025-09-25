@@ -47,10 +47,10 @@ export default function ContactImportPage() {
         <div className="container mx-auto px-4 py-8">
           <div className="text-center py-12">
             <Mail className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Authentication Required</h3>
-            <p className="text-gray-600 mb-4">Please log in to import and manage your email contacts.</p>
-            <Link href="/login">
-              <Button>Log In</Button>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Creator Dashboard Access Required</h3>
+            <p className="text-gray-600 mb-4">Please log in to the Creator Dashboard to import and manage your email contacts.</p>
+            <Link href="/creator-login">
+              <Button>Access Creator Dashboard</Button>
             </Link>
           </div>
         </div>

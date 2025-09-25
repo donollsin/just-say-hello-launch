@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { 
   ArrowLeft, 
   Plus, 
@@ -452,8 +453,8 @@ const CampaignComposer = ({ onCancel, communitySegments }: CampaignComposerProps
 };
 
 export default function CreatorDashboard() {
-  // Authentication disabled for creator dashboard access
-  // const { isAuthenticated, isActiveMember } = useAuth();
+  // Check for creator authentication
+  const isCreatorAuthenticated = localStorage.getItem("creatorAuthenticated") === "true";
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -557,8 +558,24 @@ export default function CreatorDashboard() {
   const safeEpisodes = episodesError ? fallbackPodcastEpisodes : episodes;
   const isOffline = !!(guestsError || campaignsError || episodesError);
 
-  // Authentication re-enabled for Creator Dashboard security
-  // TODO: Add proper role-based access control for admin users
+  // Redirect to creator login if not authenticated
+  if (!isCreatorAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
+        <NavigationHeader />
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center py-12">
+            <Mail className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Creator Dashboard Access Required</h3>
+            <p className="text-gray-600 mb-4">Please log in to access the Creator Dashboard.</p>
+            <Link href="/creator-login">
+              <Button>Log In to Creator Dashboard</Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Filter guests based on search and status
   const filteredGuests = safeGuests.filter(guest => {

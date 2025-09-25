@@ -90,9 +90,9 @@ export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href="/contact-import" className="flex items-center space-x-2 w-full">
+                <Link href="/creator-login" className="flex items-center space-x-2 w-full">
                   <Mail className="w-4 h-4" />
-                  <span>Email Contacts</span>
+                  <span>Creator Dashboard</span>
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>

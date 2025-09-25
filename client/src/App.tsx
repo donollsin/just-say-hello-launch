@@ -28,6 +28,7 @@ import LessonDiscussions from "@/pages/lesson-discussions";
 import CreatePassword from "@/pages/create-password";
 import Rosemary from "@/pages/rosemary";
 import CreatorDashboard from "@/pages/creator-dashboard";
+import CreatorLogin from "@/pages/creator-login";
 import Groups from "@/pages/groups";
 import GroupDetail from "@/pages/group-detail";
 import ContactImport from "@/pages/contact-import";
@@ -62,6 +63,7 @@ function Router() {
       <Route path="/lessons/:lessonId/discussions" component={LessonDiscussions} />
       <Route path="/create-password" component={CreatePassword} />
       <Route path="/rosemary" component={Rosemary} />
+      <Route path="/creator-login" component={CreatorLogin} />
       <Route path="/creator-dashboard" component={CreatorDashboard} />
       <Route path="/dashboard" component={CreatorDashboard} />
       <Route path="/admin" component={CreatorDashboard} />
