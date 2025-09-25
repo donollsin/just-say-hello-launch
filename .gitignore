@@ -1,6 +1,60 @@
+# Dependencies
 node_modules
+
+# Build outputs
 dist
+build/
+
+# Environment files
+.env*
+!.env.example
+
+# OS generated files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor files
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Temporary files
+*.tmp
+*temp*
+.tmp/
+
+# Cache directories
+.cache/
+.parcel-cache/
+.eslintcache
+
+# Application specific
 server/public
 vite.config.ts.*
 *.tar.gz
+/generated/prisma
+cookies.txt
+
+# Database
+*.sqlite
+*.db

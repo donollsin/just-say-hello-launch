@@ -1,0 +1,18 @@
+# .cursorrules
+# Project rules for Cursor AI and Git workflow
+
+rules:
+  - "Commit early, commit often. Every meaningful change = new commit with a short, descriptive message."
+  - "Branch for experiments. Create a branch (feature-x, bugfix-y) for anything experimental or risky, merge only when stable."
+  - "Always stage before committing. Stage only what you want tracked, avoid committing temp/config files unless intentional."
+
+  - "Clarity first: AI must explain its plan before making large changes."
+  - "Keep changes small: prefer incremental fixes over big refactors."
+  - "Document as you go: AI should add inline comments for non-obvious changes."
+  - "Don't trust blindly: run tests or previews after each significant change."
+
+  - "Consistency over cleverness: keep code readable, even if longer."
+  - "Leave TODOs, not mysteries: unfinished work must have a clear TODO note."
+  - "Keep the repo clean: remove or archive unused files."
+
+# End of .cursorrules
