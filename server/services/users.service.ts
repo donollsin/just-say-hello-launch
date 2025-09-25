@@ -6,7 +6,9 @@ import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
 export class UsersService {
-  async createUser(userData: InsertUser & { password: string }): Promise<User> {
+  async createUser(
+    userData: Omit<InsertUser, "passwordHash"> & { password: string }
+  ): Promise<User> {
     try {
       const hashedPassword = await bcrypt.hash(userData.password, 10);
       const { password, ...userDataWithoutPassword } = userData;

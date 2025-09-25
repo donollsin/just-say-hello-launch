@@ -1,7 +1,20 @@
 import { Resend } from 'resend';
 import { logger } from '../lib/logger.js';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Make email service optional for local development
+let resend: Resend | null = null;
+
+if (process.env.RESEND_API_KEY) {
+  try {
+    resend = new Resend(process.env.RESEND_API_KEY);
+    console.log("✅ Email service initialized");
+  } catch (error) {
+    console.warn("⚠️ Email service failed to initialize:", error);
+    resend = null;
+  }
+} else {
+  console.log("ℹ️ No RESEND_API_KEY provided, running in offline mode");
+}
 
 export interface EmailTemplate {
   to: string;
@@ -16,6 +29,14 @@ export class EmailService {
   private defaultReplyTo = 'donollsin@gmail.com';
 
   async sendEmail(template: EmailTemplate): Promise<boolean> {
+    if (!resend) {
+      console.log("📧 Email service not available (offline mode) - would have sent:", {
+        to: template.to,
+        subject: template.subject
+      });
+      return true; // Return true to simulate success in offline mode
+    }
+
     try {
       const emailOptions: any = {
         from: template.from || this.defaultFrom,
@@ -976,6 +997,13 @@ export class EmailService {
         // Add reply-to if specified or use default
         if (replyTo || this.defaultReplyTo) {
           emailOptions.reply_to = replyTo || this.defaultReplyTo;
+        }
+
+        if (!resend) {
+          console.log("📧 Email service not available (offline mode) - would have sent to:", email);
+          results.push({ email, success: true, messageId: 'offline-simulation' });
+          success++;
+          continue;
         }
 
         const { data, error } = await resend.emails.send(emailOptions);

@@ -247,6 +247,7 @@ export interface IStorage {
   createContact(contact: InsertContact): Promise<Contact>;
   updateContact(id: number, contact: Partial<InsertContact>): Promise<Contact>;
   deleteContact(id: number): Promise<void>;
+  deleteAllContacts(): Promise<void>;
   bulkUpsertContacts(
     contacts: InsertContact[]
   ): Promise<{
@@ -695,18 +696,7 @@ export class DatabaseStorage implements IStorage {
     return lesson;
   }
 
-  // Add to IStorage interface
-  getContactsCount(): Promise<number>;
-  getRecentImportStats(): Promise<
-    Array<{
-      id: number;
-      fileName: string;
-      addedCount: number;
-      updatedCount: number;
-      skippedCount: number;
-      createdAt: string;
-    }>
-  >;
+  // Add to IStorage interface (already declared above)
 
   // Enrollments Implementation
   async enrollStudent(
@@ -1164,7 +1154,7 @@ export class DatabaseStorage implements IStorage {
   async getAllContacts(filters?: {
     tags?: string[];
     status?: string;
-  }): Promise<Contact[]> {
+  }, limit?: number, offset?: number): Promise<Contact[]> {
     const conditions: any[] = [];
 
     if (filters?.status) {
@@ -1176,15 +1166,23 @@ export class DatabaseStorage implements IStorage {
       conditions.push(sql`${contacts.tags} && ${filters.tags}`);
     }
 
+    let query = db.select().from(contacts);
+    
     if (conditions.length > 0) {
-      return await db
-        .select()
-        .from(contacts)
-        .where(and(...conditions))
-        .orderBy(contacts.createdAt);
+      query = query.where(and(...conditions));
+    }
+    
+    query = query.orderBy(contacts.createdAt);
+    
+    if (limit) {
+      query = query.limit(limit);
+    }
+    
+    if (offset) {
+      query = query.offset(offset);
     }
 
-    return await db.select().from(contacts).orderBy(contacts.createdAt);
+    return await query;
   }
 
   async getContactById(id: number): Promise<Contact | undefined> {
@@ -1209,6 +1207,7 @@ export class DatabaseStorage implements IStorage {
       .values({
         ...contact,
         email: contact.email.toLowerCase(), // Normalize email
+        updatedAt: new Date(), // Explicitly set updated_at to avoid constraint violation
       })
       .returning();
     return newContact;
@@ -1233,6 +1232,10 @@ export class DatabaseStorage implements IStorage {
 
   async deleteContact(id: number): Promise<void> {
     await db.delete(contacts).where(eq(contacts.id, id));
+  }
+
+  async deleteAllContacts(): Promise<void> {
+    await db.delete(contacts);
   }
 
   async bulkUpsertContacts(
@@ -1457,7 +1460,9 @@ export class DatabaseStorage implements IStorage {
     }
 
     if (filters?.tags && filters.tags.length > 0) {
-      conditions.push(sql`${contacts.tags} && ${filters.tags}`);
+      // Convert JavaScript array to PostgreSQL array format
+      const pgArray = `{${filters.tags.join(',')}}`;
+      conditions.push(sql`${contacts.tags} && ${pgArray}::text[]`);
     }
 
     if (conditions.length > 0) {
