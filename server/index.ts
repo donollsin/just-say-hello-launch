@@ -1,3 +1,6 @@
+// Load environment variables first, before any other imports
+import "./load-env";
+
 import { createServer } from "http";
 import { env } from "./config/env";
 import { logger } from "./lib/logger";
@@ -10,7 +13,8 @@ async function startServer() {
     const app = await initializeApp();
     
     // Create HTTP server
-    const server = createServer(app);
+    // createServer expects a request listener; pass the express app function
+    const server = createServer(app as unknown as (req: any, res: any) => void);
 
     // Setup Vite in development or serve static files in production
     if (env.NODE_ENV === "development") {
@@ -35,11 +39,7 @@ async function startServer() {
     }
 
     // Start listening
-    server.listen({
-      port: env.PORT,
-      host: "0.0.0.0",
-      reusePort: true,
-    }, () => {
+    server.listen(env.PORT, "0.0.0.0", () => {
       logger.info(`🌿 EarthSong server running on port ${env.PORT}`);
     });
 
