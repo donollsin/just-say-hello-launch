@@ -2,10 +2,11 @@ export interface PlantGreeting {
   id: string;
   day: number;
   plantNumber: number;
-  photoPath?: string;
-  photoBlob?: Blob;
+  plantName?: string;
   reflection?: string;
-  createdAt: Date;
+  locationName?: string;
+  isPublic?: boolean;
+  createdAt: Date | string;
 }
 
 export interface ChallengeProgress {

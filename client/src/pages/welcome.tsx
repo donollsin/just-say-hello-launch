@@ -112,22 +112,17 @@ export default function Welcome() {
       description: null,
       content: (
         <div className="space-y-6">
-          {/* Relationship Question */}
-          <div className="bg-sage/10 rounded-xl p-6 mb-6">
-            <h3 className="text-forest text-lg font-bold mb-4 text-center">Before We Begin...</h3>
-            <label className="block text-forest font-medium mb-3 text-base">
+          <div className="p-4 text-left">
+            <h3 className="text-forest mb-3 font-bold">Before We Begin...</h3>
+            <p className="text-base text-leaf/80 leading-relaxed mb-3">
               What is your relationship with plants at the present moment?
-            </label>
-            <Textarea
-              data-testid="input-plant-relationship"
-              value={plantRelationship}
-              onChange={(e) => setPlantRelationship(e.target.value)}
-              placeholder="Take a moment to reflect... Are you new to connecting with plants? Do you have a garden? Do you talk to your houseplants? Share whatever feels true for you right now..."
-              className="w-full min-h-[100px] text-base border-sage/30 focus:border-forest focus:ring-forest/20"
-            />
+            </p>
+            <p className="text-base text-leaf/80 leading-relaxed mb-3">
+              Take a moment to reflect... Are you new to connecting with plants? Do you have a garden? Do you talk to your houseplants? Share whatever feels true for you right now...
+            </p>
           </div>
           
-          <div className="grid gap-4">
+          <div className="grid gap-4 text-left">
             <div className="p-4 bg-sage/10 rounded-xl">
               <div>
                 <h3 className="text-forest mb-1 font-bold">Find Your Plant</h3>

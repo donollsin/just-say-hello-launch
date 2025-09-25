@@ -48,13 +48,13 @@ export default function LessonDiscussionsPage() {
   const [replyTo, setReplyTo] = useState<number | null>(null);
   const [replyContent, setReplyContent] = useState("");
 
-  const { data: lesson } = useQuery({
+  const { data: lesson } = useQuery<Lesson>({
     queryKey: ["/api/lessons", lessonId],
     queryFn: () => apiRequest(`/api/lessons/${lessonId}`),
     enabled: !!lessonId,
   });
 
-  const { data: discussions } = useQuery({
+  const { data: discussions } = useQuery<Discussion[]>({
     queryKey: ["/api/lessons", lessonId, "discussions"],
     queryFn: () => apiRequest(`/api/lessons/${lessonId}/discussions`),
     enabled: !!lessonId,
@@ -62,11 +62,7 @@ export default function LessonDiscussionsPage() {
 
   const createPostMutation = useMutation({
     mutationFn: async (content: string) => {
-      return apiRequest(`/api/lessons/${lessonId}/discussions`, {
-        method: "POST",
-        body: JSON.stringify({ content }),
-        headers: { "Content-Type": "application/json" },
-      });
+      return apiRequest(`/api/lessons/${lessonId}/discussions`, "POST", { content });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/lessons", lessonId, "discussions"] });
@@ -87,11 +83,7 @@ export default function LessonDiscussionsPage() {
 
   const createReplyMutation = useMutation({
     mutationFn: async ({ content, parentId }: { content: string; parentId: number }) => {
-      return apiRequest(`/api/lessons/${lessonId}/discussions`, {
-        method: "POST",
-        body: JSON.stringify({ content, parentId }),
-        headers: { "Content-Type": "application/json" },
-      });
+      return apiRequest(`/api/lessons/${lessonId}/discussions`, "POST", { content, parentId });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/lessons", lessonId, "discussions"] });
@@ -111,7 +103,7 @@ export default function LessonDiscussionsPage() {
     },
   });
 
-  const { data: replies } = useQuery({
+  const { data: replies } = useQuery<Discussion[]>({
     queryKey: ["/api/discussions", replyTo, "replies"],
     queryFn: () => apiRequest(`/api/discussions/${replyTo}/replies`),
     enabled: !!replyTo,

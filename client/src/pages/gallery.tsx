@@ -122,8 +122,9 @@ export default function Gallery() {
     greetings: greetings.map(g => ({
       day: g.day,
       plantNumber: g.plantNumber,
-      hasPhoto: !!g.photoPath,
-      hasReflection: !!g.reflection
+      plantName: g.plantName,
+      hasReflection: !!g.reflection,
+      isPublic: g.isPublic
     })),
     rawGreetings: greetings
   });
@@ -141,7 +142,8 @@ export default function Gallery() {
   console.log("Grouped greetings:", groupedGreetings);
   console.log("Object.entries(groupedGreetings):", Object.entries(groupedGreetings));
 
-  const formatDate = (date: Date) => {
+  const formatDate = (dateInput: Date | string) => {
+    const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
     return new Intl.DateTimeFormat('en-US', {
       month: 'short',
       day: 'numeric',
@@ -167,7 +169,7 @@ export default function Gallery() {
           <div className="text-center">
             <h1 className="font-nature text-xl font-bold text-forest">Your Garden</h1>
             <p className="text-sm text-leaf/60">{greetings.length} plant greetings</p>
-            <p className="text-xs text-sage/80 mt-1">Your reflections are saved locally and remain private</p>
+            <p className="text-xs text-sage/80 mt-1">Your reflections are saved locally and remain private unless shared</p>
           </div>
           <div className="w-16"></div> {/* Spacer for centering */}
         </div>
@@ -376,7 +378,7 @@ export default function Gallery() {
                   <div>
                     <h3 className="font-medium text-forest mb-1">Your Personal Garden</h3>
                     <p className="text-xs text-leaf/70 leading-relaxed">
-                      Your photos and reflections are stored privately on your device. They will remain here until you choose to "Start New Journey" from the completion page. You can revisit this gallery anytime to remember your plant connections.
+                      Your reflections are stored privately on your device. They will remain here until you choose to "Start New Journey" from the completion page. You can revisit this gallery anytime to remember your plant connections. Reflections shared with the community will appear on the world map.
                     </p>
                   </div>
                 </div>
@@ -406,27 +408,21 @@ export default function Gallery() {
                             key={greeting.id}
                             className="overflow-hidden border-sage/10"
                           >
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
-                              <div className="relative aspect-square md:aspect-auto">
-                                {greeting.photoPath ? (
-                                  <img
-                                    src={greeting.photoPath}
-                                    alt={`Plant ${greeting.plantNumber} from day ${greeting.day}`}
-                                    className="w-full h-full object-cover rounded-lg"
-                                  />
-                                ) : (
-                                  <div className="w-full h-full bg-sage/10 flex items-center justify-center rounded-lg">
-                                    <Heart className="w-8 h-8 text-sage/50" />
-                                  </div>
-                                )}
-                                <div className="absolute top-2 left-2 bg-forest/80 backdrop-blur-sm rounded-full px-2 py-1">
+                            <div className="p-4 space-y-3">
+                              <div className="flex items-center space-x-2 mb-3">
+                                <div className="bg-forest/80 backdrop-blur-sm rounded-full px-3 py-1">
                                   <span className="text-white text-xs font-medium">
-                                    Plant {greeting.plantNumber}
+                                    Day {greeting.day} • Plant {greeting.plantNumber}
                                   </span>
                                 </div>
+                                {greeting.plantName && (
+                                  <span className="text-sm font-medium text-forest">
+                                    {greeting.plantName}
+                                  </span>
+                                )}
                               </div>
                               
-                              <div className="md:col-span-2 space-y-3">
+                              <div className="space-y-3">
                                 <div className="flex items-center space-x-2">
                                   <MessageSquare className="w-4 h-4 text-forest" />
                                   <span className="text-sm font-medium text-forest">Your Reflection</span>
@@ -479,15 +475,6 @@ export default function Gallery() {
                 </div>
               )}
               
-              {selectedGreeting.photoPath && (
-                <div className="aspect-square rounded-lg overflow-hidden">
-                  <img
-                    src={selectedGreeting.photoPath}
-                    alt={`Plant ${selectedGreeting.plantNumber} from day ${selectedGreeting.day}`}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              )}
               
               {selectedGreeting.reflection && selectedGreeting.locationName ? (
                 // Community greeting with comments
