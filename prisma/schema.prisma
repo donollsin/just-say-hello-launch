@@ -13,3 +13,539 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// User storage table for membership system
+model User {
+  id                    Int       @id @default(autoincrement())
+  email                 String    @unique
+  passwordHash          String
+  name                  String
+  bio                   String?
+  stripeCustomerId      String?
+  stripeSubscriptionId  String?
+  subscriptionStatus    String?   @default("inactive")
+  subscriptionPlan      String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  // Relations
+  plantGreetings        PlantGreeting[]
+  comments              Comment[]
+  hostedCircles         EarthSongCircle[]
+  circleConnections     CircleConnection[]
+  calendarSlots         PlantCalendarSlot[]
+  meetingConfirmations  PlantMeetingConfirmation[]
+  courseEnrollments     CourseEnrollment[]
+  lessonDiscussions     LessonDiscussion[]
+  createdGroups         Group[]
+  groupMemberships      GroupMembership[]
+  groupInvitations      GroupMembership[] @relation("GroupInviter")
+  groupModerations      GroupPost[] @relation("GroupModerator")
+  emailCampaignRecipients EmailCampaignRecipient[]
+  contactImportBatches  ContactImportBatch[]
+
+  @@index([email])
+  @@index([stripeCustomerId])
+  @@index([subscriptionStatus])
+  @@index([createdAt])
+  @@map("users")
+}
+
+// Plant Greetings table
+model PlantGreeting {
+  id                Int      @id @default(autoincrement())
+  userId            Int?
+  day               Int
+  plantNumber       Int
+  plantName         String?
+  photoPath         String?
+  reflection        String?
+  latitude          Decimal? @db.Decimal(10, 8)
+  longitude         Decimal? @db.Decimal(11, 8)
+  locationName      String?
+  isLocationShared  Boolean  @default(false)
+  isPublic          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  // Relations
+  user              User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments          Comment[]
+  groupPosts        GroupPost[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([isPublic])
+  @@index([latitude, longitude])
+  @@index([userId, day])
+  @@map("plant_greetings")
+}
+
+// Comments table for member-only commenting
+model Comment {
+  id         Int      @id @default(autoincrement())
+  greetingId Int
+  userId     Int
+  content    String
+  createdAt  DateTime @default(now())
+
+  // Relations
+  greeting   PlantGreeting @relation(fields: [greetingId], references: [id], onDelete: Cascade)
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([greetingId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("comments")
+}
+
+// EarthSong Circles - Plant Attunement & Communication Sessions
+model EarthSongCircle {
+  id               Int      @id @default(autoincrement())
+  hostId           Int
+  hostName         String
+  title            String
+  description      String
+  focusArea        String   @db.VarChar(100)
+  availableDate    DateTime @db.Date
+  availableTime    String   @db.VarChar(50)
+  meetingType      String   @db.VarChar(20) @default("video_call")
+  contactEmail     String   @db.VarChar(255)
+  maxParticipants  Int      @default(1)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  // Relations
+  host             User             @relation(fields: [hostId], references: [id])
+  connections      CircleConnection[]
+
+  @@map("earthsong_circles")
+}
+
+// Simple connection requests for plant attunement sessions
+model CircleConnection {
+  id              Int      @id @default(autoincrement())
+  circleId        Int
+  requesterId     Int
+  requesterName   String
+  requesterEmail  String   @db.VarChar(255)
+  personalMessage String?
+  status          String   @db.VarChar(20) @default("pending")
+  createdAt       DateTime @default(now())
+
+  // Relations
+  circle          EarthSongCircle @relation(fields: [circleId], references: [id])
+  requester       User            @relation(fields: [requesterId], references: [id])
+
+  @@map("circle_connections")
+}
+
+// Challenge Progress
+model ChallengeProgress {
+  id               Int      @id @default(autoincrement())
+  currentDay       Int      @default(1)
+  plantsGreeted    Int      @default(0)
+  isCompleted      Boolean  @default(false)
+  remindersEnabled Boolean  @default(true)
+  soundsEnabled    Boolean  @default(false)
+  updatedAt        DateTime @default(now()) @updatedAt
+
+  @@map("challenge_progress")
+}
+
+// Session storage table for authentication
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json
+  expire DateTime
+
+  @@index([expire])
+  @@map("sessions")
+}
+
+// Plant Communication Calendar Availability
+model PlantCalendarSlot {
+  id                  Int      @id @default(autoincrement())
+  hostId              Int
+  hostName            String   @db.VarChar(255)
+  hostEmail           String   @db.VarChar(255)
+  date                String   @db.VarChar(20)
+  timeSlot            String   @db.VarChar(50)
+  topic               String   @db.VarChar(255)
+  description         String?
+  maxParticipants     Int      @default(1)
+  currentParticipants Int      @default(0)
+  isAvailable         Boolean  @default(true)
+  meetingLink         String?  @db.VarChar(500)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  // Relations
+  host                User                     @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  confirmations       PlantMeetingConfirmation[]
+
+  @@index([hostId])
+  @@index([date])
+  @@index([isAvailable])
+  @@index([date, isAvailable])
+  @@map("plant_calendar_slots")
+}
+
+// Plant Communication Meeting Confirmations
+model PlantMeetingConfirmation {
+  id                Int      @id @default(autoincrement())
+  slotId            Int
+  participantId     Int
+  participantName   String   @db.VarChar(255)
+  participantEmail  String   @db.VarChar(255)
+  personalMessage   String?
+  status            String   @db.VarChar(50) @default("confirmed")
+  confirmedAt       DateTime @default(now())
+  createdAt         DateTime @default(now())
+
+  // Relations
+  slot              PlantCalendarSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  participant       User              @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@index([slotId])
+  @@index([participantId])
+  @@index([status])
+  @@map("plant_meeting_confirmations")
+}
+
+// Group Map Feature Tables
+model Group {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(255)
+  description  String?
+  groupType    String   @db.VarChar(50) @default("community")
+  privacyLevel String   @db.VarChar(20) @default("private")
+  inviteCode   String?  @unique @db.VarChar(10)
+  createdBy    Int
+  settings     Json     @default("{}")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  creator      User             @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  memberships  GroupMembership[]
+  posts        GroupPost[]
+
+  @@index([createdBy])
+  @@index([inviteCode])
+  @@index([groupType])
+  @@index([privacyLevel])
+  @@index([isActive])
+  @@map("groups")
+}
+
+model GroupMembership {
+  id        Int      @id @default(autoincrement())
+  groupId   Int
+  userId    Int
+  role      String   @db.VarChar(20) @default("member")
+  status    String   @db.VarChar(20) @default("active")
+  joinedAt  DateTime @default(now())
+  invitedBy Int?
+
+  // Relations
+  group     Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inviter   User? @relation("GroupInviter", fields: [invitedBy], references: [id], onDelete: SetNull)
+
+  @@unique([groupId, userId])
+  @@index([groupId])
+  @@index([userId])
+  @@index([role])
+  @@index([status])
+  @@map("group_memberships")
+}
+
+model GroupPost {
+  id               Int       @id @default(autoincrement())
+  plantGreetingId  Int
+  groupId          Int
+  approvalStatus   String    @db.VarChar(20) @default("pending")
+  sharedGlobally   Boolean   @default(false)
+  moderatedBy      Int?
+  moderatedAt      DateTime?
+  createdAt        DateTime  @default(now())
+
+  // Relations
+  plantGreeting    PlantGreeting @relation(fields: [plantGreetingId], references: [id], onDelete: Cascade)
+  group            Group         @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  moderator        User?         @relation("GroupModerator", fields: [moderatedBy], references: [id], onDelete: SetNull)
+
+  @@unique([plantGreetingId, groupId])
+  @@index([plantGreetingId])
+  @@index([groupId])
+  @@index([approvalStatus])
+  @@index([sharedGlobally])
+  @@index([moderatedBy])
+  @@map("group_posts")
+}
+
+// Course System Tables
+model Course {
+  id             Int      @id @default(autoincrement())
+  title          String   @db.VarChar(255)
+  description    String
+  instructorId   Int
+  instructorName String   @db.VarChar(255)
+  totalWeeks     Int      @default(12)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  lessons        Lesson[]
+  enrollments    CourseEnrollment[]
+
+  @@map("courses")
+}
+
+model Lesson {
+  id          Int       @id @default(autoincrement())
+  courseId    Int
+  weekNumber  Int
+  title       String    @db.VarChar(255)
+  content     String
+  videoUrl    String?   @db.VarChar(500)
+  resources   String?
+  isPublished Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  course      Course              @relation(fields: [courseId], references: [id])
+  discussions LessonDiscussion[]
+  progress    StudentProgress[]
+
+  @@map("lessons")
+}
+
+model CourseEnrollment {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  courseId    Int
+  enrolledAt  DateTime @default(now())
+  currentWeek Int      @default(1)
+  isActive    Boolean  @default(true)
+
+  // Relations
+  user        User             @relation(fields: [userId], references: [id])
+  course      Course           @relation(fields: [courseId], references: [id])
+  progress    StudentProgress[]
+
+  @@map("course_enrollments")
+}
+
+model LessonDiscussion {
+  id               Int       @id @default(autoincrement())
+  lessonId         Int
+  userId           Int
+  userName         String    @db.VarChar(255)
+  content          String
+  parentId         Int?
+  isInstructorPost Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  // Relations
+  lesson           Lesson @relation(fields: [lessonId], references: [id])
+  user             User   @relation(fields: [userId], references: [id])
+
+  @@map("lesson_discussions")
+}
+
+model StudentProgress {
+  id           Int       @id @default(autoincrement())
+  enrollmentId Int
+  lessonId     Int
+  weekNumber   Int
+  unlockedAt   DateTime  @default(now())
+  viewedAt     DateTime?
+  completedAt  DateTime?
+  notes        String?
+
+  // Relations
+  enrollment   CourseEnrollment @relation(fields: [enrollmentId], references: [id])
+  lesson       Lesson           @relation(fields: [lessonId], references: [id])
+
+  @@map("student_progress")
+}
+
+// Podcast Management Tables for Creator Dashboard
+model PodcastGuest {
+  id                    Int      @id @default(autoincrement())
+  name                  String   @db.VarChar(255)
+  email                 String?  @db.VarChar(255)
+  website               String?  @db.VarChar(500)
+  bio                   String?
+  expertise             String?
+  socialLinks           String?
+  contactSource         String?  @db.VarChar(100)
+  status                String   @db.VarChar(50) @default("prospect")
+  priority              String   @db.VarChar(20) @default("medium")
+  notes                 String?
+  partnershipPotential  String   @db.VarChar(50) @default("unknown")
+  customAppIdea         String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  // Relations
+  outreachCampaigns     OutreachCampaign[]
+  episodes              PodcastEpisode[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([partnershipPotential])
+  @@index([createdAt])
+  @@map("podcast_guests")
+}
+
+model OutreachCampaign {
+  id                  Int       @id @default(autoincrement())
+  guestId             Int
+  campaignType        String    @db.VarChar(50)
+  subject             String    @db.VarChar(255)
+  emailTemplate       String
+  personalizedMessage String?
+  sentAt              DateTime?
+  openedAt            DateTime?
+  respondedAt         DateTime?
+  response            String?
+  responseType        String?   @db.VarChar(50)
+  followUpScheduled   DateTime?
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+
+  // Relations
+  guest               PodcastGuest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([guestId])
+  @@index([sentAt])
+  @@index([responseType])
+  @@index([followUpScheduled])
+  @@map("outreach_campaigns")
+}
+
+model PodcastEpisode {
+  id             Int       @id @default(autoincrement())
+  guestId        Int?
+  title          String    @db.VarChar(255)
+  description    String?
+  scheduledDate  DateTime?
+  recordedDate   DateTime?
+  publishDate    DateTime?
+  duration       Int?
+  recordingUrl   String?   @db.VarChar(500)
+  publishUrl     String?   @db.VarChar(500)
+  showNotes      String?
+  keyTakeaways   String?
+  followUpActions String?
+  status         String    @db.VarChar(50) @default("planned")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  // Relations
+  guest          PodcastGuest? @relation(fields: [guestId], references: [id])
+
+  @@index([guestId])
+  @@index([status])
+  @@index([scheduledDate])
+  @@index([publishDate])
+  @@map("podcast_episodes")
+}
+
+// Community email campaigns for broadcasting to segments
+model EmailCampaign {
+  id               Int      @id @default(autoincrement())
+  name             String   @db.VarChar(255)
+  subject          String   @db.VarChar(255)
+  htmlContent      String
+  segmentType      String   @db.VarChar(50)
+  segmentFilters   Json?
+  status           String   @db.VarChar(20) @default("draft")
+  scheduledAt      DateTime?
+  sentAt           DateTime?
+  recipientCount   Int      @default(0)
+  deliveredCount   Int      @default(0)
+  openedCount      Int      @default(0)
+  clickedCount     Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  // Relations
+  recipients       EmailCampaignRecipient[]
+
+  @@index([status])
+  @@index([segmentType])
+  @@index([createdAt])
+  @@map("email_campaigns")
+}
+
+model EmailCampaignRecipient {
+  id                Int       @id @default(autoincrement())
+  campaignId        Int
+  email             String    @db.VarChar(255)
+  userId            Int?
+  status            String    @db.VarChar(20) @default("pending")
+  providerMessageId String?   @db.VarChar(255)
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  openedAt          DateTime?
+  clickedAt         DateTime?
+  errorMessage      String?
+
+  // Relations
+  campaign          EmailCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId])
+  @@index([email])
+  @@index([userId])
+  @@map("email_campaign_recipients")
+}
+
+// Contacts table for imported email addresses
+model Contact {
+  id            Int       @id @default(autoincrement())
+  email         String    @unique @db.VarChar(255)
+  name          String?   @db.VarChar(255)
+  tags          String[]  @default([])
+  status        String    @db.VarChar(50) @default("subscribed")
+  source        String    @db.VarChar(50) @default("import")
+  notes         String?
+  unsubscribedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([source])
+  @@index([createdAt])
+  @@map("contacts")
+}
+
+// Contact import batches for tracking bulk imports
+model ContactImportBatch {
+  id              Int      @id @default(autoincrement())
+  fileName        String   @db.VarChar(255)
+  source          String   @db.VarChar(50) @default("csv")
+  addedCount      Int      @default(0)
+  updatedCount    Int      @default(0)
+  skippedCount    Int      @default(0)
+  invalidCount    Int      @default(0)
+  totalProcessed  Int      @default(0)
+  createdBy       Int?
+  tags            String[] @default([])
+  createdAt       DateTime @default(now())
+
+  // Relations
+  creator         User?    @relation(fields: [createdBy], references: [id])
+
+  @@index([createdBy])
+  @@index([source])
+  @@index([createdAt])
+  @@map("contact_import_batches")
+}
