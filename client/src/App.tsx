@@ -29,8 +29,12 @@ import CreatePassword from "@/pages/create-password";
 import Rosemary from "@/pages/rosemary";
 import CreatorDashboard from "@/pages/creator-dashboard";
 import CreatorLogin from "@/pages/creator-login";
-import Groups from "@/pages/groups";
-import GroupDetail from "@/pages/group-detail";
+import TestDashboard from "@/pages/test-dashboard";
+import CreatorDashboardTest from "@/pages/creator-dashboard-test";
+import SimpleTest from "@/pages/simple-test";
+import StripeTest from "@/pages/stripe-test";
+import Groups from "@/pages/groups/index";
+import GroupDetail from "@/pages/groups/[id]";
 import ContactImport from "@/pages/contact-import";
 import NotFound from "@/pages/not-found";
 
@@ -70,6 +74,10 @@ function Router() {
       <Route path="/groups" component={Groups} />
       <Route path="/groups/:id" component={GroupDetail} />
       <Route path="/contact-import" component={ContactImport} />
+      <Route path="/test-dashboard" component={TestDashboard} />
+      <Route path="/creator-dashboard-test" component={CreatorDashboardTest} />
+      <Route path="/simple-test" component={SimpleTest} />
+      <Route path="/stripe-test" component={StripeTest} />
       <Route component={NotFound} />
     </Switch>
   );

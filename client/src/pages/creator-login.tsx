@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,16 +13,26 @@ export default function CreatorLogin() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      // For now, we'll use a simple hardcoded creator login
-      // In a real implementation, this would authenticate with the server
-      if (email === "creator@earthsong.com" && password === "creator123") {
-        // Store creator session (in a real app, this would be a proper JWT token)
+      const response = await fetch('/api/creator/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include', // Important for session cookies
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        // Store creator session in localStorage for client-side checks
         localStorage.setItem("creatorAuthenticated", "true");
         localStorage.setItem("creatorEmail", email);
         
@@ -31,12 +41,12 @@ export default function CreatorLogin() {
           description: "You have successfully logged in.",
         });
 
-        // Redirect to Creator Dashboard
-        window.location.href = "/creator-dashboard";
+        // Redirect to Creator Dashboard using Wouter navigation
+        setLocation("/creator-dashboard");
       } else {
         toast({
           title: "Login Failed",
-          description: "Invalid email or password. Please try again.",
+          description: data.error || "Invalid email or password. Please try again.",
           variant: "destructive",
         });
       }

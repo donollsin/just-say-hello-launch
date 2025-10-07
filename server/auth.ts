@@ -8,6 +8,8 @@ import type { Request, Response, NextFunction } from 'express';
 declare module 'express-session' {
   interface SessionData {
     userId?: number;
+    isCreator?: boolean;
+    creatorEmail?: string;
   }
 }
 
@@ -29,6 +31,7 @@ export function getSessionMiddleware() {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       maxAge: sessionTtl,
+      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
     },
   });
 }
