@@ -1,4 +1,5 @@
 import { db } from "../lib/db";
+import { prisma } from "../lib/prisma"; // Use Prisma for map queries to avoid Drizzle SQL alias issues
 import { logger } from "../lib/logger";
 import { plantGreetings, users } from "@shared/schema";
 import { eq, and, isNotNull, desc } from "drizzle-orm";
@@ -62,9 +63,25 @@ export class GreetingsService {
 
   async createGreeting(data: InsertPlantGreeting): Promise<PlantGreeting> {
     try {
-      const [greeting] = await db.insert(plantGreetings).values(data).returning();
+      // Use Prisma for creation to match the current database schema (camelCase columns)
+      const greeting = await prisma.plantGreeting.create({
+        data: {
+          userId: (data as any).userId ?? null,
+          day: data.day,
+          plantNumber: data.plantNumber,
+          plantName: data.plantName ?? null,
+          photoPath: (data as any).photoPath ?? null,
+          reflection: data.reflection ?? null,
+          // Prisma Decimal accepts string or number; normalize to string if provided
+          latitude: (data as any).latitude != null ? String((data as any).latitude) : null,
+          longitude: (data as any).longitude != null ? String((data as any).longitude) : null,
+          locationName: (data as any).locationName ?? null,
+          isLocationShared: (data as any).isLocationShared ?? true,
+          isPublic: (data as any).isPublic ?? true,
+        },
+      });
       logger.info("Created new plant greeting", { greetingId: greeting.id });
-      return greeting;
+      return greeting as unknown as PlantGreeting;
     } catch (error) {
       logger.error("Failed to create greeting", { data, error });
       throw new Error("Failed to create greeting");
@@ -109,24 +126,31 @@ export class GreetingsService {
 
   async getMapData(): Promise<any[]> {
     try {
-      // Optimized query using location and public indexes
-      return await db.query.plantGreetings.findMany({
-        where: (greetings, { and, isNotNull, eq }) => and(
-          isNotNull(greetings.latitude),
-          isNotNull(greetings.longitude),
-          eq(greetings.isPublic, true)
-        ),
-        orderBy: (greetings, { desc }) => [desc(greetings.createdAt)],
-        with: {
+      // Re-implemented with Prisma to ensure correct column mapping and avoid alias-related SQL issues
+      // NOTE: This returns public greetings that have coordinates, ordered by newest first
+      const results = await prisma.plantGreeting.findMany({
+        where: {
+          isLocationShared: true,
+          latitude: { not: null },
+          longitude: { not: null },
+        },
+        orderBy: { createdAt: "desc" },
+        include: {
           user: {
-            columns: {
+            select: {
               id: true,
               name: true,
-              bio: true
-            }
-          }
-        }
+              bio: true,
+            },
+          },
+        },
       });
+      // Normalize Decimal fields for JSON serialization
+      return results.map((g) => ({
+        ...g,
+        latitude: g.latitude ? Number(g.latitude) : null,
+        longitude: g.longitude ? Number(g.longitude) : null,
+      }));
     } catch (error) {
       logger.error("Failed to fetch map data", { error });
       throw new Error("Failed to fetch map data");

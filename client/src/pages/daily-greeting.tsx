@@ -92,14 +92,23 @@ export default function DailyGreeting() {
           );
           const data = await response.json();
           
-          const locationName = data.localityInfo?.administrative?.[0]?.name || 
-                              data.city || 
-                              `${data.countryName || 'Unknown Location'}`;
+          // Build location string with city + province/state + country for better context
+          const city = data.city || data.locality || data.localityInfo?.administrative?.[0]?.name;
+          const region = data.principalSubdivision || data.localityInfo?.administrative?.[1]?.name; // Province/State
+          const country = data.countryName || data.countryCode;
+          
+          // Format: "Victoria, BC, Canada" or "Victoria, Canada" if no region
+          let locationParts = [];
+          if (city) locationParts.push(city);
+          if (region) locationParts.push(region);
+          if (country && (!region || locationParts.length < 2)) locationParts.push(country);
+          
+          const locationName = locationParts.length > 0 ? locationParts.join(', ') : 'Your Location';
           
           setUserLocation({
             latitude,
             longitude,
-            locationName: `${locationName}, ${data.countryName || ''}`.trim().replace(/,$/, '')
+            locationName
           });
           
           setLocationLoading(false);
@@ -142,7 +151,8 @@ export default function DailyGreeting() {
   const currentPlantNumber = currentDayGreetings.length + 1;
   
   // Check if user has completed reflection for today
-  const hasCompletedToday = currentDayGreetings.some(g => g.reflection && g.plantName);
+  // Allow multiple greetings per day - only hide button after saving this specific one
+  const hasCompletedToday = savedGreetingId !== null;
   
 
   
@@ -188,14 +198,8 @@ export default function DailyGreeting() {
   // Mutation for creating plant greeting
   const createGreetingMutation = useMutation({
     mutationFn: async (greetingData: any) => {
-      // In offline mode, simulate API call
-      if (!isAuthenticated) {
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            resolve({ id: Date.now() }); // Simulate ID
-          }, 500);
-        });
-      }
+      // Always call API so shared greetings appear on the global map
+      // Server supports anonymous greetings (userId nullable)
       return await apiRequest("/api/greetings", "POST", greetingData);
     },
     onSuccess: (data) => {
@@ -549,6 +553,31 @@ export default function DailyGreeting() {
               )}
             </Button>
           </div>
+        )}
+
+        {/* View on Map CTA after saving */}
+        {savedGreetingId && (
+          <Card className="bg-gradient-to-br from-green-50 to-blue-50 border-green-200 mb-6">
+            <CardContent className="p-6 text-center space-y-3">
+              <div className="w-16 h-16 bg-gradient-to-br from-sage/30 to-earth/30 rounded-full flex items-center justify-center mx-auto mb-2">
+                <MapPin className="w-8 h-8 text-forest" />
+              </div>
+              <h3 className="font-nature text-xl font-bold text-forest">
+                🎉 Your Plant Connection is on the Map!
+              </h3>
+              <p className="text-sm text-leaf/70 max-w-md mx-auto">
+                You've just added your {plantName.trim() || 'plant'} to the global EarthSong community. 
+                See where your connection appears alongside greetings from plant lovers around the world!
+              </p>
+              <Button
+                onClick={() => setLocation(`/world-map?greetingId=${savedGreetingId}`)}
+                className="bg-forest text-white hover:bg-forest/90"
+              >
+                <MapPin className="w-4 h-4 mr-2" />
+                View Your Greeting on the Map
+              </Button>
+            </CardContent>
+          </Card>
         )}
 
         {/* Group Sharing */}

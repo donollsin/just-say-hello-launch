@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 
 interface MapGreeting {
   id: number;
@@ -41,12 +41,35 @@ interface GroupMapPost {
 
 export default function WorldMap() {
   const [, setLocation] = useLocation();
+  const search = useSearch();
   const [mapCenter, setMapCenter] = useState<[number, number]>([20, 0]); // World center
   const [mapZoom, setMapZoom] = useState(2);
   const [selectedGreeting, setSelectedGreeting] = useState<MapGreeting | null>(null);
   const [selectedGroupPost, setSelectedGroupPost] = useState<GroupMapPost | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'individual' | 'groups'>('individual');
+
+  // Parse URL parameters
+  const urlParams = new URLSearchParams(search);
+  const groupId = urlParams.get('groupId');
+  const focusGreetingId = urlParams.get('greetingId');
+  const isGroupFiltered = !!groupId;
+
+  // Fetch group details when groupId is present
+  const { data: groupDetails } = useQuery({
+    queryKey: ['/api/groups', groupId],
+    enabled: !!groupId,
+    queryFn: async () => {
+      if (!groupId) return null;
+      const response = await fetch(`/api/groups/${groupId}`, {
+        credentials: "include"
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch group details');
+      }
+      return response.json();
+    }
+  });
 
   // Individual greetings query
   const { data: individualData = [], isLoading: isLoadingIndividual } = useQuery({
@@ -70,16 +93,27 @@ export default function WorldMap() {
     }
   });
 
-  // Group posts query
+  // Group posts query - use specific group endpoint when groupId is present
   const { data: groupData = [], isLoading: isLoadingGroups } = useQuery({
-    queryKey: ['/api/group-posts/map'],
+    queryKey: isGroupFiltered ? ['/api/groups', groupId, 'posts'] : ['/api/group-posts/map'],
     enabled: viewMode === 'groups',
     queryFn: async () => {
-      const response = await fetch('/api/group-posts/map');
+      let response;
+      if (isGroupFiltered && groupId) {
+        // Fetch posts from specific group
+        response = await fetch(`/api/groups/${groupId}/posts`, {
+          credentials: "include"
+        });
+      } else {
+        // Fetch all group posts
+        response = await fetch('/api/group-posts/map');
+      }
+      
       if (!response.ok) {
         throw new Error('Failed to fetch group map data');
       }
       const rawData = await response.json();
+      
       // Convert string coordinates to numbers and preserve camelCase fields from server
       return rawData.map((post: any) => ({
         ...post,
@@ -87,12 +121,36 @@ export default function WorldMap() {
         longitude: parseFloat(post.longitude),
         plantName: post.plantName || post.plant_name || `Plant ${post.plantNumber || post.plant_number}`,
         userName: post.userName || post.user_name || 'Anonymous',
+        groupId: post.groupId || groupId,
+        groupName: post.groupName || groupDetails?.name || 'Group',
+        groupType: post.groupType || groupDetails?.groupType || 'community',
       })) as GroupMapPost[];
     }
   });
 
   const mapData = viewMode === 'individual' ? individualData : groupData;
   const isLoading = viewMode === 'individual' ? isLoadingIndividual : isLoadingGroups;
+
+  // Focus a specific greeting by id if provided in URL
+  useEffect(() => {
+    if (!focusGreetingId) return;
+    const id = parseInt(focusGreetingId);
+    if (Number.isNaN(id)) return;
+    // Ensure we are in individual view to focus a greeting
+    if (viewMode !== 'individual') {
+      // switch to individual; subsequent effect will run again
+      setViewMode('individual');
+      return;
+    }
+    const target = individualData.find((g: any) => g.id === id);
+    if (target) {
+      setSelectedGreeting(target as MapGreeting);
+      setSelectedGroupPost(null);
+      setIsDialogOpen(true);
+      setMapCenter([Number(target.latitude), Number(target.longitude)]);
+      setMapZoom(10);
+    }
+  }, [focusGreetingId, individualData, viewMode]);
 
   // Get user's location for centering map
   useEffect(() => {
@@ -168,6 +226,34 @@ export default function WorldMap() {
           </div>
           <div className="w-16"></div> {/* Spacer for centering */}
         </div>
+
+        {/* Group Filter Banner */}
+        {isGroupFiltered && groupDetails && (
+          <Card className="mb-6 border-blue-200 bg-blue-50">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Users className="w-5 h-5 text-blue-600" />
+                  <div>
+                    <h3 className="font-medium text-blue-900">Group Map View</h3>
+                    <p className="text-sm text-blue-700">
+                      Showing posts from <strong>{groupDetails.name}</strong> group
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setLocation("/world-map")}
+                  className="border-blue-300 text-blue-700 hover:bg-blue-100"
+                >
+                  <X className="w-4 h-4 mr-2" />
+                  Clear Filter
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Map View Toggle */}
         <Card className="shadow-sm border-sage/10 mb-6">
@@ -363,9 +449,16 @@ export default function WorldMap() {
           {selectedGreeting && viewMode === 'individual' && (
             <>
               <DialogHeader>
-                <DialogTitle className="flex items-center space-x-2 text-forest">
-                  <Leaf className="w-5 h-5" />
-                  <span>{selectedGreeting.plantName || 'Plant Greeting'}</span>
+                <DialogTitle className="flex flex-col items-center text-center space-y-2">
+                  <div className="w-16 h-16 bg-gradient-to-br from-sage/30 to-earth/30 rounded-full flex items-center justify-center mb-2">
+                    <Leaf className="w-8 h-8 text-forest" />
+                  </div>
+                  <h2 className="text-2xl font-nature font-bold text-forest">
+                    {selectedGreeting.plantName || 'Plant Greeting'}
+                  </h2>
+                  <p className="text-sm text-leaf/70 font-normal">
+                    A plant connection from {selectedGreeting.locationName}
+                  </p>
                 </DialogTitle>
               </DialogHeader>
               
