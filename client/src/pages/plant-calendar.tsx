@@ -36,6 +36,7 @@ export default function PlantCalendar() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<any>(null);
+  const [demoCreatedSlots, setDemoCreatedSlots] = useState<any[]>([]);
 
   // For demo purposes, simulate membership access via localStorage
   const isMember = localStorage.getItem('demoMembership') === 'active';
@@ -45,7 +46,9 @@ export default function PlantCalendar() {
     date: '',
     timeSlot: '',
     timezone: 'EST',
-    location: ''
+    location: '',
+    hostName: '',
+    discussionTopic: ''
   });
 
   // Form state for meeting confirmation
@@ -63,16 +66,47 @@ export default function PlantCalendar() {
   // Create availability slot
   const createSlotMutation = useMutation({
     mutationFn: async (slotData: any) => {
-      await apiRequest("POST", "/api/plant-calendar-slots", {
-        date: slotData.date,
-        timeSlot: `${slotData.timeSlot} ${slotData.timezone}`,
-        topic: "Plant Communication Discussion",
-        description: `Available for plant communication discussion at ${slotData.location}`,
-        location: slotData.location,
-        hostId: 1,
-        hostName: "Demo Member", 
-        hostEmail: "demo@earthsong.org"
-      });
+      // Check if we're in demo mode
+      const isDemoMode = localStorage.getItem('demoMembership') === 'active';
+      
+      if (isDemoMode) {
+        // For demo mode, create a new slot and add it to the list
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        const newSlot = {
+          id: Date.now(), // Use timestamp as unique ID
+          hostId: 1,
+          hostName: slotData.hostName || "Demo Member",
+          hostEmail: "demo@earthsong.org",
+          date: slotData.date,
+          timeSlot: `${slotData.timeSlot} ${slotData.timezone}`,
+          topic: slotData.discussionTopic || "Plant Communication Discussion",
+          description: slotData.discussionTopic 
+            ? `Discussion topic: ${slotData.discussionTopic} (Location: ${slotData.location})`
+            : `Available for plant communication discussion at ${slotData.location}`,
+          location: slotData.location,
+          maxParticipants: 1,
+          currentParticipants: 0,
+          isAvailable: true,
+          meetingLink: `https://zoom.us/j/demo-${Date.now()}`,
+          createdAt: new Date().toISOString()
+        };
+        
+        setDemoCreatedSlots(prev => [newSlot, ...prev]);
+        return { success: true, slotData: newSlot };
+      } else {
+        // Real API call for production
+        await apiRequest("POST", "/api/plant-calendar-slots", {
+          date: slotData.date,
+          timeSlot: `${slotData.timeSlot} ${slotData.timezone}`,
+          topic: "Plant Communication Discussion",
+          description: `Available for plant communication discussion at ${slotData.location}`,
+          location: slotData.location,
+          hostId: 1,
+          hostName: "Demo Member", 
+          hostEmail: "demo@earthsong.org"
+        });
+      }
     },
     onSuccess: () => {
       toast({
@@ -81,7 +115,7 @@ export default function PlantCalendar() {
       });
       queryClient.invalidateQueries({ queryKey: ['/api/plant-calendar-slots'] });
       setShowCreateForm(false);
-      setFormData({ date: '', timeSlot: '', timezone: 'EST', location: '' });
+      setFormData({ date: '', timeSlot: '', timezone: 'EST', location: '', hostName: '', discussionTopic: '' });
     },
     onError: () => {
       toast({
@@ -95,13 +129,32 @@ export default function PlantCalendar() {
   // Confirm meeting
   const confirmMeetingMutation = useMutation({
     mutationFn: async ({ slotId, message }: { slotId: number; message: string }) => {
-      await apiRequest("POST", "/api/confirm-plant-meeting", {
-        slotId,
-        participantId: 2, // Demo participant ID
-        participantName: "Demo Participant",
-        participantEmail: "participant@earthsong.org",
-        personalMessage: message
-      });
+      // Check if we're in demo mode (using localStorage demo membership)
+      const isDemoMode = localStorage.getItem('demoMembership') === 'active';
+      
+      if (isDemoMode) {
+        // For demo mode, mark the slot as unavailable
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        setDemoCreatedSlots(prev => 
+          prev.map(slot => 
+            slot.id === slotId 
+              ? { ...slot, currentParticipants: slot.currentParticipants + 1, isAvailable: false }
+              : slot
+          )
+        );
+        
+        return { success: true, slotId, message };
+      } else {
+        // Real API call for production
+        await apiRequest("POST", "/api/confirm-plant-meeting", {
+          slotId,
+          participantId: 2, // Demo participant ID
+          participantName: "Demo Participant",
+          participantEmail: "participant@earthsong.org",
+          personalMessage: message
+        });
+      }
     },
     onSuccess: () => {
       toast({
@@ -220,7 +273,11 @@ export default function PlantCalendar() {
     }
   ];
 
-  const currentSlots: any[] = (Array.isArray(calendarSlots) && calendarSlots.length > 0) ? calendarSlots : sampleSlots;
+  // Combine sample slots with demo-created slots
+  const isDemoMode = localStorage.getItem('demoMembership') === 'active';
+  const currentSlots: any[] = isDemoMode 
+    ? [...demoCreatedSlots, ...sampleSlots] 
+    : (Array.isArray(calendarSlots) && calendarSlots.length > 0) ? calendarSlots : sampleSlots;
 
   return (
     <div className="min-h-screen bg-natural">
@@ -291,7 +348,7 @@ export default function PlantCalendar() {
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-2">
                         <h3 className="font-nature text-lg font-semibold text-forest">
-                          Plant Communication Discussion
+                          {slot.topic}
                         </h3>
                         {slot.isAvailable ? (
                           <Badge className="bg-emerald-100 text-emerald-700 text-xs">
@@ -370,6 +427,25 @@ export default function PlantCalendar() {
             </DialogHeader>
             <div className="space-y-4">
               <div>
+                <label className="block text-sm font-medium text-forest mb-2">Your Name</label>
+                <Input
+                  type="text"
+                  placeholder="Enter your name"
+                  value={formData.hostName}
+                  onChange={(e) => setFormData({ ...formData, hostName: e.target.value })}
+                  className="w-full"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-forest mb-2">What would you like to discuss?</label>
+                <Textarea
+                  placeholder="e.g., Connecting with my houseplants, learning plant communication techniques, sharing experiences with medicinal herbs, etc."
+                  value={formData.discussionTopic}
+                  onChange={(e) => setFormData({ ...formData, discussionTopic: e.target.value })}
+                  className="w-full h-20 resize-none"
+                />
+              </div>
+              <div>
                 <label className="block text-sm font-medium text-forest mb-2">Date</label>
                 <Input
                   type="date"
@@ -423,7 +499,7 @@ export default function PlantCalendar() {
                 </Button>
                 <Button
                   onClick={() => createSlotMutation.mutate(formData)}
-                  disabled={!formData.date || !formData.timeSlot || !formData.location || createSlotMutation.isPending}
+                  disabled={!formData.hostName || !formData.discussionTopic || !formData.date || !formData.timeSlot || !formData.location || createSlotMutation.isPending}
                   className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white"
                 >
                   Post Availability
