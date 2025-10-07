@@ -118,7 +118,7 @@ export default function Welcome() {
               What is your relationship with plants at the present moment?
             </p>
             <p className="text-base text-leaf/80 leading-relaxed mb-3">
-              Take a moment to reflect... Are you new to connecting with plants? Do you have a garden? Do you talk to your houseplants? Share whatever feels true for you right now...
+              Take a moment to reflect... Are you new to connecting with plants? Do you have a garden? Do you communicate with your house plants, garden plants, plants in your community? How aware are you of their presence? Do you ever feel sad for distressed plants? You may want to write down your reflections or not.
             </p>
           </div>
           
@@ -182,7 +182,7 @@ export default function Welcome() {
             
 
             <p className="text-base text-leaf/70 leading-relaxed">
-              Each greeting is a moment of mindfulness, each photo a memory of connection. 
+              Each greeting is a moment of mindfulness, each reflection a memory of connection. 
               Start whenever you're ready, and let nature guide your journey.
             </p>
           </div>
@@ -192,7 +192,7 @@ export default function Welcome() {
               <strong>The Deva of the Oak</strong>
             </p>
             <p className="text-base text-leaf/70 mb-3 leading-relaxed">
-              I once had a waking vision with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, she appeared to me and I talked to her and she talked to me.
+              I once had a waking vision with a 600-year-old Oak, called a Witness Oak. She wasn't just a tree—she was a vast and ancient presence, watching over the land for centuries. She called me to her, she appeared to me (in the form of a Deva) and I talked to her and she talked to me.
             </p>
             <Dialog>
               <DialogTrigger asChild>
