@@ -517,6 +517,15 @@ model Contact {
   source        String    @db.VarChar(50) @default("import")
   notes         String?
   unsubscribedAt DateTime?
+  
+  // Campaign engagement tracking fields
+  lastEmailSentAt   DateTime?
+  lastEmailOpenedAt DateTime?
+  lastRepliedAt     DateTime?
+  followUpCount     Int       @default(0)
+  isArchived        Boolean   @default(false)
+  campaignStage     String    @db.VarChar(50) @default("initial")
+  
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -524,6 +533,7 @@ model Contact {
   @@index([status])
   @@index([source])
   @@index([createdAt])
+  @@index([campaignStage])
   @@map("contacts")
 }
 
