@@ -650,6 +650,15 @@ export const contacts = pgTable("contacts", {
   source: varchar("source", { length: 50 }).default("import"), // 'import', 'manual', 'integration'
   notes: text("notes"),
   unsubscribedAt: timestamp("unsubscribed_at"),
+  
+  // Campaign engagement tracking fields
+  lastEmailSentAt: timestamp("last_email_sent_at"),
+  lastEmailOpenedAt: timestamp("last_email_opened_at"),
+  lastRepliedAt: timestamp("last_replied_at"),
+  followUpCount: integer("follow_up_count").default(0),
+  isArchived: boolean("is_archived").default(false),
+  campaignStage: varchar("campaign_stage", { length: 50 }).default("initial"), // 'initial', 'follow_up_1', 'follow_up_2', 'replied', 'archived'
+  
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => [
@@ -657,6 +666,7 @@ export const contacts = pgTable("contacts", {
   index("idx_contacts_status").on(table.status),
   index("idx_contacts_source").on(table.source),
   index("idx_contacts_created_at").on(table.createdAt),
+  index("idx_contacts_campaign_stage").on(table.campaignStage),
 ]);
 
 // Contact import batches for tracking bulk imports

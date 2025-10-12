@@ -2265,6 +2265,215 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ========================================
+  // Personal Outreach Campaign System - NEW
+  // ========================================
+
+  const { CampaignManager, defaultCampaignConfig } = await import('./lib/campaigns.js');
+  const { sendEmail: sendCampaignEmail } = await import('./lib/email.js');
+
+  // Initialize campaign manager
+  const campaignManager = new CampaignManager(defaultCampaignConfig);
+
+  // Send personal invite to contact
+  app.post("/api/campaigns/send-invite", async (req, res) => {
+    try {
+      const { contactId, personalizedMessage, subject, callToAction } = req.body;
+      
+      if (!contactId || !personalizedMessage || !subject) {
+        return res.status(400).json({ error: "Contact ID, message, and subject are required" });
+      }
+
+      // Get contact
+      const contact = await storage.getContactById(contactId);
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+
+      // Check if contact is eligible (not unsubscribed, not archived)
+      if (contact.status !== 'subscribed') {
+        return res.status(400).json({ error: `Cannot send to contact with status: ${contact.status}` });
+      }
+
+      if (contact.isArchived) {
+        return res.status(400).json({ error: "Cannot send to archived contact" });
+      }
+
+      // Render email HTML
+      const html = await campaignManager.renderInviteEmail({
+        contact,
+        personalizedMessage,
+        subject,
+        callToAction,
+        config: defaultCampaignConfig,
+      });
+
+      // Send email
+      const result = await sendCampaignEmail({
+        to: contact.email,
+        from: 'EarthSong Movement <hello@earthsong.app>',
+        replyTo: defaultCampaignConfig.replyToEmail,
+        subject,
+        html,
+      });
+
+      if (!result.success) {
+        return res.status(500).json({ error: `Failed to send email: ${result.error}` });
+      }
+
+      // Update contact tracking
+      await storage.updateContact(contact.id, {
+        lastEmailSentAt: new Date(),
+        campaignStage: 'initial',
+      });
+
+      res.json({
+        success: true,
+        messageId: result.messageId,
+        message: 'Invite email sent successfully',
+      });
+
+    } catch (error) {
+      console.error("Error sending invite:", error);
+      res.status(500).json({ error: "Failed to send invite email" });
+    }
+  });
+
+  // Send follow-up to contact
+  app.post("/api/campaigns/send-followup", async (req, res) => {
+    try {
+      const { contactId, followUpMessage, originalSubject } = req.body;
+      
+      if (!contactId || !followUpMessage) {
+        return res.status(400).json({ error: "Contact ID and follow-up message are required" });
+      }
+
+      // Get contact
+      const contact = await storage.getContactById(contactId);
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+
+      // Check if follow-up is needed
+      if (!campaignManager.shouldSendFollowUp(contact)) {
+        return res.status(400).json({ 
+          error: "Contact is not eligible for follow-up (replied, archived, or max follow-ups reached)" 
+        });
+      }
+
+      const followUpNumber = (contact.followUpCount || 0) + 1;
+
+      // Render email HTML
+      const html = await campaignManager.renderFollowUpEmail({
+        contact,
+        followUpMessage,
+        followUpNumber,
+        originalSubject: originalSubject || 'Personal Invitation',
+        config: defaultCampaignConfig,
+      });
+
+      // Send email
+      const result = await sendCampaignEmail({
+        to: contact.email,
+        from: 'EarthSong Movement <hello@earthsong.app>',
+        replyTo: defaultCampaignConfig.replyToEmail,
+        subject: `🌿 Following Up: ${originalSubject || 'Personal Invitation'}`,
+        html,
+      });
+
+      if (!result.success) {
+        return res.status(500).json({ error: `Failed to send email: ${result.error}` });
+      }
+
+      // Update contact tracking
+      const nextStage = campaignManager.getNextStage({ 
+        ...contact, 
+        followUpCount: followUpNumber 
+      });
+
+      await storage.updateContact(contact.id, {
+        lastEmailSentAt: new Date(),
+        followUpCount: followUpNumber,
+        campaignStage: nextStage,
+      });
+
+      res.json({
+        success: true,
+        messageId: result.messageId,
+        followUpNumber,
+        message: 'Follow-up email sent successfully',
+      });
+
+    } catch (error) {
+      console.error("Error sending follow-up:", error);
+      res.status(500).json({ error: "Failed to send follow-up email" });
+    }
+  });
+
+  // Get contacts needing follow-up
+  app.get("/api/campaigns/pending-followups", async (req, res) => {
+    try {
+      const allContacts = await storage.getAllContacts({ status: 'subscribed' });
+      
+      const pendingFollowUps = allContacts.filter(contact => 
+        campaignManager.shouldSendFollowUp(contact)
+      );
+
+      res.json({
+        count: pendingFollowUps.length,
+        contacts: pendingFollowUps,
+      });
+
+    } catch (error) {
+      console.error("Error fetching pending follow-ups:", error);
+      res.status(500).json({ error: "Failed to fetch pending follow-ups" });
+    }
+  });
+
+  // Mark contact as replied (manual tracking until Resend incoming email)
+  app.post("/api/campaigns/mark-replied", async (req, res) => {
+    try {
+      const { contactId } = req.body;
+      
+      if (!contactId) {
+        return res.status(400).json({ error: "Contact ID is required" });
+      }
+
+      await storage.updateContact(contactId, {
+        lastRepliedAt: new Date(),
+        campaignStage: 'replied',
+      });
+
+      res.json({ success: true, message: 'Contact marked as replied' });
+
+    } catch (error) {
+      console.error("Error marking contact as replied:", error);
+      res.status(500).json({ error: "Failed to mark contact as replied" });
+    }
+  });
+
+  // Archive contact (stop all campaigns)
+  app.post("/api/campaigns/archive-contact", async (req, res) => {
+    try {
+      const { contactId } = req.body;
+      
+      if (!contactId) {
+        return res.status(400).json({ error: "Contact ID is required" });
+      }
+
+      await storage.updateContact(contactId, {
+        isArchived: true,
+        campaignStage: 'archived',
+      });
+
+      res.json({ success: true, message: 'Contact archived' });
+
+    } catch (error) {
+      console.error("Error archiving contact:", error);
+      res.status(500).json({ error: "Failed to archive contact" });
+    }
+  });
+
 
   // Serve attached assets (videos, images, etc.)
   app.use('/attached_assets', express.static('attached_assets'));
