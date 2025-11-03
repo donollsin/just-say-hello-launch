@@ -14,8 +14,10 @@ import type {
   LessonDiscussion,
   StudentProgress,
   Group,
-  GroupMembership,
+  GroupMember,
   GroupPost,
+  GroupKind,
+  GroupRole,
   PodcastGuest,
   OutreachCampaign,
   PodcastEpisode,
@@ -39,7 +41,7 @@ type InsertCourseEnrollment = Omit<CourseEnrollment, 'id' | 'createdAt' | 'updat
 type InsertLessonDiscussion = Omit<LessonDiscussion, 'id' | 'createdAt' | 'updatedAt'>;
 type InsertStudentProgress = Omit<StudentProgress, 'id' | 'createdAt' | 'updatedAt'>;
 type InsertGroup = Omit<Group, 'id' | 'createdAt' | 'updatedAt'>;
-type InsertGroupMembership = Omit<GroupMembership, 'id' | 'createdAt'>;
+type InsertGroupMember = Omit<GroupMember, 'id' | 'joinedAt'>;
 type InsertGroupPost = Omit<GroupPost, 'id' | 'createdAt'>;
 type InsertPodcastGuest = Omit<PodcastGuest, 'id' | 'createdAt' | 'updatedAt'>;
 type InsertOutreachCampaign = Omit<OutreachCampaign, 'id' | 'createdAt' | 'updatedAt'>;
@@ -197,30 +199,26 @@ export interface IStorage {
   getContactsByTags(tags: string[]): Promise<Contact[]>;
   getContactsCount(filters?: { tags?: string[]; status?: string }): Promise<number>;
 
-  // Group Management - Educational Groups for Classrooms
+  // Group Management
   getAllGroups(): Promise<Group[]>;
-  getGroupById(id: number): Promise<Group | null>;
-  getGroupByInviteCode(inviteCode: string): Promise<Group | null>;
+  getGroupById(id: string): Promise<Group | null>;
+  getGroupBySlug(slug: string): Promise<Group | null>;
   createGroup(group: InsertGroup): Promise<Group>;
-  updateGroup(id: number, group: Partial<InsertGroup>): Promise<Group>;
-  deactivateGroup(id: number): Promise<void>;
+  updateGroup(id: string, group: Partial<InsertGroup>): Promise<Group>;
   getUserGroups(userId: number): Promise<Group[]>;
 
   // Group Membership Management
-  getGroupMembers(groupId: number): Promise<(GroupMembership & { userName: string; userEmail: string })[]>;
-  getUserMemberships(userId: number): Promise<(GroupMembership & { groupName: string; groupType: string })[]>;
-  joinGroup(membership: InsertGroupMembership): Promise<GroupMembership>;
-  updateMembershipRole(membershipId: number, role: string): Promise<GroupMembership>;
-  leaveGroup(groupId: number, userId: number): Promise<void>;
-  isMember(groupId: number, userId: number): Promise<boolean>;
+  getGroupMembers(groupId: string): Promise<(GroupMember & { userName: string; userEmail: string })[]>;
+  getUserMemberships(userId: number): Promise<(GroupMember & { groupName: string; groupKind: GroupKind })[]>;
+  joinGroup(membership: InsertGroupMember): Promise<GroupMember>;
+  updateMembershipRole(membershipId: string, role: GroupRole): Promise<GroupMember>;
+  leaveGroup(groupId: string, userId: number): Promise<void>;
+  isMember(groupId: string, userId: number): Promise<boolean>;
 
-  // Group Posts - Plant Reflections Shared to Groups
-  getGroupPosts(groupId: number, status?: string): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]>;
-  sharePostToGroup(post: InsertGroupPost): Promise<GroupPost>;
-  moderateGroupPost(postId: number, status: string, moderatorId: number): Promise<GroupPost>;
-  getPostsAwaitingModeration(groupId: number): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]>;
-  removePostFromGroup(postId: number): Promise<void>;
-  getGlobalGroupPosts(): Promise<any[]>; // For world map display
+  // Group Posts
+  getGroupPosts(groupId: string): Promise<(GroupPost & { authorName: string })[]>;
+  createGroupPost(post: InsertGroupPost): Promise<GroupPost>;
+  removePostFromGroup(postId: string): Promise<void>;
 }
 
 export class PrismaStorage implements IStorage {
@@ -1004,69 +1002,43 @@ export class PrismaStorage implements IStorage {
   // Group Management Implementation
   async getAllGroups(): Promise<Group[]> {
     return await prisma.group.findMany({
-      where: { isActive: true },
       orderBy: { createdAt: 'desc' }
     });
   }
 
-  async getGroupById(id: number): Promise<Group | null> {
+  async getGroupById(id: string): Promise<Group | null> {
     return await prisma.group.findUnique({ where: { id } });
   }
 
-  async getGroupByInviteCode(inviteCode: string): Promise<Group | null> {
-    return await prisma.group.findFirst({
-      where: { inviteCode, isActive: true }
+  async getGroupBySlug(slug: string): Promise<Group | null> {
+    return await prisma.group.findUnique({
+      where: { slug }
     });
   }
 
   async createGroup(group: InsertGroup): Promise<Group> {
-    const result = await prisma.$transaction(async (tx) => {
-      const newGroup = await tx.group.create({ data: group });
-
-      // Auto-add creator as leader
-      await tx.groupMembership.create({
-        data: {
-          groupId: newGroup.id,
-          userId: newGroup.createdBy,
-          role: 'leader',
-          status: 'active'
-        }
-      });
-
-      return newGroup;
-    });
-
-    return result;
+    return await prisma.group.create({ data: group });
   }
 
-  async updateGroup(id: number, group: Partial<InsertGroup>): Promise<Group> {
+  async updateGroup(id: string, group: Partial<InsertGroup>): Promise<Group> {
     return await prisma.group.update({
       where: { id },
       data: group
     });
   }
 
-  async deactivateGroup(id: number): Promise<void> {
-    await prisma.group.update({
-      where: { id },
-      data: { isActive: false }
-    });
-  }
-
   async getUserGroups(userId: number): Promise<Group[]> {
-    const memberships = await prisma.groupMembership.findMany({
-      where: { userId, status: 'active' },
+    const memberships = await prisma.groupMember.findMany({
+      where: { userId },
       include: { group: true }
     });
 
-    return memberships
-      .map(m => m.group)
-      .filter(g => g.isActive);
+    return memberships.map(m => m.group);
   }
 
   // Group Membership Management Implementation
-  async getGroupMembers(groupId: number): Promise<(GroupMembership & { userName: string; userEmail: string })[]> {
-    const memberships = await prisma.groupMembership.findMany({
+  async getGroupMembers(groupId: string): Promise<(GroupMember & { userName: string; userEmail: string })[]> {
+    const memberships = await prisma.groupMember.findMany({
       where: { groupId },
       include: { user: { select: { name: true, email: true } } }
     });
@@ -1078,22 +1050,22 @@ export class PrismaStorage implements IStorage {
     }));
   }
 
-  async getUserMemberships(userId: number): Promise<(GroupMembership & { groupName: string; groupType: string })[]> {
-    const memberships = await prisma.groupMembership.findMany({
+  async getUserMemberships(userId: number): Promise<(GroupMember & { groupName: string; groupKind: GroupKind })[]> {
+    const memberships = await prisma.groupMember.findMany({
       where: { userId },
-      include: { group: { select: { name: true, groupType: true } } }
+      include: { group: { select: { name: true, kind: true } } }
     });
 
     return memberships.map(m => ({
       ...m,
       groupName: m.group.name,
-      groupType: m.group.groupType
+      groupKind: m.group.kind
     }));
   }
 
-  async joinGroup(membership: InsertGroupMembership): Promise<GroupMembership> {
+  async joinGroup(membership: InsertGroupMember): Promise<GroupMember> {
     // Check for existing membership
-    const existing = await prisma.groupMembership.findFirst({
+    const existing = await prisma.groupMember.findFirst({
       where: {
         groupId: membership.groupId,
         userId: membership.userId
@@ -1104,120 +1076,51 @@ export class PrismaStorage implements IStorage {
       throw new Error('User is already a member of this group');
     }
 
-    return await prisma.groupMembership.create({ data: membership });
+    return await prisma.groupMember.create({ data: membership });
   }
 
-  async updateMembershipRole(membershipId: number, role: string): Promise<GroupMembership> {
-    return await prisma.groupMembership.update({
+  async updateMembershipRole(membershipId: string, role: GroupRole): Promise<GroupMember> {
+    return await prisma.groupMember.update({
       where: { id: membershipId },
       data: { role }
     });
   }
 
-  async leaveGroup(groupId: number, userId: number): Promise<void> {
-    await prisma.groupMembership.deleteMany({
+  async leaveGroup(groupId: string, userId: number): Promise<void> {
+    await prisma.groupMember.deleteMany({
       where: { groupId, userId }
     });
   }
 
-  async isMember(groupId: number, userId: number): Promise<boolean> {
-    const membership = await prisma.groupMembership.findFirst({
-      where: { groupId, userId, status: 'active' }
+  async isMember(groupId: string, userId: number): Promise<boolean> {
+    const membership = await prisma.groupMember.findFirst({
+      where: { groupId, userId }
     });
     return !!membership;
   }
 
   // Group Posts Implementation
-  async getGroupPosts(groupId: number, status?: string): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]> {
-    const where: any = { groupId };
-    if (status) {
-      where.approvalStatus = status;
-    } else {
-      where.approvalStatus = 'approved'; // Default to approved posts only
-    }
-
+  async getGroupPosts(groupId: string): Promise<(GroupPost & { authorName: string })[]> {
     const posts = await prisma.groupPost.findMany({
-      where,
+      where: { groupId },
       include: {
-        plantGreeting: {
-          include: { user: { select: { name: true } } }
-        }
+        author: { select: { name: true } }
       },
       orderBy: { createdAt: 'desc' }
     });
 
     return posts.map(post => ({
       ...post,
-      greeting: post.plantGreeting,
-      userName: post.plantGreeting.user?.name || 'Unknown'
+      authorName: post.author.name
     }));
   }
 
-  async sharePostToGroup(post: InsertGroupPost): Promise<GroupPost> {
-    // Check for existing post
-    const existing = await prisma.groupPost.findFirst({
-      where: {
-        plantGreetingId: post.plantGreetingId,
-        groupId: post.groupId
-      }
-    });
-
-    if (existing) {
-      throw new Error('This greeting is already shared to this group');
-    }
-
+  async createGroupPost(post: InsertGroupPost): Promise<GroupPost> {
     return await prisma.groupPost.create({ data: post });
   }
 
-  async moderateGroupPost(postId: number, status: string, moderatorId: number): Promise<GroupPost> {
-    return await prisma.groupPost.update({
-      where: { id: postId },
-      data: {
-        approvalStatus: status,
-        moderatedBy: moderatorId,
-        moderatedAt: new Date()
-      }
-    });
-  }
-
-  async getPostsAwaitingModeration(groupId: number): Promise<(GroupPost & { greeting: PlantGreeting; userName: string })[]> {
-    return await this.getGroupPosts(groupId, 'pending');
-  }
-
-  async removePostFromGroup(postId: number): Promise<void> {
+  async removePostFromGroup(postId: string): Promise<void> {
     await prisma.groupPost.delete({ where: { id: postId } });
-  }
-
-  async getGlobalGroupPosts(): Promise<any[]> {
-    const posts = await prisma.groupPost.findMany({
-      where: {
-        approvalStatus: 'approved',
-        sharedGlobally: true
-      },
-      include: {
-        plantGreeting: {
-          include: { user: { select: { name: true } } }
-        },
-        group: { select: { id: true, name: true, groupType: true } }
-      },
-      orderBy: { createdAt: 'desc' }
-    });
-
-    return posts.map(post => ({
-      id: post.id,
-      latitude: post.plantGreeting.latitude,
-      longitude: post.plantGreeting.longitude,
-      plant_name: post.plantGreeting.plantName,
-      plant_number: post.plantGreeting.plantNumber,
-      locationName: post.plantGreeting.locationName,
-      day: post.plantGreeting.day,
-      reflection: post.plantGreeting.reflection,
-      groupId: post.group.id,
-      groupName: post.group.name,
-      groupType: post.group.groupType,
-      user_name: post.plantGreeting.user?.name || 'Unknown',
-      createdAt: post.createdAt.toISOString()
-    }));
   }
 }
 

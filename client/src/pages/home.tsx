@@ -10,7 +10,7 @@ import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
 import { useAuth } from "@/hooks/useAuth";
 import { NotificationManager } from "@/lib/notifications";
 import { useState } from "react";
-import logoImagePath from "@assets/2C0F8B31-1B80-4161-9256-3D6862B59E77_1754767415810.png";
+import logoImagePath from "@assets/8BB99201-C740-4D17-8E5E-41A188A7D656 2.png";
 
 export default function Home() {
   const membershipStatus = getMembershipStatus();

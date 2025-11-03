@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Plus, Users, Lock, Globe, ExternalLink, Copy, Check } from "lucide-react";
+import { Plus, Users, Globe, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -39,7 +39,6 @@ export default function GroupsPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
   const [joinCode, setJoinCode] = useState("");
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const { data: groups, isLoading, error, isError } = useQuery<GroupWithMembership[]>({
     queryKey: ["/api/groups"],
@@ -49,10 +48,10 @@ export default function GroupsPage() {
   const createGroupForm = useForm<CreateGroupForm>({
     resolver: zodResolver(createGroupSchema),
     defaultValues: {
+      slug: "",
       name: "",
+      kind: "GENERAL",
       description: "",
-      groupType: "community",
-      privacyLevel: "private",
     },
   });
 
@@ -79,8 +78,8 @@ export default function GroupsPage() {
   });
 
   const joinGroupMutation = useMutation({
-    mutationFn: async (inviteCode: string) => {
-      return apiRequest("/api/groups/join", "POST", { inviteCode });
+    mutationFn: async (groupIdOrSlug: string) => {
+      return apiRequest(`/api/groups/${groupIdOrSlug}/join`, "POST");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
@@ -107,23 +106,13 @@ export default function GroupsPage() {
   const handleJoinGroup = () => {
     if (!joinCode.trim()) {
       toast({
-        title: "Missing Invite Code",
-        description: "Please enter a valid invite code",
+        title: "Missing Group ID or Slug",
+        description: "Please enter a valid group ID or slug",
         variant: "destructive",
       });
       return;
     }
     joinGroupMutation.mutate(joinCode.trim());
-  };
-
-  const copyInviteCode = (inviteCode: string) => {
-    navigator.clipboard.writeText(inviteCode);
-    setCopiedCode(inviteCode);
-    setTimeout(() => setCopiedCode(null), 2000);
-    toast({
-      title: "Invite Code Copied!",
-      description: "Share this code with others to invite them to the group.",
-    });
   };
 
   if (!isAuthenticated) {
@@ -145,7 +134,7 @@ export default function GroupsPage() {
   }
 
   const userGroups = groups?.filter(g => g.isMember) || [];
-  const publicGroups = groups?.filter(g => !g.isMember && g.privacyLevel === "public") || [];
+  const otherGroups = groups?.filter(g => !g.isMember) || [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
@@ -194,6 +183,47 @@ export default function GroupsPage() {
                   />
                   <FormField
                     control={createGroupForm.control}
+                    name="slug"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>URL Slug</FormLabel>
+                        <FormControl>
+                          <Input
+                            data-testid="input-group-slug"
+                            placeholder="e.g., plant-elder-circle"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={createGroupForm.control}
+                    name="kind"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Group Kind</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-group-kind">
+                              <SelectValue placeholder="Select group kind" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="GENERAL">General</SelectItem>
+                            <SelectItem value="PLANT_ELDER">Plant Elder</SelectItem>
+                            <SelectItem value="OAK">Oak</SelectItem>
+                            <SelectItem value="MUSHROOM">Mushroom</SelectItem>
+                            <SelectItem value="COFFEE">Coffee</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={createGroupForm.control}
                     name="description"
                     render={({ field }) => (
                       <FormItem>
@@ -205,49 +235,6 @@ export default function GroupsPage() {
                             {...field}
                           />
                         </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={createGroupForm.control}
-                    name="groupType"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Group Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger data-testid="select-group-type">
-                              <SelectValue placeholder="Select group type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="community">Community</SelectItem>
-                            <SelectItem value="classroom">Classroom</SelectItem>
-                            <SelectItem value="family">Family</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={createGroupForm.control}
-                    name="privacyLevel"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Privacy Level</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger data-testid="select-privacy-level">
-                              <SelectValue placeholder="Select privacy level" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="private">Private (Invite Only)</SelectItem>
-                            <SelectItem value="public">Public (Anyone Can Discover)</SelectItem>
-                          </SelectContent>
-                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -285,16 +272,16 @@ export default function GroupsPage() {
               <DialogHeader>
                 <DialogTitle>Join Plant Communication Group</DialogTitle>
                 <DialogDescription>
-                  Enter an invite code to join an existing group.
+                  Enter a group ID or slug to join.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="invite-code">Invite Code</Label>
+                  <Label htmlFor="group-id">Group ID or Slug</Label>
                   <Input
-                    id="invite-code"
-                    data-testid="input-invite-code"
-                    placeholder="Enter invite code..."
+                    id="group-id"
+                    data-testid="input-group-id"
+                    placeholder="Enter group ID or slug..."
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value)}
                   />
@@ -370,77 +357,8 @@ export default function GroupsPage() {
                             </CardDescription>
                           </div>
                           <div className="flex items-center space-x-1 ml-2">
-                            {group.privacyLevel === "private" ? (
-                              <Lock className="w-4 h-4 text-gray-500" />
-                            ) : (
-                              <Globe className="w-4 h-4 text-green-600" />
-                            )}
                             <Badge variant="secondary" className="text-xs">
-                              {group.groupType}
-                            </Badge>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-4 text-sm text-gray-600">
-                            <span>{group.memberCount || 0} members</span>
-                          </div>
-                          <div className="flex space-x-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => group.inviteCode && copyInviteCode(group.inviteCode)}
-                              disabled={!group.inviteCode}
-                              data-testid={`button-copy-invite-${group.id}`}
-                            >
-                              {copiedCode === group.inviteCode ? (
-                                <Check className="w-4 h-4" />
-                              ) : (
-                                <Copy className="w-4 h-4" />
-                              )}
-                            </Button>
-                            <Link href={`/groups/${group.id}`}>
-                              <Button size="sm" data-testid={`button-view-group-${group.id}`}>
-                                View
-                              </Button>
-                            </Link>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Public Groups */}
-            <div>
-              <h2 className="text-xl font-semibold text-forest mb-4">Discover Public Groups</h2>
-              {publicGroups.length === 0 ? (
-                <Card>
-                  <CardContent className="text-center py-8">
-                    <Globe className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No public groups available</h3>
-                    <p className="text-gray-600">Be the first to create a public group for others to discover!</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {publicGroups.map((group) => (
-                    <Card key={group.id} data-testid={`card-public-group-${group.id}`} className="hover:shadow-md transition-shadow">
-                      <CardHeader>
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <CardTitle className="text-lg">{group.name}</CardTitle>
-                            <CardDescription className="mt-1">
-                              {group.description || "No description provided"}
-                            </CardDescription>
-                          </div>
-                          <div className="flex items-center space-x-1 ml-2">
-                            <Globe className="w-4 h-4 text-green-600" />
-                            <Badge variant="secondary" className="text-xs">
-                              {group.groupType}
+                              {group.kind}
                             </Badge>
                           </div>
                         </div>
@@ -451,7 +369,55 @@ export default function GroupsPage() {
                             <span>{group.memberCount || 0} members</span>
                           </div>
                           <Link href={`/groups/${group.id}`}>
-                            <Button size="sm" data-testid={`button-view-public-group-${group.id}`}>
+                            <Button size="sm" data-testid={`button-view-group-${group.id}`}>
+                              View
+                            </Button>
+                          </Link>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Other Groups */}
+            <div>
+              <h2 className="text-xl font-semibold text-forest mb-4">Discover Groups</h2>
+              {otherGroups.length === 0 ? (
+                <Card>
+                  <CardContent className="text-center py-8">
+                    <Globe className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No other groups available</h3>
+                    <p className="text-gray-600">Be the first to create a group for others to discover!</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {otherGroups.map((group) => (
+                    <Card key={group.id} data-testid={`card-other-group-${group.id}`} className="hover:shadow-md transition-shadow">
+                      <CardHeader>
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <CardTitle className="text-lg">{group.name}</CardTitle>
+                            <CardDescription className="mt-1">
+                              {group.description || "No description provided"}
+                            </CardDescription>
+                          </div>
+                          <div className="flex items-center space-x-1 ml-2">
+                            <Badge variant="secondary" className="text-xs">
+                              {group.kind}
+                            </Badge>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-4 text-sm text-gray-600">
+                            <span>{group.memberCount || 0} members</span>
+                          </div>
+                          <Link href={`/groups/${group.id}`}>
+                            <Button size="sm" data-testid={`button-view-other-group-${group.id}`}>
                               View
                             </Button>
                           </Link>

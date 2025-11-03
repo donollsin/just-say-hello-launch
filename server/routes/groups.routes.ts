@@ -3,13 +3,13 @@ import { storage } from "../storage";
 import { requireAuth } from "../auth";
 import { z } from "zod";
 
-// Create a simple Zod schema for group creation
+// Zod schema for group creation
 const insertGroupSchema = z.object({
+  slug: z.string().min(1, "Group slug is required").regex(/^[a-z0-9-]+$/, "Slug must be lowercase alphanumeric with hyphens"),
   name: z.string().min(1, "Group name is required"),
+  kind: z.enum(["GENERAL", "PLANT_ELDER", "OAK", "MUSHROOM", "COFFEE"]).default("GENERAL"),
   description: z.string().optional(),
-  groupType: z.enum(["community", "educational", "local", "specialized"]).default("community"),
-  privacyLevel: z.enum(["public", "private"]).default("private"),
-  createdBy: z.number()
+  imageUrl: z.string().url().optional().nullable()
 });
 
 const router = Router();
@@ -17,97 +17,77 @@ const router = Router();
 // Create a new group
 router.post("/", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
+    const userId = req.session.userId!;
     
-    console.log("Creating group with data:", {
-      body: req.body,
+    const validatedData = insertGroupSchema.parse(req.body);
+
+    const group = await storage.createGroup(validatedData);
+    
+    // Auto-add creator as OWNER
+    await storage.joinGroup({
+      groupId: group.id,
       userId: userId,
-      session: req.session
+      role: "OWNER"
     });
-
-    const dataToValidate = {
-      ...req.body,
-      createdBy: userId
-    };
     
-    console.log("Data to validate:", dataToValidate);
-
-    const validatedData = insertGroupSchema.parse(dataToValidate);
-    
-    console.log("Validated data:", validatedData);
-
-    const group = await storage.createGroup({
-      ...validatedData,
-      isActive: true,
-      inviteCode: null,
-      settings: {}
-    });
     res.status(201).json(group);
   } catch (error) {
     console.error("Error creating group:", error);
     if (error instanceof z.ZodError) {
-      console.error("Zod validation errors:", error.errors);
       res.status(400).json({ error: "Invalid group data", details: error.errors });
     } else {
-      console.error("Other error:", error);
       res.status(400).json({ error: "Invalid group data", details: error.message });
     }
   }
 });
 
-// Get all groups (public groups only, unless user is a member)
+// Get all groups
 router.get("/", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
+    const userId = req.session.userId!;
 
     // Get user's groups
     const userGroups = await storage.getUserGroups(userId);
     
-    // Get all public groups
+    // Get all groups
     const allGroups = await storage.getAllGroups();
-    const publicGroups = allGroups.filter(g => g.privacyLevel === "public");
     
-    // Combine and deduplicate
-    const groupsMap = new Map();
-    userGroups.forEach(g => groupsMap.set(g.id, { ...g, isMember: true }));
-    publicGroups.forEach(g => {
-      if (!groupsMap.has(g.id)) {
-        groupsMap.set(g.id, { ...g, isMember: false });
-      }
-    });
+    // Mark which groups user is a member of
+    const userGroupIds = new Set(userGroups.map(g => g.id));
+    const groupsWithMembership = allGroups.map(g => ({
+      ...g,
+      isMember: userGroupIds.has(g.id)
+    }));
 
-    res.json(Array.from(groupsMap.values()));
+    res.json(groupsWithMembership);
   } catch (error) {
     console.error("Error fetching groups:", error);
     res.status(500).json({ error: "Failed to fetch groups" });
   }
 });
 
-// Get group by ID
+// Get group by ID or slug
 router.get("/:id", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.id);
+    const userId = req.session.userId!;
+    const identifier = req.params.id;
     
-    if (isNaN(groupId)) {
-      return res.status(400).json({ error: "Invalid request" });
+    // Try to get by ID first, then by slug
+    let group = await storage.getGroupById(identifier);
+    if (!group) {
+      group = await storage.getGroupBySlug(identifier);
     }
-
-    const group = await storage.getGroupById(groupId);
+    
     if (!group) {
       return res.status(404).json({ error: "Group not found" });
     }
 
-    // Check if user is a member or if group is public
-    const isMember = await storage.isMember(groupId, userId);
-    if (!isMember && group.privacyLevel === "private") {
-      return res.status(403).json({ error: "Access denied" });
-    }
-
+    const isMember = await storage.isMember(group.id, userId);
+    
     // Get group members if user is a member
     let members: any[] = [];
     if (isMember) {
-      members = await storage.getGroupMembers(groupId);
+      members = await storage.getGroupMembers(group.id);
     }
 
     res.json({ ...group, members, isMember });
@@ -117,20 +97,20 @@ router.get("/:id", requireAuth, async (req, res) => {
   }
 });
 
-// Join group by invite code
-router.post("/join", requireAuth, async (req, res) => {
+// Join group by ID or slug
+router.post("/:id/join", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const { inviteCode } = req.body;
+    const userId = req.session.userId!;
+    const identifier = req.params.id;
     
-    if (!inviteCode) {
-      return res.status(400).json({ error: "Invite code required" });
-    }
-
-    // Find group by invite code
-    const group = await storage.getGroupByInviteCode(inviteCode);
+    // Try to get by ID first, then by slug
+    let group = await storage.getGroupById(identifier);
     if (!group) {
-      return res.status(404).json({ error: "Invalid invite code" });
+      group = await storage.getGroupBySlug(identifier);
+    }
+    
+    if (!group) {
+      return res.status(404).json({ error: "Group not found" });
     }
 
     // Check if already a member
@@ -139,15 +119,12 @@ router.post("/join", requireAuth, async (req, res) => {
       return res.status(400).json({ error: "Already a member of this group" });
     }
 
-      // Join the group
-      const membership = await storage.joinGroup({
-        groupId: group.id,
-        userId: userId,
-        role: "member",
-        status: "active",
-        joinedAt: new Date(),
-        invitedBy: null
-      });
+    // Join the group as MEMBER
+    const membership = await storage.joinGroup({
+      groupId: group.id,
+      userId: userId,
+      role: "MEMBER"
+    });
 
     res.json({ group, membership });
   } catch (error) {
@@ -159,14 +136,20 @@ router.post("/join", requireAuth, async (req, res) => {
 // Leave a group
 router.delete("/:id/leave", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.id);
+    const userId = req.session.userId!;
+    const identifier = req.params.id;
     
-    if (isNaN(groupId)) {
-      return res.status(400).json({ error: "Invalid request" });
+    // Try to get by ID first, then by slug
+    let group = await storage.getGroupById(identifier);
+    if (!group) {
+      group = await storage.getGroupBySlug(identifier);
+    }
+    
+    if (!group) {
+      return res.status(404).json({ error: "Group not found" });
     }
 
-    await storage.leaveGroup(groupId, userId);
+    await storage.leaveGroup(group.id, userId);
     res.json({ success: true });
   } catch (error) {
     console.error("Error leaving group:", error);
@@ -174,32 +157,30 @@ router.delete("/:id/leave", requireAuth, async (req, res) => {
   }
 });
 
-// Update group settings
+// Update group
 router.put("/:id", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.id);
+    const userId = req.session.userId!;
+    const identifier = req.params.id;
     
-    if (isNaN(groupId)) {
-      return res.status(400).json({ error: "Invalid request" });
+    // Try to get by ID first, then by slug
+    let group = await storage.getGroupById(identifier);
+    if (!group) {
+      group = await storage.getGroupBySlug(identifier);
     }
-
-    // Check if user is the creator or a leader
-    const group = await storage.getGroupById(groupId);
+    
     if (!group) {
       return res.status(404).json({ error: "Group not found" });
     }
 
-    if (group.createdBy !== userId) {
-      // Check if user is a leader
-      const memberships = await storage.getGroupMembers(groupId);
-      const userMembership = memberships.find(m => m.userId === userId);
-      if (!userMembership || userMembership.role !== "leader") {
-        return res.status(403).json({ error: "Access denied" });
-      }
+    // Check if user is OWNER or MODERATOR
+    const members = await storage.getGroupMembers(group.id);
+    const userMembership = members.find(m => m.userId === userId);
+    if (!userMembership || (userMembership.role !== "OWNER" && userMembership.role !== "MODERATOR")) {
+      return res.status(403).json({ error: "Access denied" });
     }
 
-    const updatedGroup = await storage.updateGroup(groupId, req.body);
+    const updatedGroup = await storage.updateGroup(group.id, req.body);
     res.json(updatedGroup);
   } catch (error) {
     console.error("Error updating group:", error);
@@ -210,20 +191,26 @@ router.put("/:id", requireAuth, async (req, res) => {
 // Get group members
 router.get("/:id/members", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.id);
+    const userId = req.session.userId!;
+    const identifier = req.params.id;
     
-    if (isNaN(groupId)) {
-      return res.status(400).json({ error: "Invalid request" });
+    // Try to get by ID first, then by slug
+    let group = await storage.getGroupById(identifier);
+    if (!group) {
+      group = await storage.getGroupBySlug(identifier);
+    }
+    
+    if (!group) {
+      return res.status(404).json({ error: "Group not found" });
     }
 
     // Check if user is a member
-    const isMember = await storage.isMember(groupId, userId);
+    const isMember = await storage.isMember(group.id, userId);
     if (!isMember) {
       return res.status(403).json({ error: "Access denied" });
     }
 
-    const members = await storage.getGroupMembers(groupId);
+    const members = await storage.getGroupMembers(group.id);
     res.json(members);
   } catch (error) {
     console.error("Error fetching group members:", error);
@@ -231,67 +218,70 @@ router.get("/:id/members", requireAuth, async (req, res) => {
   }
 });
 
-// Share plant greeting to group
+// Create a group post
 router.post("/:id/posts", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.id);
-    const { plantGreetingId } = req.body;
+    const userId = req.session.userId!;
+    const identifier = req.params.id;
+    const { title, body } = req.body;
 
-    if (isNaN(groupId)) {
-      return res.status(400).json({ error: "Invalid request" });
+    // Try to get by ID first, then by slug
+    let group = await storage.getGroupById(identifier);
+    if (!group) {
+      group = await storage.getGroupBySlug(identifier);
+    }
+    
+    if (!group) {
+      return res.status(404).json({ error: "Group not found" });
     }
 
-    if (!plantGreetingId) {
-      return res.status(400).json({ error: "Plant greeting ID required" });
+    if (!title || !body) {
+      return res.status(400).json({ error: "Title and body are required" });
     }
 
     // Check if user is a member
-    const isMember = await storage.isMember(groupId, userId);
+    const isMember = await storage.isMember(group.id, userId);
     if (!isMember) {
       return res.status(403).json({ error: "Access denied" });
     }
 
-    // Check if plant greeting belongs to user
-    const greeting = await storage.getPlantGreeting(plantGreetingId);
-    if (!greeting || greeting.userId !== userId) {
-      return res.status(403).json({ error: "Access denied" });
-    }
-
-      const post = await storage.sharePostToGroup({
-        groupId,
-        plantGreetingId,
-        approvalStatus: "pending",
-        sharedGlobally: false,
-        moderatedBy: null,
-        moderatedAt: null
-      });
+    const post = await storage.createGroupPost({
+      groupId: group.id,
+      authorId: userId,
+      title,
+      body
+    });
 
     res.status(201).json(post);
   } catch (error) {
-    console.error("Error sharing post to group:", error);
-    res.status(500).json({ error: "Failed to share post" });
+    console.error("Error creating post:", error);
+    res.status(500).json({ error: "Failed to create post" });
   }
 });
 
 // Get group posts
 router.get("/:id/posts", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.id);
-    const status = req.query.status as string;
+    const userId = req.session.userId!;
+    const identifier = req.params.id;
     
-    if (isNaN(groupId)) {
-      return res.status(400).json({ error: "Invalid request" });
+    // Try to get by ID first, then by slug
+    let group = await storage.getGroupById(identifier);
+    if (!group) {
+      group = await storage.getGroupBySlug(identifier);
+    }
+    
+    if (!group) {
+      return res.status(404).json({ error: "Group not found" });
     }
 
     // Check if user is a member
-    const isMember = await storage.isMember(groupId, userId);
+    const isMember = await storage.isMember(group.id, userId);
     if (!isMember) {
       return res.status(403).json({ error: "Access denied" });
     }
 
-    const posts = await storage.getGroupPosts(groupId, status);
+    const posts = await storage.getGroupPosts(group.id);
     res.json(posts);
   } catch (error) {
     console.error("Error fetching group posts:", error);
@@ -299,99 +289,41 @@ router.get("/:id/posts", requireAuth, async (req, res) => {
   }
 });
 
-// Moderate group post
-router.put("/:groupId/posts/:postId/moderate", requireAuth, async (req, res) => {
-  try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.groupId);
-    const postId = parseInt(req.params.postId);
-    const { status } = req.body;
-
-    if (isNaN(groupId) || isNaN(postId)) {
-      return res.status(400).json({ error: "Invalid request" });
-    }
-
-    if (!status || !["approved", "rejected"].includes(status)) {
-      return res.status(400).json({ error: "Invalid status" });
-    }
-
-    // Check if user is a leader
-    const memberships = await storage.getGroupMembers(groupId);
-    const userMembership = memberships.find(m => m.userId === userId);
-    if (!userMembership || userMembership.role !== "leader") {
-      return res.status(403).json({ error: "Access denied" });
-    }
-
-    const post = await storage.moderateGroupPost(postId, status, userId);
-    res.json(post);
-  } catch (error) {
-    console.error("Error moderating post:", error);
-    res.status(500).json({ error: "Failed to moderate post" });
-  }
-});
-
-// Get pending posts for moderation
-router.get("/:id/posts/pending", requireAuth, async (req, res) => {
-  try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.id);
-    
-    if (isNaN(groupId)) {
-      return res.status(400).json({ error: "Invalid request" });
-    }
-
-    // Check if user is a leader
-    const memberships = await storage.getGroupMembers(groupId);
-    const userMembership = memberships.find(m => m.userId === userId);
-    if (!userMembership || userMembership.role !== "leader") {
-      return res.status(403).json({ error: "Access denied" });
-    }
-
-    const posts = await storage.getPostsAwaitingModeration(groupId);
-    res.json(posts);
-  } catch (error) {
-    console.error("Error fetching pending posts:", error);
-    res.status(500).json({ error: "Failed to fetch pending posts" });
-  }
-});
-
 // Update member role
 router.put("/:groupId/members/:memberId/role", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.groupId);
-    const memberId = parseInt(req.params.memberId);
+    const userId = req.session.userId!;
+    const groupIdentifier = req.params.groupId;
+    const memberId = req.params.memberId;
     const { role } = req.body;
 
-    if (isNaN(groupId) || isNaN(memberId)) {
-      return res.status(400).json({ error: "Invalid request" });
+    if (!role || !["OWNER", "MODERATOR", "MEMBER"].includes(role)) {
+      return res.status(400).json({ error: "Invalid role. Must be OWNER, MODERATOR, or MEMBER" });
     }
 
-    if (!role || !["member", "leader"].includes(role)) {
-      return res.status(400).json({ error: "Invalid role" });
+    // Get group by ID or slug
+    let group = await storage.getGroupById(groupIdentifier);
+    if (!group) {
+      group = await storage.getGroupBySlug(groupIdentifier);
     }
-
-    // Check if user is the creator or a leader
-    const group = await storage.getGroupById(groupId);
+    
     if (!group) {
       return res.status(404).json({ error: "Group not found" });
     }
 
-    if (group.createdBy !== userId) {
-      const memberships = await storage.getGroupMembers(groupId);
-      const userMembership = memberships.find(m => m.userId === userId);
-      if (!userMembership || userMembership.role !== "leader") {
-        return res.status(403).json({ error: "Access denied" });
-      }
+    // Check if user is OWNER or MODERATOR
+    const members = await storage.getGroupMembers(group.id);
+    const userMembership = members.find(m => m.userId === userId);
+    if (!userMembership || (userMembership.role !== "OWNER" && userMembership.role !== "MODERATOR")) {
+      return res.status(403).json({ error: "Access denied" });
     }
 
-    const memberships = await storage.getGroupMembers(groupId);
-    const targetMembership = memberships.find(m => m.userId === memberId);
+    const targetMembership = members.find(m => m.id === memberId);
     if (!targetMembership) {
       return res.status(404).json({ error: "Member not found" });
     }
 
-    const updatedMembership = await storage.updateMembershipRole(targetMembership.id, role);
+    const updatedMembership = await storage.updateMembershipRole(memberId, role as any);
     res.json(updatedMembership);
   } catch (error) {
     console.error("Error updating member role:", error);
@@ -402,29 +334,33 @@ router.put("/:groupId/members/:memberId/role", requireAuth, async (req, res) => 
 // Remove member from group
 router.delete("/:groupId/members/:memberId/remove", requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId!; // requireAuth middleware ensures this exists
-    const groupId = parseInt(req.params.groupId);
-    const memberId = parseInt(req.params.memberId);
+    const userId = req.session.userId!;
+    const groupIdentifier = req.params.groupId;
+    const memberId = req.params.memberId;
 
-    if (isNaN(groupId) || isNaN(memberId)) {
-      return res.status(400).json({ error: "Invalid request" });
+    // Get group by ID or slug
+    let group = await storage.getGroupById(groupIdentifier);
+    if (!group) {
+      group = await storage.getGroupBySlug(groupIdentifier);
     }
-
-    // Check if user is the creator or a leader
-    const group = await storage.getGroupById(groupId);
+    
     if (!group) {
       return res.status(404).json({ error: "Group not found" });
     }
 
-    if (group.createdBy !== userId) {
-      const memberships = await storage.getGroupMembers(groupId);
-      const userMembership = memberships.find(m => m.userId === userId);
-      if (!userMembership || userMembership.role !== "leader") {
-        return res.status(403).json({ error: "Access denied" });
-      }
+    // Check if user is OWNER or MODERATOR
+    const members = await storage.getGroupMembers(group.id);
+    const userMembership = members.find(m => m.userId === userId);
+    if (!userMembership || (userMembership.role !== "OWNER" && userMembership.role !== "MODERATOR")) {
+      return res.status(403).json({ error: "Access denied" });
     }
 
-    await storage.leaveGroup(groupId, memberId);
+    const targetMembership = members.find(m => m.id === memberId);
+    if (!targetMembership) {
+      return res.status(404).json({ error: "Member not found" });
+    }
+
+    await storage.leaveGroup(group.id, targetMembership.userId);
     res.json({ success: true });
   } catch (error) {
     console.error("Error removing member:", error);

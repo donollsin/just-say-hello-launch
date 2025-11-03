@@ -462,6 +462,7 @@ export default function CreatorDashboard() {
   const [showCsvUpload, setShowCsvUpload] = useState(false);
   const [showContactsTable, setShowContactsTable] = useState(false);
   const [showAddGuestDialog, setShowAddGuestDialog] = useState(false);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   
   // Email functionality state
   const [selectedGuest, setSelectedGuest] = useState<any>(null);
@@ -1614,8 +1615,19 @@ export default function CreatorDashboard() {
 
                   {/* Contact Segments */}
                   <div>
-                    <h3 className="text-lg font-semibold text-forest mb-4">Contact Segments</h3>
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-lg font-semibold text-forest">Contact Segments</h3>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => window.open('/contact-import', '_blank')}
+                        className="border-forest text-forest hover:bg-forest/10"
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        Add Contacts
+                      </Button>
+                    </div>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
                       {/* All Imported Contacts */}
                       <Card className="border-forest/20">
                         <CardContent className="p-4">
@@ -1643,21 +1655,26 @@ export default function CreatorDashboard() {
                       {communitySegments?.contactsByTag && Object.entries(communitySegments.contactsByTag).length > 0 ? 
                         Object.entries(communitySegments.contactsByTag).map(([tag, count]) => (
                           <Card key={tag} className="border-forest/20">
-                            <CardContent className="p-4">
-                              <div className="flex items-center justify-between mb-3">
-                                <h4 className="font-medium text-forest flex items-center gap-2">
+                            <CardContent className="p-3">
+                              <div className="flex items-center justify-between mb-2">
+                                <h4 className="font-medium text-forest flex items-center gap-2 text-sm">
                                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                                   {tag}
                                 </h4>
-                                <Badge variant="secondary" className="bg-green-100 text-green-800">
-                                  {count} contacts
+                                <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">
+                                  {count}
                                 </Badge>
                               </div>
-                              <p className="text-sm text-forest/60 mb-3">
-                                Contacts tagged "{tag}" for targeted outreach
-                              </p>
-                              <Button variant="outline" size="sm" className="w-full border-forest text-forest hover:bg-forest/10">
-                                View Tagged Contacts
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="w-full border-forest text-forest hover:bg-forest/10 text-xs"
+                                onClick={() => {
+                                  setSelectedTag(selectedTag === tag ? null : tag);
+                                  setShowContactsTable(true);
+                                }}
+                              >
+                                {selectedTag === tag ? 'Hide' : 'View'} Contacts
                               </Button>
                             </CardContent>
                           </Card>
@@ -1682,10 +1699,23 @@ export default function CreatorDashboard() {
                     <div className="mt-8">
                       <Card>
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <Users className="w-5 h-5" />
-                            All Contacts ({contacts.length})
-                          </CardTitle>
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="flex items-center gap-2">
+                              <Users className="w-5 h-5" />
+                              {selectedTag ? `Contacts tagged "${selectedTag}"` : 'All Contacts'} 
+                              ({selectedTag ? contacts.filter(c => c.tags?.includes(selectedTag)).length : contacts.length})
+                            </CardTitle>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => {
+                                queryClient.invalidateQueries({ queryKey: ['/api/contacts'] });
+                              }}
+                              className="text-xs"
+                            >
+                              Refresh
+                            </Button>
+                          </div>
                         </CardHeader>
                         <CardContent>
                           {contactsLoading ? (
@@ -1710,7 +1740,7 @@ export default function CreatorDashboard() {
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                  {contacts.map((contact) => (
+                                  {(selectedTag ? contacts.filter(c => c.tags?.includes(selectedTag)) : contacts).map((contact) => (
                                     <TableRow key={contact.id}>
                                       <TableCell className="font-medium">
                                         {contact.name || 'No name'}
