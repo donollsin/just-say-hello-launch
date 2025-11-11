@@ -217,29 +217,42 @@ A contact is eligible for follow-up when **ALL** conditions are met:
 - ✅ `followUpCount < maxFollowUps`
 - ✅ Days since `lastEmailSentAt` >= `followUpDelayDays`
 
+## Inbound Email Webhook (Implemented)
+
+The webhook endpoint for automatic reply tracking is now implemented:
+
+**Endpoint:** `POST /api/campaigns/webhook/inbound`
+
+**Configuration in Resend Dashboard:**
+1. Go to your Resend dashboard
+2. Navigate to Webhooks or Inbound Email settings
+3. Add webhook URL: `https://yourdomain.com/api/campaigns/webhook/inbound`
+4. Select events to receive (likely "email.received" or similar)
+5. Copy the webhook secret if provided (for future signature verification)
+
+**What it does:**
+- Receives inbound email events from Resend
+- Extracts the sender's email address from the webhook payload
+- Finds the matching contact in your database
+- Updates `lastRepliedAt` and sets `campaignStage` to 'replied'
+- Automatically stops follow-up emails for that contact
+- Logs reply preview in contact notes
+
+**Payload Format:**
+The webhook handler supports multiple payload format variations. Common field names checked:
+- `from.email`, `from.address`, `from_email`, `from`, `sender.email`, `sender`
+- `subject`, `message_id`, `created_at`, `timestamp`, `date`
+- `text`, `body.text`, `html`, `body.html`
+
+**Note:** The exact payload structure depends on Resend's implementation. The handler logs the full payload for debugging. Adjust field extraction if needed based on actual Resend webhook payloads.
+
+**Signature Verification:**
+Currently not implemented. Once Resend provides documentation on webhook signature verification, add:
+1. `RESEND_WEBHOOK_SECRET` environment variable
+2. Signature verification logic in the webhook handler
+3. Switch middleware to `express.raw()` for raw body access
+
 ## Future Enhancements
-
-### When Resend Incoming Email Launches
-
-Add webhook endpoint for automatic reply tracking:
-
-```typescript
-app.post('/api/campaigns/webhook/reply', async (req, res) => {
-  const { from_email } = req.body;
-  
-  // Find contact by email
-  const contact = await storage.getContactByEmail(from_email);
-  
-  if (contact) {
-    await storage.updateContact(contact.id, {
-      lastRepliedAt: new Date(),
-      campaignStage: 'replied',
-    });
-  }
-  
-  res.json({ success: true });
-});
-```
 
 ### Additional Features
 

@@ -73,6 +73,7 @@ import {
   fallbackPodcastEpisodes 
 } from "@/data/fallback-data";
 import { CsvUpload } from "@/components/csv-upload";
+import { AddContactForm } from "@/components/add-contact-form";
 
 interface PodcastGuest {
   id: number;
@@ -460,9 +461,13 @@ export default function CreatorDashboard() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [showCampaignComposer, setShowCampaignComposer] = useState(false);
   const [showCsvUpload, setShowCsvUpload] = useState(false);
+  const [showAddContactForm, setShowAddContactForm] = useState(false);
   const [showContactsTable, setShowContactsTable] = useState(false);
   const [showAddGuestDialog, setShowAddGuestDialog] = useState(false);
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [selectedContactForEmail, setSelectedContactForEmail] = useState<any>(null);
+  const [contactEmailSubject, setContactEmailSubject] = useState("");
+  const [contactEmailMessage, setContactEmailMessage] = useState("");
+  const [contactSearchTerm, setContactSearchTerm] = useState("");
   
   // Email functionality state
   const [selectedGuest, setSelectedGuest] = useState<any>(null);
@@ -690,6 +695,33 @@ export default function CreatorDashboard() {
       interviewDate: interviewDetails.date,
       interviewTime: interviewDetails.time,
       zoomLink: interviewDetails.zoomLink
+    });
+  };
+
+  // Send email to contact
+  const sendContactEmail = useMutation({
+    mutationFn: async ({ contactId, subject, personalizedMessage }: { contactId: number, subject: string, personalizedMessage: string }) => {
+      return apiRequest(`/api/campaigns/send-invite`, 'POST', { contactId, subject, personalizedMessage });
+    },
+    onSuccess: () => {
+      toast({ title: "✅ Email Sent!", description: "Your email has been sent successfully." });
+      queryClient.invalidateQueries({ queryKey: ['/api/contacts'] });
+      setSelectedContactForEmail(null);
+      setContactEmailSubject("");
+      setContactEmailMessage("");
+    },
+    onError: (error: any) => {
+      toast({ title: "❌ Email Failed", description: error?.message || "Failed to send email" });
+    }
+  });
+
+  const handleSendContactEmail = () => {
+    if (!selectedContactForEmail || !contactEmailSubject.trim() || !contactEmailMessage.trim()) return;
+    
+    sendContactEmail.mutate({
+      contactId: selectedContactForEmail.id,
+      subject: contactEmailSubject,
+      personalizedMessage: contactEmailMessage
     });
   };
 
@@ -1276,18 +1308,41 @@ export default function CreatorDashboard() {
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="text-lg font-semibold text-forest">Contact Management</h3>
-                      {!showCsvUpload && (
-                        <Button 
-                          onClick={() => setShowCsvUpload(true)}
-                          variant="outline"
-                          className="border-forest text-forest hover:bg-forest/10"
-                          data-testid="button-import-contacts"
-                        >
-                          <Plus className="w-4 h-4 mr-2" />
-                          Import Contacts
-                        </Button>
+                      {!showCsvUpload && !showAddContactForm && (
+                        <div className="flex gap-2">
+                          <Button 
+                            onClick={() => setShowAddContactForm(true)}
+                            variant="outline"
+                            className="border-forest text-forest hover:bg-forest/10"
+                            data-testid="button-add-contact"
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add Contact
+                          </Button>
+                          <Button 
+                            onClick={() => setShowCsvUpload(true)}
+                            variant="outline"
+                            className="border-forest text-forest hover:bg-forest/10"
+                            data-testid="button-import-contacts"
+                          >
+                            <Upload className="w-4 h-4 mr-2" />
+                            Import Contacts
+                          </Button>
+                        </div>
                       )}
                     </div>
+
+                    {showAddContactForm && (
+                      <div className="mb-6">
+                        <AddContactForm 
+                          onSuccess={() => {
+                            setShowAddContactForm(false);
+                            queryClient.invalidateQueries({ queryKey: ['/api/email-segments-extended'] });
+                          }}
+                          onCancel={() => setShowAddContactForm(false)}
+                        />
+                      </div>
+                    )}
 
                     {showCsvUpload && (
                       <div className="mb-6">
@@ -1566,18 +1621,41 @@ export default function CreatorDashboard() {
                   {/* Contact Import Section */}
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-forest">Import Business Contacts</h3>
-                      {!showCsvUpload && (
-                        <Button 
-                          onClick={() => setShowCsvUpload(true)}
-                          className="bg-forest hover:bg-forest/90 text-white"
-                          data-testid="button-import-contacts"
-                        >
-                          <Upload className="w-4 h-4 mr-2" />
-                          Import CSV File
-                        </Button>
+                      <h3 className="text-lg font-semibold text-forest">Contact Management</h3>
+                      {!showCsvUpload && !showAddContactForm && (
+                        <div className="flex gap-2">
+                          <Button 
+                            onClick={() => setShowAddContactForm(true)}
+                            variant="outline"
+                            className="border-forest text-forest hover:bg-forest/10"
+                            data-testid="button-add-contact"
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add Contact
+                          </Button>
+                          <Button 
+                            onClick={() => setShowCsvUpload(true)}
+                            className="bg-forest hover:bg-forest/90 text-white"
+                            data-testid="button-import-contacts"
+                          >
+                            <Upload className="w-4 h-4 mr-2" />
+                            Import CSV File
+                          </Button>
+                        </div>
                       )}
                     </div>
+
+                    {showAddContactForm && (
+                      <div className="mb-6">
+                        <AddContactForm 
+                          onSuccess={() => {
+                            setShowAddContactForm(false);
+                            queryClient.invalidateQueries({ queryKey: ['/api/email-segments-extended'] });
+                          }}
+                          onCancel={() => setShowAddContactForm(false)}
+                        />
+                      </div>
+                    )}
 
                     {showCsvUpload && (
                       <div className="mb-6">
@@ -1615,19 +1693,8 @@ export default function CreatorDashboard() {
 
                   {/* Contact Segments */}
                   <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-forest">Contact Segments</h3>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => window.open('/contact-import', '_blank')}
-                        className="border-forest text-forest hover:bg-forest/10"
-                      >
-                        <Upload className="w-4 h-4 mr-2" />
-                        Add Contacts
-                      </Button>
-                    </div>
-                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <h3 className="text-lg font-semibold text-forest mb-4">Contact Segments</h3>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {/* All Imported Contacts */}
                       <Card className="border-forest/20">
                         <CardContent className="p-4">
@@ -1655,26 +1722,21 @@ export default function CreatorDashboard() {
                       {communitySegments?.contactsByTag && Object.entries(communitySegments.contactsByTag).length > 0 ? 
                         Object.entries(communitySegments.contactsByTag).map(([tag, count]) => (
                           <Card key={tag} className="border-forest/20">
-                            <CardContent className="p-3">
-                              <div className="flex items-center justify-between mb-2">
-                                <h4 className="font-medium text-forest flex items-center gap-2 text-sm">
+                            <CardContent className="p-4">
+                              <div className="flex items-center justify-between mb-3">
+                                <h4 className="font-medium text-forest flex items-center gap-2">
                                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                                   {tag}
                                 </h4>
-                                <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">
-                                  {count}
+                                <Badge variant="secondary" className="bg-green-100 text-green-800">
+                                  {count} contacts
                                 </Badge>
                               </div>
-                              <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className="w-full border-forest text-forest hover:bg-forest/10 text-xs"
-                                onClick={() => {
-                                  setSelectedTag(selectedTag === tag ? null : tag);
-                                  setShowContactsTable(true);
-                                }}
-                              >
-                                {selectedTag === tag ? 'Hide' : 'View'} Contacts
+                              <p className="text-sm text-forest/60 mb-3">
+                                Contacts tagged "{tag}" for targeted outreach
+                              </p>
+                              <Button variant="outline" size="sm" className="w-full border-forest text-forest hover:bg-forest/10">
+                                View Tagged Contacts
                               </Button>
                             </CardContent>
                           </Card>
@@ -1702,19 +1764,30 @@ export default function CreatorDashboard() {
                           <div className="flex items-center justify-between">
                             <CardTitle className="flex items-center gap-2">
                               <Users className="w-5 h-5" />
-                              {selectedTag ? `Contacts tagged "${selectedTag}"` : 'All Contacts'} 
-                              ({selectedTag ? contacts.filter(c => c.tags?.includes(selectedTag)).length : contacts.length})
+                              All Contacts ({contacts.length})
                             </CardTitle>
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => {
-                                queryClient.invalidateQueries({ queryKey: ['/api/contacts'] });
-                              }}
-                              className="text-xs"
-                            >
-                              Refresh
-                            </Button>
+                            <div className="flex items-center gap-2 w-full max-w-md">
+                              <div className="relative flex-1">
+                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-forest/60 w-4 h-4" />
+                                <Input
+                                  type="text"
+                                  placeholder="Search by email or name..."
+                                  value={contactSearchTerm}
+                                  onChange={(e) => setContactSearchTerm(e.target.value)}
+                                  className="pl-10 border-forest/20 focus:border-forest"
+                                />
+                              </div>
+                              {contactSearchTerm && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setContactSearchTerm("")}
+                                  className="text-forest/60 hover:text-forest"
+                                >
+                                  Clear
+                                </Button>
+                              )}
+                            </div>
                           </div>
                         </CardHeader>
                         <CardContent>
@@ -1726,21 +1799,37 @@ export default function CreatorDashboard() {
                             <div className="text-center py-8 text-forest/60">
                               No contacts imported yet. Use the CSV upload to import contacts.
                             </div>
-                          ) : (
-                            <div className="overflow-x-auto">
-                              <Table>
-                                <TableHeader>
-                                  <TableRow>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead>Email</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Tags</TableHead>
-                                    <TableHead>Source</TableHead>
-                                    <TableHead>Created</TableHead>
-                                  </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                  {(selectedTag ? contacts.filter(c => c.tags?.includes(selectedTag)) : contacts).map((contact) => (
+                          ) : (() => {
+                            // Filter contacts based on search term
+                            const filteredContacts = contactSearchTerm
+                              ? contacts.filter((contact) => {
+                                  const searchLower = contactSearchTerm.toLowerCase();
+                                  const emailMatch = contact.email?.toLowerCase().includes(searchLower);
+                                  const nameMatch = contact.name?.toLowerCase().includes(searchLower);
+                                  return emailMatch || nameMatch;
+                                })
+                              : contacts;
+
+                            return filteredContacts.length === 0 ? (
+                              <div className="text-center py-8 text-forest/60">
+                                No contacts found matching "{contactSearchTerm}"
+                              </div>
+                            ) : (
+                              <div className="overflow-x-auto">
+                                <Table>
+                                  <TableHeader>
+                                    <TableRow>
+                                      <TableHead>Name</TableHead>
+                                      <TableHead>Email</TableHead>
+                                      <TableHead>Status</TableHead>
+                                      <TableHead>Tags</TableHead>
+                                      <TableHead>Source</TableHead>
+                                      <TableHead>Created</TableHead>
+                                      <TableHead className="text-right sticky right-0 bg-white">Actions</TableHead>
+                                    </TableRow>
+                                  </TableHeader>
+                                  <TableBody>
+                                    {filteredContacts.map((contact) => (
                                     <TableRow key={contact.id}>
                                       <TableCell className="font-medium">
                                         {contact.name || 'No name'}
@@ -1767,12 +1856,34 @@ export default function CreatorDashboard() {
                                       <TableCell>
                                         {new Date(contact.createdAt).toLocaleDateString()}
                                       </TableCell>
+                                      <TableCell className="text-right sticky right-0 bg-white">
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() => {
+                                            setSelectedContactForEmail(contact);
+                                            setContactEmailSubject("Collaboration Opportunity - EarthSong Movement");
+                                            setContactEmailMessage("");
+                                          }}
+                                          disabled={contact.status !== 'subscribed' || contact.isArchived}
+                                          className="border-forest text-forest hover:bg-forest/10 whitespace-nowrap"
+                                        >
+                                          <Send className="w-4 h-4 mr-1" />
+                                          Send Email
+                                        </Button>
+                                      </TableCell>
                                     </TableRow>
-                                  ))}
-                                </TableBody>
-                              </Table>
-                            </div>
-                          )}
+                                    ))}
+                                  </TableBody>
+                                </Table>
+                                {contactSearchTerm && (
+                                  <div className="mt-4 text-sm text-forest/60 text-center">
+                                    Showing {filteredContacts.length} of {contacts.length} contacts
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </CardContent>
                       </Card>
                     </div>
@@ -1783,6 +1894,59 @@ export default function CreatorDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Send Email Dialog */}
+      <Dialog open={!!selectedContactForEmail} onOpenChange={(open) => !open && setSelectedContactForEmail(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Send Email to {selectedContactForEmail?.name || selectedContactForEmail?.email}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="email-subject">Subject</Label>
+              <Input
+                id="email-subject"
+                value={contactEmailSubject}
+                onChange={(e) => setContactEmailSubject(e.target.value)}
+                placeholder="Email subject"
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="email-message">Personalized Message</Label>
+              <Textarea
+                id="email-message"
+                value={contactEmailMessage}
+                onChange={(e) => setContactEmailMessage(e.target.value)}
+                placeholder="Write your personalized message here..."
+                className="mt-1 min-h-[200px]"
+              />
+              <p className="text-sm text-muted-foreground mt-1">
+                This will be included in a professional email template with your name and reply-to address.
+              </p>
+            </div>
+            <div className="flex justify-end space-x-2">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSelectedContactForEmail(null);
+                  setContactEmailSubject("");
+                  setContactEmailMessage("");
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSendContactEmail}
+                disabled={!contactEmailSubject.trim() || !contactEmailMessage.trim() || sendContactEmail.isPending}
+                className="bg-forest hover:bg-forest/90 text-white"
+              >
+                {sendContactEmail.isPending ? "Sending..." : "Send Email"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

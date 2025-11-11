@@ -116,7 +116,7 @@ export class CampaignManager {
  */
 export const defaultCampaignConfig: CampaignConfig = {
   senderName: 'Don Richards',
-  replyToEmail: 'donollsin@gmail.com',
+  replyToEmail: 'don@earthsong.app',
   followUpDelayDays: 3,
   maxFollowUps: 2,
 };

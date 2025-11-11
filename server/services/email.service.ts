@@ -26,7 +26,7 @@ export interface EmailTemplate {
 
 export class EmailService {
   private defaultFrom = 'EarthSong Movement <hello@earthsong.app>';
-  private defaultReplyTo = 'donollsin@gmail.com';
+  private defaultReplyTo = 'Don <don@earthsong.app>';
 
   async sendEmail(template: EmailTemplate): Promise<boolean> {
     if (!resend) {

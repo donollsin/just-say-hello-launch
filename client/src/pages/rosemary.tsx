@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useInfluencer } from "@/hooks/useInfluencer";
 import { NotificationManager } from "@/lib/notifications";
 import { useState } from "react";
-import logoImagePath from "@assets/8BB99201-C740-4D17-8E5E-41A188A7D656 2.png";
+import logoImagePath from "@assets/3D2E50FB-F698-4997-BBD7-63B18D1C8CAE_1751072689329.png";
 
 export default function Rosemary() {
   const influencerConfig = useInfluencer();

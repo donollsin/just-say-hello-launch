@@ -1,131 +1,191 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import { queryClient } from "@/lib/queryClient";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { X } from "lucide-react";
 
-export function AddContactForm() {
-  const [formData, setFormData] = useState({
-    email: '',
-    firstName: '',
-    lastName: '',
-    tags: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+interface AddContactFormProps {
+  onSuccess?: () => void;
+  onCancel?: () => void;
+}
+
+export function AddContactForm({ onSuccess, onCancel }: AddContactFormProps) {
   const { toast } = useToast();
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [tags, setTags] = useState("");
+  const [notes, setNotes] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    
-    try {
-      const response = await apiRequest('/api/contacts/import', 'POST', {
-        contacts: [{
-          email: formData.email,
-          firstName: formData.firstName || undefined,
-          lastName: formData.lastName || undefined,
-          tags: formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag)
-        }],
-        fileName: 'manual-add',
-        tags: ['manual']
-      });
-      
+  const addContactMutation = useMutation({
+    mutationFn: async (data: { email: string; name?: string; tags?: string[]; notes?: string }) => {
+      return apiRequest('/api/contacts', 'POST', data);
+    },
+    onSuccess: (data: any) => {
+      const wasUpdated = data?.wasUpdated;
       toast({
-        title: "Contact added successfully!",
-        description: `${formData.email} has been added to your contact list.`,
+        title: wasUpdated ? "Contact updated successfully!" : "Contact added successfully!",
+        description: wasUpdated 
+          ? `${email} has been updated in your contacts.`
+          : `${email} has been added to your contacts.`,
       });
+      queryClient.invalidateQueries({ queryKey: ['/api/contacts'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/email-segments-extended'] });
       
       // Reset form
-      setFormData({ email: '', firstName: '', lastName: '', tags: '' });
+      setEmail("");
+      setName("");
+      setTags("");
+      setNotes("");
       
-      // Refresh contact lists
-      queryClient.invalidateQueries({ queryKey: ['/api/contacts'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/contacts/import-stats'] });
+      onSuccess?.();
+    },
+    onError: (error: any) => {
+      const errorMessage = error?.message || 
+        (error?.response?.data?.error) || 
+        "Please check the email address and try again.";
       
-    } catch (error: any) {
       toast({
-        title: "Failed to add contact",
-        description: error.message || "Please try again.",
+        title: error?.response?.status === 409 ? "Contact updated" : "Failed to add contact",
+        description: error?.response?.status === 409 
+          ? `${email} already exists. Contact information has been updated.`
+          : errorMessage,
+        variant: error?.response?.status === 409 ? "default" : "destructive",
+      });
+      
+      // If it was actually updated successfully, treat as success
+      if (error?.response?.status === 409) {
+        queryClient.invalidateQueries({ queryKey: ['/api/contacts'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/email-segments-extended'] });
+        setEmail("");
+        setName("");
+        setTags("");
+        setNotes("");
+        onSuccess?.();
+      }
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!email.trim()) {
+      toast({
+        title: "Email required",
+        description: "Please enter an email address.",
         variant: "destructive",
       });
-    } finally {
-      setIsSubmitting(false);
+      return;
     }
+
+    // Parse tags from comma-separated string
+    const tagsArray = tags
+      .split(',')
+      .map(tag => tag.trim())
+      .filter(tag => tag.length > 0);
+
+    addContactMutation.mutate({
+      email: email.trim(),
+      name: name.trim() || undefined,
+      tags: tagsArray.length > 0 ? tagsArray : undefined,
+      notes: notes.trim() || undefined,
+    });
   };
 
   return (
-    <Card className="w-full max-w-md">
+    <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <span>➕</span>
-          Add Single Contact
-        </CardTitle>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>Add Single Contact</CardTitle>
+            <CardDescription>Manually add a contact to your list</CardDescription>
+          </div>
+          {onCancel && (
+            <Button variant="ghost" size="sm" onClick={onCancel}>
+              <X className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="email">Email *</Label>
+            <Label htmlFor="email">Email Address *</Label>
             <Input
               id="email"
               type="email"
-              required
-              value={formData.email}
-              onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
               placeholder="contact@example.com"
-              className="mt-1"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              disabled={addContactMutation.isPending}
             />
           </div>
-          
+
           <div>
-            <Label htmlFor="firstName">First Name</Label>
+            <Label htmlFor="name">Name</Label>
             <Input
-              id="firstName"
-              value={formData.firstName}
-              onChange={(e) => setFormData(prev => ({ ...prev, firstName: e.target.value }))}
-              placeholder="John"
-              className="mt-1"
+              id="name"
+              type="text"
+              placeholder="Contact name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={addContactMutation.isPending}
             />
           </div>
-          
-          <div>
-            <Label htmlFor="lastName">Last Name</Label>
-            <Input
-              id="lastName"
-              value={formData.lastName}
-              onChange={(e) => setFormData(prev => ({ ...prev, lastName: e.target.value }))}
-              placeholder="Doe"
-              className="mt-1"
-            />
-          </div>
-          
+
           <div>
             <Label htmlFor="tags">Tags</Label>
             <Input
               id="tags"
-              value={formData.tags}
-              onChange={(e) => setFormData(prev => ({ ...prev, tags: e.target.value }))}
-              placeholder="plant-lover, newsletter, gardener"
-              className="mt-1"
+              type="text"
+              placeholder="newsletter, collaborator (comma-separated)"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              disabled={addContactMutation.isPending}
             />
             <p className="text-sm text-gray-500 mt-1">
               Separate multiple tags with commas
             </p>
           </div>
-          
-          <Button type="submit" disabled={isSubmitting} className="w-full">
-            {isSubmitting ? 'Adding...' : 'Add Contact'}
-          </Button>
+
+          <div>
+            <Label htmlFor="notes">Notes</Label>
+            <Textarea
+              id="notes"
+              placeholder="Additional notes about this contact..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              disabled={addContactMutation.isPending}
+              rows={3}
+            />
+          </div>
+
+          <div className="flex justify-end space-x-2 pt-2">
+            {onCancel && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onCancel}
+                disabled={addContactMutation.isPending}
+              >
+                Cancel
+              </Button>
+            )}
+            <Button
+              type="submit"
+              disabled={addContactMutation.isPending || !email.trim()}
+              className="bg-forest hover:bg-forest/90 text-white"
+            >
+              {addContactMutation.isPending ? "Adding..." : "Add Contact"}
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>
   );
 }
-
-
-
-
-
-

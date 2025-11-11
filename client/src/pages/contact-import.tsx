@@ -7,7 +7,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { NavigationHeader } from "@/components/navigation-header";
 import { CsvUpload } from "@/components/csv-upload";
-import { AddContactForm } from "@/components/add-contact-form";
 import { useAuth } from "@/hooks/useAuth";
 
 interface ImportStats {
@@ -129,21 +128,6 @@ export default function ContactImportPage() {
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Import Section */}
           <div className="space-y-6">
-            {/* Add Single Contact Form */}
-            <div className="flex justify-center">
-              <Card className="w-full max-w-md">
-                <CardHeader>
-                  <CardTitle>➕ Add Single Contact</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-center text-gray-600">
-                    Form is loading... If you don't see the form fields, there may be a JavaScript error.
-                  </p>
-                  <AddContactForm />
-                </CardContent>
-              </Card>
-            </div>
-            
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">

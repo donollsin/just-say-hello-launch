@@ -5,6 +5,7 @@ import helmet from "helmet";
 import cors from "cors";
 import { storage } from "./storage";
 import { requestLogger } from "./middleware/errorHandler.js";
+import { logger } from "./lib/logger.js";
 import { healthzHandler, readyzHandler } from "./routes/health.js";
 import groupsRoutes from "./routes/groups.routes.js";
 import { config } from "./config/index.js";
@@ -2065,15 +2066,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create new contact
+  // Create new contact (or update if email already exists)
   app.post("/api/contacts", async (req, res) => {
     try {
       const validatedData = insertContactSchema.parse(req.body);
-      const contact = await storage.createContact(validatedData);
-      res.json(contact);
-    } catch (error) {
-      console.error("Error creating contact:", error);
-      res.status(400).json({ error: "Invalid contact data" });
+      const normalizedEmail = validatedData.email.toLowerCase();
+      
+      // Check if contact already exists
+      let existing = await storage.getContactByEmail(normalizedEmail);
+      
+      if (existing) {
+        // Update existing contact, merging tags
+        const existingTags = existing.tags || [];
+        const newTags = validatedData.tags || [];
+        const mergedTags = Array.from(new Set([...existingTags, ...newTags]));
+        
+        const contact = await storage.updateContact(existing.id, {
+          name: validatedData.name || existing.name,
+          tags: mergedTags.length > 0 ? mergedTags : undefined,
+          status: validatedData.status || existing.status,
+          notes: validatedData.notes || existing.notes,
+        });
+        res.json({ ...contact, wasUpdated: true });
+      } else {
+        // Create new contact - handle race condition if another request created it
+        try {
+          const contact = await storage.createContact({
+            ...validatedData,
+            email: normalizedEmail
+          });
+          res.json({ ...contact, wasUpdated: false });
+        } catch (createError: any) {
+          // If unique constraint error, contact was created by another request - fetch and update it
+          if (createError.code === 'P2002') {
+            existing = await storage.getContactByEmail(normalizedEmail);
+            if (existing) {
+              const existingTags = existing.tags || [];
+              const newTags = validatedData.tags || [];
+              const mergedTags = Array.from(new Set([...existingTags, ...newTags]));
+              
+              const contact = await storage.updateContact(existing.id, {
+                name: validatedData.name || existing.name,
+                tags: mergedTags.length > 0 ? mergedTags : undefined,
+                status: validatedData.status || existing.status,
+                notes: validatedData.notes || existing.notes,
+              });
+              res.json({ ...contact, wasUpdated: true });
+            } else {
+              throw createError; // Re-throw if we can't find it
+            }
+          } else {
+            throw createError; // Re-throw other errors
+          }
+        }
+      }
+    } catch (error: any) {
+      console.error("Error creating/updating contact:", error);
+      // Provide more specific error message
+      if (error.code === 'P2002') {
+        res.status(409).json({ error: "A contact with this email already exists" });
+      } else {
+        res.status(400).json({ error: error.message || "Invalid contact data" });
+      }
     }
   });
 
@@ -2430,7 +2484,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Mark contact as replied (manual tracking until Resend incoming email)
+  // Mark contact as replied (manual tracking, also available via webhook)
   app.post("/api/campaigns/mark-replied", async (req, res) => {
     try {
       const { contactId } = req.body;
@@ -2474,6 +2528,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Resend Inbound Email Webhook
+  // Receives email replies and updates contact records automatically
+  // Note: When signature verification is added, switch to express.raw() middleware
+  app.post("/api/campaigns/webhook/inbound", async (req, res) => {
+    try {
+      // Log the webhook payload for debugging
+      logger.info('Resend inbound webhook received', { 
+        headers: req.headers,
+        bodyPreview: JSON.stringify(req.body).substring(0, 500)
+      });
+
+      // Parse the webhook payload
+      // Note: Resend's inbound email webhook format may vary
+      // Adjust based on actual Resend documentation
+      // Body should already be parsed by express.json() middleware
+      const payload = req.body;
+      
+      if (!payload || typeof payload !== 'object') {
+        logger.warn('Resend webhook: invalid payload format', { body: req.body });
+        return res.status(400).json({ error: 'Invalid payload format' });
+      }
+
+      // Verify webhook signature if Resend provides it
+      // TODO: Add signature verification once Resend docs are available
+      // const signature = req.headers['resend-signature'] as string;
+      // if (!verifyResendSignature(signature, req.body)) {
+      //   return res.status(401).json({ error: 'Invalid webhook signature' });
+      // }
+
+      // Extract email information from webhook payload
+      // This structure may need adjustment based on Resend's actual payload format
+      // Common field names to check: from, from_email, from.address, sender, etc.
+      const fromEmail = payload.from?.email || 
+                       payload.from?.address || 
+                       payload.from_email || 
+                       payload.from ||
+                       payload.sender?.email ||
+                       payload.sender;
+
+      const subject = payload.subject || '';
+      const messageId = payload.message_id || payload.id || payload.messageId;
+      const timestamp = payload.created_at || payload.timestamp || payload.date || new Date();
+      const textContent = payload.text || payload.body?.text || '';
+      const htmlContent = payload.html || payload.body?.html || '';
+
+      if (!fromEmail) {
+        logger.warn('Resend webhook missing from email', { payload });
+        return res.status(400).json({ error: 'Missing from email' });
+      }
+
+      // Find contact by email
+      const contact = await storage.getContactByEmail(fromEmail);
+
+      if (!contact) {
+        logger.info('Resend webhook: email from unknown contact', { fromEmail, subject });
+        // Still return 200 to acknowledge receipt (don't want Resend to retry)
+        return res.status(200).json({ 
+          success: true, 
+          message: 'Webhook received but contact not found' 
+        });
+      }
+
+      // Update contact record
+      const replyPreview = textContent ? textContent.substring(0, 200) : '(no text content)';
+      await storage.updateContact(contact.id, {
+        lastRepliedAt: new Date(timestamp),
+        campaignStage: 'replied',
+        // Don't reset followUpCount - keep for analytics
+        // Optionally update notes with reply preview
+        notes: contact.notes ? 
+          `${contact.notes}\n\n[Reply ${new Date(timestamp).toISOString()}] ${subject}: ${replyPreview}` :
+          `[Reply ${new Date(timestamp).toISOString()}] ${subject}: ${replyPreview}`
+      });
+
+      logger.info('Contact marked as replied via webhook', {
+        contactId: contact.id,
+        email: fromEmail,
+        subject,
+        messageId,
+      });
+
+      // Return 200 to acknowledge receipt
+      res.status(200).json({ 
+        success: true,
+        contactId: contact.id,
+        email: fromEmail,
+        message: 'Reply tracked successfully'
+      });
+
+    } catch (error) {
+      logger.error('Error processing Resend inbound webhook', { 
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined
+      });
+      
+      // Return 200 to prevent Resend from retrying
+      // Log error for manual investigation
+      res.status(200).json({ 
+        success: false,
+        error: 'Webhook processed but encountered an error'
+      });
+    }
+  });
 
   // Serve attached assets (videos, images, etc.)
   app.use('/attached_assets', express.static('attached_assets'));
