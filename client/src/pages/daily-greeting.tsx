@@ -322,6 +322,32 @@ export default function DailyGreeting() {
     // Save locally first
     addGreeting(greetingData);
 
+    // 1. Build the combined reflection text for Mighty Networks
+    // (plant name + main reflection + optional insight)
+    const reflectionForCommunity = `
+🌿 *Plant Greeting Reflection* 🌿
+
+**Plant:** ${plantNameText}
+
+**What the plant communicated:**  
+${plantCommunication.trim()}
+
+**Other insights:**  
+${optionalInsights.trim() || "(none)"}
+`.trim();
+
+    // 2. If user checked "Share with Community", redirect them to Mighty Networks
+    if (shareWithCommunity === true) {
+      const postUrl = buildMightyNetworksPostUrl(reflectionForCommunity);
+
+      // Save locally so you don't lose anything on redirect
+      localStorage.setItem("earthsong_last_reflection", reflectionForCommunity);
+
+      // Hard redirect into Mighty Networks
+      window.location.href = postUrl;
+      return; // Exit early to prevent normal flow
+    }
+
     // Always call the mutation to trigger the group sharing interface
     createGreetingMutation.mutate(greetingData);
 
@@ -358,7 +384,12 @@ export default function DailyGreeting() {
 
   const canCompleteDay = isReflectionComplete();
 
-
+  // Build Mighty Networks create-post URL
+  const buildMightyNetworksPostUrl = (reflectionText: string) => {
+    const base = "https://the-healing-journey-herbal-mentroship.mn.co/share";
+    const encoded = encodeURIComponent(reflectionText);
+    return `${base}?text=${encoded}`;
+  };
 
   return (
     <div className="min-h-screen bg-natural">
@@ -474,6 +505,16 @@ export default function DailyGreeting() {
                         Would you like to let this reflection join the chorus of voices on the EarthSong map? Every hello strengthens the web of connection.
                       </p>
                     </div>
+                  </div>
+                  
+                  {/* Share with Community Explanation */}
+                  <div className="mt-3 pt-3 border-t border-blue-200/50">
+                    <p className="text-xs font-medium text-forest mb-1">
+                      Share with the Community
+                    </p>
+                    <p className="text-xs text-leaf/70 leading-relaxed">
+                      Your reflection will be copied automatically. When you continue, you'll go to the EarthSong Community to paste and post it. If you're not signed in, Mighty Networks will guide you through a quick login first.
+                    </p>
                   </div>
                   
                   {/* Location Sharing Toggle - only show if sharing with community */}

@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useInfluencer } from "@/hooks/useInfluencer";
 import { NotificationManager } from "@/lib/notifications";
 import { useState } from "react";
-import logoImagePath from "@assets/3D2E50FB-F698-4997-BBD7-63B18D1C8CAE_1751072689329.png";
+import logoImagePath from "@assets/8BB99201-C740-4D17-8E5E-41A188A7D656 2.png";
 
 export default function Rosemary() {
   const influencerConfig = useInfluencer();
@@ -186,15 +186,23 @@ export default function Rosemary() {
           <div className="block space-y-8">
             {/* Logo and Text - Always centered on touch devices */}
             <div className="text-center">
-              <img 
-                src={logoImagePath} 
-                alt="Just Say Hello to a Plant Today" 
-                className="w-64 h-64 mx-auto mb-6 drop-shadow-lg"
-                style={{
-                  mixBlendMode: 'multiply',
-                  filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.15))'
-                }}
-              />
+              <div className="inline-block mb-6" style={{ background: 'transparent' }}>
+                <img 
+                  src={logoImagePath} 
+                  alt="Just Say Hello to a Plant Today" 
+                  className="w-64 h-64"
+                  style={{
+                    filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.15))',
+                    background: 'transparent',
+                    border: 'none',
+                    outline: 'none',
+                    display: 'block',
+                    objectFit: 'contain',
+                    padding: 0,
+                    margin: 0
+                  }}
+                />
+              </div>
               
               <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-green-800 mb-4">
                 Plant Connection Experience

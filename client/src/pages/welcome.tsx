@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import gardenImagePath from "@assets/UBC_Botanical_Gardens.jpeg";
-import logoImagePath from "@assets/3D2E50FB-F698-4997-BBD7-63B18D1C8CAE_1751072689329.png";
+import logoImagePath from "@assets/8BB99201-C740-4D17-8E5E-41A188A7D656 2.png";
 
 export default function Welcome() {
   const [currentStep, setCurrentStep] = useState(0);
@@ -170,11 +170,12 @@ export default function Welcome() {
       description: "",
       content: (
         <div className="text-center space-y-6">
-          <div className="w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80 rounded-full flex items-center justify-center mx-auto overflow-hidden">
+          <div className="w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80 rounded-full flex items-center justify-center mx-auto overflow-hidden bg-transparent">
             <img 
               src={logoImagePath} 
               alt="Earthsong Movement Logo" 
               className="w-full h-full object-cover"
+              style={{ background: 'transparent' }}
             />
           </div>
           

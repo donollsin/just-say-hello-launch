@@ -10,7 +10,7 @@ import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
 import { useAuth } from "@/hooks/useAuth";
 import { NotificationManager } from "@/lib/notifications";
 import { useState } from "react";
-import logoImagePath from "@assets/3D2E50FB-F698-4997-BBD7-63B18D1C8CAE_1751072689329.png";
+import logoImagePath from "@assets/8BB99201-C740-4D17-8E5E-41A188A7D656 2.png";
 
 export default function Home() {
   const membershipStatus = getMembershipStatus();
@@ -142,15 +142,23 @@ export default function Home() {
       <section className="px-4 pt-8 pb-6">
         <div className="w-full max-w-4xl mx-auto">
           <div className="text-center">
-            <img 
-              src={logoImagePath} 
-              alt="Just Say Hello to a Plant Today" 
-              className="w-64 h-64 mx-auto mb-6 drop-shadow-lg"
-              style={{
-                mixBlendMode: 'multiply',
-                filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.15))'
-              }}
-            />
+            <div className="inline-block mb-6" style={{ background: 'transparent' }}>
+              <img 
+                src={logoImagePath} 
+                alt="Just Say Hello to a Plant Today" 
+                className="w-64 h-64"
+                style={{
+                  filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.15))',
+                  background: 'transparent',
+                  border: 'none',
+                  outline: 'none',
+                  display: 'block',
+                  objectFit: 'contain',
+                  padding: 0,
+                  margin: 0
+                }}
+              />
+            </div>
             
             <h1 className="font-nature text-4xl md:text-5xl lg:text-7xl font-bold text-forest mb-2">
               EarthSong Movement
