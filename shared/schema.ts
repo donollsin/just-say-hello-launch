@@ -16,6 +16,7 @@ export const plantGreetings = pgTable("plant_greetings", {
   locationName: text("location_name"),
   isLocationShared: boolean("is_location_shared").default(false),
   isPublic: boolean("is_public").default(true), // All reflections appear on map
+  creatorDisplayName: text("creator_display_name"), // Optional first name for map; if blank show "A plant friend"
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => [
   // Performance indexes for common queries

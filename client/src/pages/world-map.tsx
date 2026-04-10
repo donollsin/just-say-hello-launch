@@ -1,14 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Map, Marker } from "pigeon-maps";
-import { ArrowLeft, MapPin, Leaf, Users, Globe, X, Calendar, MessageCircle, User, Heart, Filter } from "lucide-react";
+import { PlantMapCanvas } from "@/components/plant-map-canvas";
+import { ArrowLeft, MapPin, Leaf, Users, Globe, X, MessageCircle, User, Filter, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLocation, useSearch } from "wouter";
+import { useLocation, useSearch, Link } from "wouter";
+import { MapErrorBoundary } from "@/components/map-error-boundary";
+import { features } from "@/config/features";
 
 interface MapGreeting {
   id: number;
@@ -46,19 +48,46 @@ export default function WorldMap() {
   const [mapZoom, setMapZoom] = useState(2);
   const [selectedGreeting, setSelectedGreeting] = useState<MapGreeting | null>(null);
   const [selectedGroupPost, setSelectedGroupPost] = useState<GroupMapPost | null>(null);
+  const [hoveredMarker, setHoveredMarker] = useState<MapGreeting | GroupMapPost | null>(null);
+  const hoverPreviewTimerRef = useRef<number | null>(null);
+  const [isHoverCapable, setIsHoverCapable] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'individual' | 'groups'>('individual');
+  /** When `features.groups` is false, map stays on individual layer only; group toggle/filter UI is hidden. */
+  const groupsMapUiEnabled = features.groups;
+  const effectiveViewMode: 'individual' | 'groups' = groupsMapUiEnabled ? viewMode : 'individual';
 
   // Parse URL parameters
   const urlParams = new URLSearchParams(search);
   const groupId = urlParams.get('groupId');
   const focusGreetingId = urlParams.get('greetingId');
+  const nextPlant = urlParams.get('nextPlant'); // 2 or 3 - suggest next plant
+  const completed = urlParams.get('completed') === '1'; // Just finished Plant 3
   const isGroupFiltered = !!groupId;
+
+  // When dialog closes, clear greetingId/nextPlant/completed from URL so the popup doesn’t reopen on next visit or Back
+  const handleDialogOpenChange = (open: boolean) => {
+    setIsDialogOpen(open);
+    if (!open && (focusGreetingId || nextPlant || urlParams.get('completed'))) {
+      const keep = new URLSearchParams();
+      if (groupsMapUiEnabled && groupId) keep.set('groupId', groupId);
+      setLocation('/world-map' + (keep.toString() ? `?${keep.toString()}` : ''));
+    }
+  };
+
+  // Drop group map query params when groups UI is off (deep links from old group pages)
+  useEffect(() => {
+    if (groupsMapUiEnabled || !groupId) return;
+    const next = new URLSearchParams(search);
+    next.delete('groupId');
+    const q = next.toString();
+    setLocation('/world-map' + (q ? `?${q}` : ''));
+  }, [groupsMapUiEnabled, groupId, search, setLocation]);
 
   // Fetch group details when groupId is present
   const { data: groupDetails } = useQuery({
     queryKey: ['/api/groups', groupId],
-    enabled: !!groupId,
+    enabled: groupsMapUiEnabled && !!groupId,
     queryFn: async () => {
       if (!groupId) return null;
       const response = await fetch(`/api/groups/${groupId}`, {
@@ -73,30 +102,38 @@ export default function WorldMap() {
 
   // Individual greetings query
   const { data: individualData = [], isLoading: isLoadingIndividual } = useQuery({
-    queryKey: ['/api/map-data'],
-    enabled: viewMode === 'individual',
+    // Keep a dedicated key for full map-marker payload (lat/lng required).
+    queryKey: ['/api/map-data', 'world-map'],
+    enabled: effectiveViewMode === 'individual',
     queryFn: async () => {
       const response = await fetch('/api/map-data');
       if (!response.ok) {
         throw new Error('Failed to fetch map data');
       }
       const rawData = await response.json();
-      // Convert string coordinates to numbers and preserve camelCase fields from server
-      return rawData.map((greeting: any) => ({
-        ...greeting,
-        latitude: parseFloat(greeting.latitude),
-        longitude: parseFloat(greeting.longitude),
-        plantName: greeting.plantName || greeting.plant_name || `Plant ${greeting.plantNumber || greeting.plant_number}`,
-        userName: greeting.userName || greeting.user_name || 'Anonymous',
-        userBio: greeting.userBio || greeting.user_bio
-      })) as MapGreeting[];
+      // Convert and validate; filter out items with invalid coordinates
+      return (Array.isArray(rawData) ? rawData : [])
+        .map((greeting: any) => {
+          const lat = Number(greeting?.latitude);
+          const lng = Number(greeting?.longitude);
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+          return {
+            ...greeting,
+            latitude: lat,
+            longitude: lng,
+            plantName: greeting?.plantName || greeting?.plant_name || `Plant ${greeting?.plantNumber ?? greeting?.plant_number ?? 1}`,
+            userName: greeting?.userName ?? greeting?.user_name ?? 'A plant friend',
+            userBio: greeting?.userBio ?? greeting?.user_bio
+          } as MapGreeting;
+        })
+        .filter((g): g is MapGreeting => g != null);
     }
   });
 
   // Group posts query - use specific group endpoint when groupId is present
   const { data: groupData = [], isLoading: isLoadingGroups } = useQuery({
     queryKey: isGroupFiltered ? ['/api/groups', groupId, 'posts'] : ['/api/group-posts/map'],
-    enabled: viewMode === 'groups',
+    enabled: effectiveViewMode === 'groups',
     queryFn: async () => {
       let response;
       if (isGroupFiltered && groupId) {
@@ -120,7 +157,7 @@ export default function WorldMap() {
         latitude: parseFloat(post.latitude),
         longitude: parseFloat(post.longitude),
         plantName: post.plantName || post.plant_name || `Plant ${post.plantNumber || post.plant_number}`,
-        userName: post.userName || post.user_name || 'Anonymous',
+        userName: post.userName || post.user_name || 'A plant friend',
         groupId: post.groupId || groupId,
         groupName: post.groupName || groupDetails?.name || 'Group',
         groupType: post.groupType || groupDetails?.groupType || 'community',
@@ -128,8 +165,79 @@ export default function WorldMap() {
     }
   });
 
-  const mapData = viewMode === 'individual' ? individualData : groupData;
-  const isLoading = viewMode === 'individual' ? isLoadingIndividual : isLoadingGroups;
+  const mapData = effectiveViewMode === 'individual' ? individualData : groupData;
+  const isLoading = effectiveViewMode === 'individual' ? isLoadingIndividual : isLoadingGroups;
+
+  // Only rows with numeric coords — group/legacy payloads can omit lat/lng and must not reach .toFixed()
+  const mapDataPlottable = useMemo(
+    () =>
+      mapData.filter(
+        (g) => Number.isFinite(Number(g.latitude)) && Number.isFinite(Number(g.longitude))
+      ),
+    [mapData]
+  );
+
+  const mapDataRef = useRef(mapDataPlottable);
+  mapDataRef.current = mapDataPlottable;
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const media = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setIsHoverCapable(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (hoverPreviewTimerRef.current != null) {
+        window.clearTimeout(hoverPreviewTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Offset stacked markers (same lat/lng) so all are visible in a small circle
+  const mapDataWithOffsets = useMemo(() => {
+    const data = mapDataPlottable;
+    const key = (g: { latitude: number; longitude: number; id?: number }) => {
+      const la = Number(g.latitude);
+      const lo = Number(g.longitude);
+      if (!Number.isFinite(la) || !Number.isFinite(lo)) return `invalid-${g.id ?? "x"}`;
+      return `${la.toFixed(5)},${lo.toFixed(5)}`;
+    };
+    const byCoord = new Map<string, typeof data>();
+    for (const g of data) {
+      const k = key(g);
+      if (!byCoord.has(k)) byCoord.set(k, []);
+      byCoord.get(k)!.push(g);
+    }
+    return data.map((g) => {
+      const group = byCoord.get(key(g))!;
+      if (group.length <= 1) return { ...g, displayLat: g.latitude, displayLng: g.longitude };
+      const i = group.indexOf(g);
+      const radius = 0.008; // ~800m spread
+      const angle = (i / group.length) * 2 * Math.PI;
+      const centerLat = g.latitude * (Math.PI / 180);
+      const displayLat = g.latitude + radius * Math.cos(angle);
+      const displayLng = g.longitude + (radius * Math.sin(angle)) / Math.cos(centerLat || 0.0001);
+      return { ...g, displayLat, displayLng };
+    });
+  }, [mapDataPlottable]);
+
+  // Stable key so fit effect doesn’t re-run on every new array reference from React Query
+  const mapDataFitKey = useMemo(
+    () =>
+      mapDataPlottable
+        .map((g) => {
+          const lat = Number(g.latitude);
+          const lng = Number(g.longitude);
+          return `${g.id}:${lat.toFixed(6)}:${lng.toFixed(6)}`;
+        })
+        .sort()
+        .join("|"),
+    [mapDataPlottable]
+  );
 
   // Focus a specific greeting by id if provided in URL
   useEffect(() => {
@@ -137,9 +245,8 @@ export default function WorldMap() {
     const id = parseInt(focusGreetingId);
     if (Number.isNaN(id)) return;
     // Ensure we are in individual view to focus a greeting
-    if (viewMode !== 'individual') {
-      // switch to individual; subsequent effect will run again
-      setViewMode('individual');
+    if (effectiveViewMode !== 'individual') {
+      if (groupsMapUiEnabled) setViewMode('individual');
       return;
     }
     const target = individualData.find((g: any) => g.id === id);
@@ -150,28 +257,42 @@ export default function WorldMap() {
       setMapCenter([Number(target.latitude), Number(target.longitude)]);
       setMapZoom(10);
     }
-  }, [focusGreetingId, individualData, viewMode]);
+  }, [focusGreetingId, individualData, effectiveViewMode, groupsMapUiEnabled]);
 
-  // Get user's location for centering map
+  // Center map and fit all markers when marker set changes (not on every query refetch identity)
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setMapCenter([position.coords.latitude, position.coords.longitude]);
-          setMapZoom(6);
-        },
-        () => {
-          // Fallback to world view if location access denied
-          setMapCenter([20, 0]);
-          setMapZoom(2);
-        }
-      );
+    const data = mapDataRef.current;
+    if (data.length === 0) return;
+    if (data.length === 1) {
+      setMapCenter([data[0].latitude, data[0].longitude]);
+      setMapZoom(8);
+      return;
     }
-  }, []);
+    const lats = data.map((g) => g.latitude);
+    const lngs = data.map((g) => g.longitude);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const centerLat = (minLat + maxLat) / 2;
+    const centerLng = (minLng + maxLng) / 2;
+    const latSpan = maxLat - minLat;
+    const lngSpan = maxLng - minLng;
+    const latFactor = Math.cos((centerLat * Math.PI) / 180) || 0.5;
+    const effectiveSpan = Math.max(latSpan, lngSpan * latFactor, 0.5);
+    const zoom = Math.max(2, Math.min(10, Math.round(10 - Math.log2(effectiveSpan + 0.5))));
+    setMapCenter([centerLat, centerLng]);
+    setMapZoom(zoom);
+  }, [mapDataFitKey]);
 
   const handleMarkerClick = (item: MapGreeting | GroupMapPost) => {
     console.log('Plant marker clicked:', item.plantName, item.userName);
-    if (viewMode === 'individual') {
+    if (hoverPreviewTimerRef.current != null) {
+      window.clearTimeout(hoverPreviewTimerRef.current);
+      hoverPreviewTimerRef.current = null;
+    }
+    setHoveredMarker(null);
+    if (effectiveViewMode === 'individual') {
       setSelectedGreeting(item as MapGreeting);
       setSelectedGroupPost(null);
     } else {
@@ -179,22 +300,9 @@ export default function WorldMap() {
       setSelectedGreeting(null);
     }
     setIsDialogOpen(true);
-    // Center map on clicked location
     setMapCenter([item.latitude, item.longitude]);
     setMapZoom(10);
   };
-
-  // Query for user's other greetings when dialog opens
-  const { data: userGreetings = [] } = useQuery({
-    queryKey: ['/api/users', selectedGreeting?.userId, 'greetings'],
-    enabled: !!selectedGreeting?.userId,
-    queryFn: async () => {
-      if (!selectedGreeting?.userId) return [];
-      const response = await fetch(`/api/users/${selectedGreeting.userId}/greetings`);
-      if (!response.ok) throw new Error('Failed to fetch user greetings');
-      return response.json();
-    }
-  });
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -204,31 +312,130 @@ export default function WorldMap() {
     });
   };
 
+  // Parse stored reflection into "what the plant communicated" and "additional insights" for display
+  const parseReflection = (reflection: string): { plantCommunicated?: string; additionalInsights?: string; raw?: string } => {
+    if (!reflection?.trim()) return {};
+    const communicatedMatch = reflection.match(/What the plant communicated:\s*([\s\S]*?)(?=\n\nAdditional insights:|$)/i);
+    const insightsMatch = reflection.match(/Additional insights:\s*([\s\S]*)$/i);
+    const plantCommunicated = communicatedMatch?.[1]?.trim();
+    const additionalInsights = insightsMatch?.[1]?.trim();
+    if (plantCommunicated || additionalInsights) {
+      return { plantCommunicated, additionalInsights };
+    }
+    return { raw: reflection.trim() };
+  };
+
+  const handleMarkerHoverStart = (item: MapGreeting | GroupMapPost) => {
+    if (!isHoverCapable || isDialogOpen) return;
+    if (hoverPreviewTimerRef.current != null) {
+      window.clearTimeout(hoverPreviewTimerRef.current);
+    }
+    // Small delay reduces flicker while moving across dense marker clusters.
+    hoverPreviewTimerRef.current = window.setTimeout(() => {
+      setHoveredMarker(item);
+      hoverPreviewTimerRef.current = null;
+    }, 150);
+  };
+
+  const handleMarkerHoverEnd = () => {
+    if (hoverPreviewTimerRef.current != null) {
+      window.clearTimeout(hoverPreviewTimerRef.current);
+      hoverPreviewTimerRef.current = null;
+    }
+    setHoveredMarker(null);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-sage/10 via-white to-earth/5">
       <div className="container mx-auto px-4 py-6 max-w-6xl">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <Button 
-            onClick={() => setLocation("/")}
-            variant="ghost" 
-            size="sm"
-            className="text-forest hover:bg-sage/10"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back
+        <div className="flex items-center justify-between mb-6 gap-2 flex-wrap">
+          <Button asChild variant="ghost" size="sm" className="text-forest hover:bg-sage/10 shrink-0">
+            <a href="/" className="inline-flex items-center">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </a>
           </Button>
-          <div className="text-center">
+          <div className="text-center flex-1 min-w-0 order-3 sm:order-none w-full sm:w-auto">
             <h1 className="font-nature text-xl font-bold text-forest">Plant Connection Map</h1>
             <p className="text-sm text-leaf/60">
-              {mapData.length} {viewMode === 'individual' ? 'individual greetings' : 'group posts'} worldwide
+              {mapData.length} {effectiveViewMode === 'individual' ? 'individual greetings' : 'group posts'} worldwide
             </p>
           </div>
-          <div className="w-16"></div> {/* Spacer for centering */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Button asChild variant="outline" size="sm" className="border-sage/40 text-forest text-xs sm:text-sm">
+              <a href="/">Home</a>
+            </Button>
+            <Button asChild size="sm" className="bg-forest hover:bg-forest/90 text-white text-xs sm:text-sm">
+              <Link href="/membership">Enter Community</Link>
+            </Button>
+          </div>
         </div>
 
+        {/* Next Plant CTA - after completing Plant 1 or 2 */}
+        {(nextPlant === '2' || nextPlant === '3') && !completed && (
+          <Card className="mb-6 border-sage/40 bg-gradient-to-r from-sage/10 to-earth/10">
+            <CardContent className="p-6 text-center">
+              <h3 className="font-nature text-xl font-semibold text-forest mb-2">
+                Ready for Plant {nextPlant}?
+              </h3>
+              <p className="text-leaf/80 mb-4">
+                {nextPlant === '2'
+                  ? "Continue your journey with a moment of attention."
+                  : "Complete your three hellos with a moment of presence."}
+              </p>
+              <Link href={`/plant/${nextPlant}`}>
+                <Button className="bg-forest hover:bg-forest/90 text-white px-8 py-3 text-lg font-semibold">
+                  <Sprout className="w-5 h-5 mr-2" />
+                  Say hello to Plant {nextPlant}
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Plant 3 completion - reflection + next steps */}
+        {completed && (
+          <Card className="mb-6 border-earth/60 bg-gradient-to-r from-sage/10 to-earth/20">
+            <CardContent className="p-6 space-y-6">
+              <div className="text-center">
+                <h3 className="font-nature text-xl font-semibold text-forest mb-3">
+                  Has your perception of plants shifted, even a little?
+                </h3>
+                <p className="text-leaf/80 leading-relaxed">
+                  Many people notice that something changes when they pause and truly pay attention.
+                </p>
+              </div>
+              <Separator />
+              <div className="grid gap-4 md:grid-cols-3">
+                <Link href="/plant/1">
+                  <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2 border-sage/40 hover:bg-sage/10">
+                    <Sprout className="w-5 h-5 text-forest" />
+                    <span className="font-medium">Say hello to lots of plants</span>
+                    <span className="text-xs text-leaf/70">Keep the practice alive</span>
+                  </Button>
+                </Link>
+                <Link href="/membership">
+                  <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2 border-sage/40 hover:bg-sage/10">
+                    <Users className="w-5 h-5 text-forest" />
+                    <span className="font-medium">Enter the community</span>
+                    <span className="text-xs text-leaf/70">Soft next step—email, no checkout</span>
+                  </Button>
+                </Link>
+                <Link href="/course-invitation">
+                  <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2 border-sage/40 hover:bg-sage/10">
+                    <Leaf className="w-5 h-5 text-forest" />
+                    <span className="font-medium">Learn deeper connection</span>
+                    <span className="text-xs text-leaf/70">Courses & plant wisdom</span>
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Group Filter Banner */}
-        {isGroupFiltered && groupDetails && (
+        {groupsMapUiEnabled && isGroupFiltered && groupDetails && (
           <Card className="mb-6 border-blue-200 bg-blue-50">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
@@ -255,60 +462,60 @@ export default function WorldMap() {
           </Card>
         )}
 
-        {/* Map View Toggle */}
-        <Card className="shadow-sm border-sage/10 mb-6">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-3">
-                <Filter className="w-5 h-5 text-forest" />
-                <h2 className="font-nature text-lg font-semibold text-forest">
-                  Map View Filter
-                </h2>
+        {groupsMapUiEnabled && (
+          <Card className="shadow-sm border-sage/10 mb-6">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-3">
+                  <Filter className="w-5 h-5 text-forest" />
+                  <h2 className="font-nature text-lg font-semibold text-forest">
+                    Map View Filter
+                  </h2>
+                </div>
               </div>
-            </div>
-            
-            <Tabs value={viewMode} onValueChange={(value) => {
-              setViewMode(value as 'individual' | 'groups');
-              // Clear selected items when switching tabs
-              setSelectedGreeting(null);
-              setSelectedGroupPost(null);
-              setIsDialogOpen(false);
-            }}>
-              <TabsList className="grid w-full grid-cols-2 bg-sage/10">
-                <TabsTrigger 
-                  value="individual" 
-                  className="data-[state=active]:bg-white data-[state=active]:text-forest"
-                  data-testid="tab-individual"
-                >
-                  <User className="w-4 h-4 mr-2" />
-                  Individual Greetings
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="groups" 
-                  className="data-[state=active]:bg-white data-[state=active]:text-forest"
-                  data-testid="tab-groups"
-                >
-                  <Users className="w-4 h-4 mr-2" />
-                  Group Posts
-                </TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="individual" className="mt-4">
-                <p className="text-sm text-leaf/70">
-                  Viewing individual plant greetings shared by community members worldwide. 
-                  Each marker represents a personal connection with a plant.
-                </p>
-              </TabsContent>
-              
-              <TabsContent value="groups" className="mt-4">
-                <p className="text-sm text-leaf/70">
-                  Viewing plant greetings shared from educational groups and communities. 
-                  These posts come from classrooms, herbal study groups, and other organized plant communities.
-                </p>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+
+              <Tabs value={viewMode} onValueChange={(value) => {
+                setViewMode(value as 'individual' | 'groups');
+                setSelectedGreeting(null);
+                setSelectedGroupPost(null);
+                setIsDialogOpen(false);
+              }}>
+                <TabsList className="grid w-full grid-cols-2 bg-sage/10">
+                  <TabsTrigger
+                    value="individual"
+                    className="data-[state=active]:bg-white data-[state=active]:text-forest"
+                    data-testid="tab-individual"
+                  >
+                    <User className="w-4 h-4 mr-2" />
+                    Individual Greetings
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="groups"
+                    className="data-[state=active]:bg-white data-[state=active]:text-forest"
+                    data-testid="tab-groups"
+                  >
+                    <Users className="w-4 h-4 mr-2" />
+                    Group Posts
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="individual" className="mt-4">
+                  <p className="text-sm text-leaf/70">
+                    Viewing individual plant greetings shared by community members worldwide.
+                    Each marker represents a personal connection with a plant.
+                  </p>
+                </TabsContent>
+
+                <TabsContent value="groups" className="mt-4">
+                  <p className="text-sm text-leaf/70">
+                    Viewing plant greetings shared from educational groups and communities.
+                    These posts come from classrooms, herbal study groups, and other organized plant communities.
+                  </p>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Map Statistics */}
         <Card className="shadow-sm border-sage/10 mb-6">
@@ -321,7 +528,7 @@ export default function WorldMap() {
                 </h2>
               </div>
               <div className="flex items-center space-x-4 text-sm text-leaf/70">
-                {viewMode === 'individual' ? (
+                {effectiveViewMode === 'individual' ? (
                   <div className="flex items-center space-x-2">
                     <div className="w-3 h-3 bg-green-600 rounded-full"></div>
                     <span>Individual Plant Greetings</span>
@@ -339,7 +546,7 @@ export default function WorldMap() {
               <div className="p-3 bg-sage/5 rounded-lg">
                 <div className="text-lg font-semibold text-forest">{mapData.length}</div>
                 <div className="text-xs text-leaf/60">
-                  Total {viewMode === 'individual' ? 'Greetings' : 'Group Posts'}
+                  Total {effectiveViewMode === 'individual' ? 'Greetings' : 'Group Posts'}
                 </div>
               </div>
               <div className="p-3 bg-earth/5 rounded-lg">
@@ -356,10 +563,10 @@ export default function WorldMap() {
               </div>
               <div className="p-3 bg-earth/5 rounded-lg">
                 <div className="text-lg font-semibold text-forest">
-                  {viewMode === 'groups' ? new Set((mapData as GroupMapPost[]).map(g => g.groupName)).size : '3'}
+                  {effectiveViewMode === 'groups' ? new Set((mapData as GroupMapPost[]).map(g => g.groupName)).size : '3'}
                 </div>
                 <div className="text-xs text-leaf/60">
-                  {viewMode === 'groups' ? 'Active Groups' : 'Challenge Days'}
+                  {effectiveViewMode === 'groups' ? 'Active Groups' : 'Plants'}
                 </div>
               </div>
             </div>
@@ -382,43 +589,46 @@ export default function WorldMap() {
                   <p>Loading plant connections...</p>
                 </div>
               </div>
-            ) : (
-              <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg">
-                {/* Map with Markers */}
-                <Map 
-                  height={500} 
-                  center={mapCenter} 
-                  zoom={mapZoom}
-                  onBoundsChanged={({ center, zoom }) => {
-                    setMapCenter(center);
-                    setMapZoom(zoom);
-                  }}
-                >
-                  {mapData.map((greeting) => {
-                    // Determine marker styling based on view mode
-                    const isGroupPost = viewMode === 'groups';
-                    const markerIcon = isGroupPost ? <Users className="w-5 h-5 text-white" /> : <Leaf className="w-5 h-5 text-white" />;
-                    const tooltipText = isGroupPost 
-                      ? `${(greeting as GroupMapPost).groupName} • ${greeting.userName} • Day ${greeting.day}`
-                      : `${greeting.userName} • Day ${greeting.day} • ${greeting.locationName}`;
-
-                    return (
-                      <Marker
-                        key={greeting.id}
-                        anchor={[greeting.latitude, greeting.longitude]}
-                        width={40}
-                        height={40}
-                        color={isGroupPost ? '#2563eb' : '#16a34a'}
-                        onClick={() => {
-                          console.log('Marker clicked:', greeting.userName, greeting.plantName);
-                          handleMarkerClick(greeting);
-                        }}
-                        data-testid={`marker-${isGroupPost ? 'group' : 'individual'}-${greeting.id}`}
-                      />
-                    );
-                  })}
-                </Map>
+            ) : mapData.length === 0 ? (
+              <div className="h-96 flex flex-col items-center justify-center bg-sage/5 rounded-b-lg gap-3 p-6">
+                <Globe className="w-12 h-12 text-leaf/50" />
+                <p className="text-leaf/80 text-center font-medium">No plant greetings on the map yet</p>
+                <p className="text-sm text-leaf/60 text-center max-w-sm">
+                  Say hello to a plant, choose &quot;Share with Community,&quot; and add your city. Your greeting will appear here.
+                </p>
+                <Link href="/plant/1">
+                  <Button variant="outline" className="border-sage/30 text-sage hover:bg-sage hover:text-white">
+                    Say Hello to a Plant
+                  </Button>
+                </Link>
               </div>
+            ) : (
+              <MapErrorBoundary>
+                <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg">
+                  {isHoverCapable && hoveredMarker && !isDialogOpen && (
+                    <div className="absolute top-3 left-3 z-20 pointer-events-none max-w-xs rounded-md border border-sage/20 bg-white/95 shadow-md backdrop-blur-sm px-3 py-2">
+                      <p className="text-sm font-semibold text-forest leading-tight">
+                        {hoveredMarker.plantName || "Plant Greeting"}
+                      </p>
+                      <p className="text-xs text-leaf/80 mt-0.5">
+                        {hoveredMarker.locationName || "Unknown location"}
+                      </p>
+                      <p className="text-[11px] text-leaf/60 mt-1">
+                        {formatDate(hoveredMarker.createdAt)}
+                      </p>
+                    </div>
+                  )}
+                  <PlantMapCanvas
+                    center={mapCenter}
+                    zoom={mapZoom}
+                    markers={mapDataWithOffsets}
+                    onMarkerClick={(m) => handleMarkerClick(m)}
+                    onMarkerHoverStart={(m) => handleMarkerHoverStart(m as MapGreeting | GroupMapPost)}
+                    onMarkerHoverEnd={handleMarkerHoverEnd}
+                    isGroupView={effectiveViewMode === "groups"}
+                  />
+                </div>
+              </MapErrorBoundary>
             )}
           </CardContent>
         </Card>
@@ -443,10 +653,10 @@ export default function WorldMap() {
       </div>
 
       {/* Interactive Plant Greeting Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           {/* Individual Greeting Dialog */}
-          {selectedGreeting && viewMode === 'individual' && (
+          {selectedGreeting && effectiveViewMode === 'individual' && (
             <>
               <DialogHeader>
                 <DialogTitle className="flex flex-col items-center text-center space-y-2">
@@ -457,151 +667,88 @@ export default function WorldMap() {
                     {selectedGreeting.plantName || 'Plant Greeting'}
                   </h2>
                   <p className="text-sm text-leaf/70 font-normal">
-                    A plant connection from {selectedGreeting.locationName}
+                    A new hello from {selectedGreeting.locationName}, {formatDate(selectedGreeting.createdAt)}
                   </p>
                 </DialogTitle>
               </DialogHeader>
               
               <div className="space-y-4">
-                {/* User Info */}
-                <div className="flex items-start space-x-4 p-4 bg-sage/5 rounded-lg">
-                  <div className="w-12 h-12 bg-forest/10 rounded-full flex items-center justify-center">
-                    <User className="w-6 h-6 text-forest" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-forest">{selectedGreeting.userName}</h3>
-                    {selectedGreeting.userBio && (
-                      <p className="text-sm text-leaf/80 mt-1">{selectedGreeting.userBio}</p>
-                    )}
-                    <div className="flex items-center space-x-4 mt-2 text-xs text-leaf/60">
-                      <div className="flex items-center space-x-1">
-                        <MapPin className="w-3 h-3" />
-                        <span>{selectedGreeting.locationName}</span>
-                      </div>
-                      <div className="flex items-center space-x-1">
-                        <Calendar className="w-3 h-3" />
-                        <span>{formatDate(selectedGreeting.createdAt)}</span>
-                      </div>
+                {/* Plant Connection Reflection — structured as "What the plant communicated" + "Additional insights" */}
+                {selectedGreeting.reflection && (() => {
+                  const { plantCommunicated, additionalInsights, raw } = parseReflection(selectedGreeting.reflection);
+                  return (
+                    <div className="p-4 bg-earth/5 rounded-lg space-y-3">
+                      <h4 className="font-medium text-forest flex items-center space-x-2">
+                        <MessageCircle className="w-4 h-4" />
+                        <span>Plant Connection Reflection</span>
+                      </h4>
+                      {plantCommunicated != null && (
+                        <p className="text-sm text-leaf leading-relaxed">
+                          <span className="font-semibold text-forest">What the plant communicated:</span>{' '}
+                          {plantCommunicated}
+                        </p>
+                      )}
+                      {additionalInsights != null && (
+                        <p className="text-sm leading-relaxed">
+                          <span className="font-semibold text-forest">Additional insights:</span>{' '}
+                          <span className="text-forest">{additionalInsights}</span>
+                        </p>
+                      )}
+                      {raw != null && (
+                        <p className="text-sm text-leaf leading-relaxed">"{raw}"</p>
+                      )}
                     </div>
-                  </div>
-                  <Badge variant="outline" className="bg-earth/20 text-forest border-forest/20">
-                    Day {selectedGreeting.day}
-                  </Badge>
-                </div>
-
-                {/* Plant Reflection */}
-                {selectedGreeting.reflection && (
-                  <div className="p-4 bg-earth/5 rounded-lg">
-                    <h4 className="font-medium text-forest mb-2 flex items-center space-x-2">
-                      <MessageCircle className="w-4 h-4" />
-                      <span>Plant Connection Reflection</span>
-                    </h4>
-                    <p className="text-sm text-leaf leading-relaxed">
-                      "{selectedGreeting.reflection}"
-                    </p>
-                  </div>
-                )}
-
-                <Separator />
-
-                {/* User's Other Plant Greetings */}
-                <div>
-                  <h4 className="font-medium text-forest mb-3 flex items-center space-x-2">
-                    <Heart className="w-4 h-4" />
-                    <span>{selectedGreeting.userName}'s Plant Journey ({userGreetings.length} greetings)</span>
-                  </h4>
-                  
-                  {userGreetings.length > 0 ? (
-                    <div className="space-y-2 max-h-40 overflow-y-auto">
-                      {userGreetings.map((greeting: any) => (
-                        <div key={greeting.id} className="flex items-center space-x-3 p-2 bg-white/50 rounded">
-                          <Badge variant="outline" className="text-xs">
-                            Day {greeting.day}
-                          </Badge>
-                          <div className="flex-1">
-                            <span className="text-sm font-medium text-forest">
-                              {greeting.plantName || `Plant ${greeting.plantNumber}`}
-                            </span>
-                            {greeting.locationName && (
-                              <span className="text-xs text-leaf/60 ml-2">• {greeting.locationName}</span>
-                            )}
-                          </div>
-                          <span className="text-xs text-leaf/50">
-                            {formatDate(greeting.createdAt)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-leaf/60 italic">
-                      This is {selectedGreeting.userName}'s first shared plant greeting!
-                    </p>
-                  )}
-                </div>
+                  );
+                })()}
               </div>
             </>
           )}
 
           {/* Group Post Dialog */}
-          {selectedGroupPost && viewMode === 'groups' && (
+          {selectedGroupPost && effectiveViewMode === 'groups' && (
             <>
               <DialogHeader>
-                <DialogTitle className="flex items-center space-x-2 text-forest">
-                  <Users className="w-5 h-5" />
-                  <span>{selectedGroupPost.plantName || 'Group Plant Post'}</span>
+                <DialogTitle className="flex flex-col items-center text-center space-y-2">
+                  <div className="w-16 h-16 bg-gradient-to-br from-sage/30 to-earth/30 rounded-full flex items-center justify-center mb-2">
+                    <Leaf className="w-8 h-8 text-forest" />
+                  </div>
+                  <h2 className="text-2xl font-nature font-bold text-forest">
+                    {selectedGroupPost.plantName || 'Group Plant Post'}
+                  </h2>
+                  <p className="text-sm text-leaf/70 font-normal">
+                    A new hello from {selectedGroupPost.locationName}, {formatDate(selectedGroupPost.createdAt)}
+                  </p>
                 </DialogTitle>
               </DialogHeader>
               
               <div className="space-y-4">
-                {/* Group Info */}
-                <div className="flex items-start space-x-4 p-4 bg-blue-50 rounded-lg">
-                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                    <Users className="w-6 h-6 text-blue-700" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-forest">{selectedGroupPost.groupName}</h3>
-                    <p className="text-sm text-leaf/80 mt-1 capitalize">
-                      {selectedGroupPost.groupType.replace('_', ' ')} Group
-                    </p>
-                    <div className="flex items-center space-x-4 mt-2 text-xs text-leaf/60">
-                      <div className="flex items-center space-x-1">
-                        <MapPin className="w-3 h-3" />
-                        <span>{selectedGroupPost.locationName}</span>
-                      </div>
-                      <div className="flex items-center space-x-1">
-                        <Calendar className="w-3 h-3" />
-                        <span>{formatDate(selectedGroupPost.createdAt)}</span>
-                      </div>
+                {/* Plant Connection Reflection — same structure as individual dialog */}
+                {selectedGroupPost.reflection && (() => {
+                  const { plantCommunicated, additionalInsights, raw } = parseReflection(selectedGroupPost.reflection);
+                  return (
+                    <div className="p-4 bg-earth/5 rounded-lg space-y-3">
+                      <h4 className="font-medium text-forest flex items-center space-x-2">
+                        <MessageCircle className="w-4 h-4" />
+                        <span>Plant Connection Reflection</span>
+                      </h4>
+                      {plantCommunicated != null && (
+                        <p className="text-sm text-leaf leading-relaxed">
+                          <span className="font-semibold text-forest">What the plant communicated:</span>{' '}
+                          {plantCommunicated}
+                        </p>
+                      )}
+                      {additionalInsights != null && (
+                        <p className="text-sm leading-relaxed">
+                          <span className="font-semibold text-forest">Additional insights:</span>{' '}
+                          <span className="text-forest">{additionalInsights}</span>
+                        </p>
+                      )}
+                      {raw != null && (
+                        <p className="text-sm text-leaf leading-relaxed">"{raw}"</p>
+                      )}
                     </div>
-                  </div>
-                  <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-200">
-                    Day {selectedGroupPost.day}
-                  </Badge>
-                </div>
-
-                {/* Member Info */}
-                <div className="flex items-start space-x-4 p-4 bg-sage/5 rounded-lg">
-                  <div className="w-10 h-10 bg-forest/10 rounded-full flex items-center justify-center">
-                    <User className="w-5 h-5 text-forest" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-medium text-forest">Shared by {selectedGroupPost.userName}</h4>
-                    <p className="text-sm text-leaf/80">Group member plant greeting</p>
-                  </div>
-                </div>
-
-                {/* Plant Reflection */}
-                {selectedGroupPost.reflection && (
-                  <div className="p-4 bg-earth/5 rounded-lg">
-                    <h4 className="font-medium text-forest mb-2 flex items-center space-x-2">
-                      <MessageCircle className="w-4 h-4" />
-                      <span>Plant Connection Reflection</span>
-                    </h4>
-                    <p className="text-sm text-leaf leading-relaxed">
-                      "{selectedGroupPost.reflection}"
-                    </p>
-                  </div>
-                )}
+                  );
+                })()}
 
                 <Separator />
 

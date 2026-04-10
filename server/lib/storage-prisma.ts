@@ -80,6 +80,7 @@ export interface IStorage {
   getCommunityGreetings(): Promise<PlantGreeting[]>;
   getCommunityGreetingsWithUsers(): Promise<(PlantGreeting & { userName?: string; userBio?: string })[]>;
   getUserPlantGreetings(userId: number): Promise<PlantGreeting[]>;
+  getPlantGreetingsCount(): Promise<number>;
 
   // Challenge Progress
   getChallengeProgress(): Promise<ChallengeProgress | undefined>;
@@ -250,6 +251,10 @@ export class PrismaStorage implements IStorage {
     });
   }
 
+  async getPlantGreetingsCount(): Promise<number> {
+    return await prisma.plantGreeting.count();
+  }
+
   async getCommunityGreetingsWithUsers(): Promise<(PlantGreeting & { userName?: string; userBio?: string })[]> {
     const greetings = await prisma.plantGreeting.findMany({
       where: { isLocationShared: true },
@@ -259,7 +264,8 @@ export class PrismaStorage implements IStorage {
 
     return greetings.map(greeting => ({
       ...greeting,
-      userName: greeting.user?.name,
+      // Prefer optional first name from greeting; else logged-in user name; else "A plant friend" applied in API
+      userName: greeting.creatorDisplayName?.trim() || greeting.user?.name,
       userBio: greeting.user?.bio || undefined
     }));
   }

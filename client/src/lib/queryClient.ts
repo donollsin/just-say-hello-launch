@@ -2,8 +2,20 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
+    const raw = (await res.text()) || res.statusText;
+    let message = raw;
+    // Prefer structured API error payloads over raw JSON in UI toasts.
+    try {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed?.error === "string" && parsed.error.trim()) {
+        message = parsed.error.trim();
+      } else if (typeof parsed?.message === "string" && parsed.message.trim()) {
+        message = parsed.message.trim();
+      }
+    } catch {
+      // Keep raw fallback for plain-text responses.
+    }
+    throw new Error(`${res.status}: ${message}`);
   }
 }
 

@@ -13,7 +13,9 @@ export function useAuth() {
   const { data, isLoading } = useQuery({
     queryKey: ["/api/users/me"],
     retry: false,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 
   const user = data as User | undefined;

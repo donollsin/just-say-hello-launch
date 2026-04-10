@@ -1,4 +1,5 @@
-const CACHE_NAME = 'earthsong-v1';
+// Bump when shell or routes change so installed PWAs pick up new JS (was serving stale SPA).
+const CACHE_NAME = 'earthsong-v2';
 const urlsToCache = [
   '/',
   '/static/js/bundle.js',
@@ -24,54 +25,4 @@ self.addEventListener('fetch', (event) => {
       }
     )
   );
-});
-
-// Handle push notifications
-self.addEventListener('push', (event) => {
-  const options = {
-    body: event.data ? event.data.text() : 'Time for your daily plant greeting! 🌱',
-    icon: '/icon-192x192.png',
-    badge: '/icon-192x192.png',
-    vibrate: [100, 50, 100],
-    data: {
-      dateOfArrival: Date.now(),
-      primaryKey: '2'
-    },
-    actions: [
-      {
-        action: 'greet',
-        title: 'Start Greeting',
-        icon: '/icon-192x192.png'
-      },
-      {
-        action: 'close',
-        title: 'Later',
-        icon: '/icon-192x192.png'
-      }
-    ]
-  };
-
-  event.waitUntil(
-    self.registration.showNotification('EarthSong Daily Reminder', options)
-  );
-});
-
-// Handle notification clicks
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-
-  if (event.action === 'greet') {
-    // Open daily greeting page
-    event.waitUntil(
-      clients.openWindow('/daily-greeting')
-    );
-  } else if (event.action === 'close') {
-    // Just close the notification
-    return;
-  } else {
-    // Default action - open the app
-    event.waitUntil(
-      clients.openWindow('/')
-    );
-  }
 });

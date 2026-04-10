@@ -4,13 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { OnboardingTutorial, useOnboardingTutorial } from "@/components/onboarding-tutorial";
-import { Sprout, Heart, Settings, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap, LogIn, Share2, Globe, Bell, Star, ExternalLink } from "lucide-react";
+import { Sprout, Heart, Gift, Camera, Users, Crown, Leaf, Calendar, HelpCircle, GraduationCap, LogIn, Share2, Globe, Star, ExternalLink } from "lucide-react";
 import { getMembershipStatus, enableDemoAccess } from "@/lib/membership";
 import { useAuth } from "@/hooks/useAuth";
 import { useInfluencer } from "@/hooks/useInfluencer";
-import { NotificationManager } from "@/lib/notifications";
-import { useState } from "react";
-import logoImagePath from "@assets/8BB99201-C740-4D17-8E5E-41A188A7D656 2.png";
+const logoImagePath = "/earthsong-logo.png";
 
 export default function Rosemary() {
   const influencerConfig = useInfluencer();
@@ -18,46 +16,10 @@ export default function Rosemary() {
   const demoMembershipActive = localStorage.getItem('demoMembership') === 'active';
   const { isOpen, startTutorial, closeTutorial, completeTutorial } = useOnboardingTutorial();
   const { user, isAuthenticated, isActiveMember } = useAuth();
-  const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
 
   const handleDemoAccess = () => {
     enableDemoAccess();
     window.location.href = '/community';
-  };
-
-  const handleEnableDailyReminders = async () => {
-    try {
-      const granted = await NotificationManager.requestPermission();
-      if (granted) {
-        NotificationManager.setPreferences({ enabled: true });
-        setIsNotificationModalOpen(false);
-        
-        // Show a confirmation
-        const confirmationModal = document.createElement('div');
-        confirmationModal.style.cssText = `
-          position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
-          background: rgba(0,0,0,0.5); z-index: 1000; display: flex; 
-          align-items: center; justify-content: center; padding: 20px;
-        `;
-        
-        confirmationModal.innerHTML = `
-          <div style="background: white; padding: 25px; border-radius: 12px; max-width: 350px; text-align: center; border: 2px solid hsl(var(--primary));">
-            <div style="color: hsl(var(--primary)); font-size: 48px; margin-bottom: 15px;">🌱</div>
-            <h3 style="margin: 0 0 15px 0; color: hsl(var(--primary)); font-size: 18px;">Daily Reminders Enabled!</h3>
-            <p style="margin: 0 0 20px 0; color: #6b7280; font-size: 14px;">You'll receive gentle daily reminders to say hello to the plants. Your voice is now part of the Song of the Earth.</p>
-            <button onclick="this.closest('div').parentElement.remove()" style="background: hsl(var(--primary)); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 500;">Beautiful! ✨</button>
-          </div>
-        `;
-        
-        document.body.appendChild(confirmationModal);
-        setTimeout(() => confirmationModal.remove(), 5000);
-      } else {
-        alert('Please allow notifications in your browser settings to receive daily plant reminders.');
-      }
-    } catch (error) {
-      console.error('Error enabling notifications:', error);
-      alert('There was an issue setting up notifications. Please try again.');
-    }
   };
 
   const handleShare = async () => {
@@ -258,7 +220,7 @@ export default function Rosemary() {
                   <Link href="/membership">
                     <Button variant="outline" className="border-green-600 text-green-700 hover:bg-green-600 hover:text-white px-6 py-3 text-base font-semibold shadow-lg w-full bg-white/70">
                       <Users className="w-5 h-5 mr-2" />
-                      Join Herbal Community
+                      Enter the Community
                     </Button>
                   </Link>
                   
@@ -287,47 +249,6 @@ export default function Rosemary() {
                 </Button>
               </div>
 
-              {/* Daily Reminders Button */}
-              <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
-                <Dialog open={isNotificationModalOpen} onOpenChange={setIsNotificationModalOpen}>
-                  <DialogTrigger asChild>
-                    <Button 
-                      className="bg-green-600 hover:bg-green-700 text-white px-4 py-6 text-sm sm:text-base font-semibold shadow-lg w-full h-auto leading-relaxed"
-                      onTouchStart={handleTouchStart}
-                    >
-                      <div className="flex items-center justify-center w-full">
-                        <Bell className="w-5 h-5 mr-3 flex-shrink-0" />
-                        <span className="text-center flex-1">
-                          Daily Herbal Greetings<br />
-                          Connect with Your Plant Allies
-                        </span>
-                      </div>
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="bg-earth border border-earth/60 max-w-md">
-                    <DialogHeader>
-                      <DialogTitle className="text-green-800 font-serif text-xl text-center">
-                        Daily Herbal Greetings
-                      </DialogTitle>
-                      <DialogDescription className="text-green-700 text-center leading-relaxed pt-4">
-                        Join Rosemary's tradition of greeting your plant allies each day.
-                        <br /><br />
-                        Daily connection with plants deepens your understanding of their wisdom and strengthens your relationship with the green nations around you.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="flex justify-center pt-4">
-                      <Button 
-                        onClick={handleEnableDailyReminders}
-                        className="bg-green-700 hover:bg-green-800 text-white px-8 py-3 text-base font-semibold shadow-lg"
-                      >
-                        <Bell className="w-5 h-5 mr-2" />
-                        Enable Daily Reminders
-                      </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-              </div>
-
               {/* Demo Access Active State */}
               {membershipStatus.isDemoAccess && (
                 <div className="bg-earth border border-earth/60 rounded-xl p-3 sm:p-6 shadow-lg">
@@ -336,7 +257,7 @@ export default function Rosemary() {
                     <span className="text-sm font-medium text-leaf">Demo Access Active</span>
                   </div>
                   <p className="text-xs text-leaf text-center mb-3">
-                    You can now access community features. Join as a member for full benefits.
+                    You can browse the community space. Visit the welcome page anytime to read more or leave your email.
                   </p>
                   <div className="flex space-x-2">
                     <Link href="/community" className="flex-1">
@@ -346,7 +267,7 @@ export default function Rosemary() {
                     </Link>
                     <Link href="/membership" className="flex-1">
                       <Button size="sm" variant="outline" className="w-full border-leaf text-leaf hover:bg-leaf hover:text-white bg-white/70">
-                        Upgrade
+                        Community welcome
                       </Button>
                     </Link>
                   </div>
@@ -407,14 +328,14 @@ export default function Rosemary() {
           </h2>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Gallery */}
-            <Link href="/gallery">
+            {/* World Map - view plant connections */}
+            <Link href="/world-map">
               <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-green-200 bg-green-50 h-full">
                 <CardContent className="p-6 text-center">
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Heart className="w-8 h-8 text-green-700" />
                   </div>
-                  <h3 className="font-serif text-lg font-semibold text-green-800 mb-2">Your Herbal Gallery</h3>
+                  <h3 className="font-serif text-lg font-semibold text-green-800 mb-2">View the World Map</h3>
                   <p className="text-sm text-green-700">Document your plant allies and herbal connections</p>
                 </CardContent>
               </Card>
@@ -484,18 +405,6 @@ export default function Rosemary() {
               </Card>
             </Link>
 
-            {/* Settings */}
-            <Link href="/settings">
-              <Card className="cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border-earth/60 bg-earth h-full">
-                <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 bg-white/60 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Settings className="w-8 h-8 text-forest" />
-                  </div>
-                  <h3 className="font-nature text-lg font-semibold text-forest mb-2">Settings</h3>
-                  <p className="text-sm text-leaf">Customize your experience and preferences</p>
-                </CardContent>
-              </Card>
-            </Link>
           </div>
         </div>
       </section>

@@ -20,7 +20,8 @@ import {
   ChevronDown
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { getMembershipStatus, requireMembership } from "@/lib/membership";
+import { getMembershipStatus } from "@/lib/membership";
+import { useAuth } from "@/hooks/useAuth";
 import type { PlantGreeting } from "@/types/index";
 
 export default function Community() {
@@ -29,13 +30,16 @@ export default function Community() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
   const membershipStatus = getMembershipStatus();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const canAccessCommunity = membershipStatus.isActive || isAuthenticated;
 
-  // Redirect non-members
+  // Allow: demo/paid (localStorage) OR signed-in account (no second "signup" loop)
   useEffect(() => {
-    if (!membershipStatus.isActive) {
+    if (authLoading) return;
+    if (!canAccessCommunity) {
       setLocation("/membership");
     }
-  }, [membershipStatus.isActive, setLocation]);
+  }, [canAccessCommunity, authLoading, setLocation]);
 
   // Sample demo data for testing
   const demoGreetings: PlantGreeting[] = [
@@ -164,18 +168,26 @@ export default function Community() {
   // Fetch community greetings or use demo data
   const { data: fetchedGreetings = [], isLoading: communityLoading } = useQuery<PlantGreeting[]>({
     queryKey: ['/api/community-greetings'],
-    enabled: !membershipStatus.isDemoAccess && membershipStatus.isActive,
+    enabled: canAccessCommunity,
     queryFn: async () => {
-      const res = await fetch('/api/community-greetings');
+      const res = await fetch('/api/community-greetings', { credentials: 'include' });
       if (!res.ok) throw new Error('Failed to load community greetings');
       return res.json();
     }
   });
 
-  const communityGreetings: PlantGreeting[] = membershipStatus.isDemoAccess ? demoGreetings : fetchedGreetings;
+  const communityGreetings: PlantGreeting[] = fetchedGreetings.length > 0 ? fetchedGreetings : demoGreetings;
 
-  if (!membershipStatus.isActive) {
-    return null; // Will redirect to membership
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-natural flex items-center justify-center text-leaf/70">
+        Loading…
+      </div>
+    );
+  }
+
+  if (!canAccessCommunity) {
+    return null;
   }
 
   const formatDate = (dateInput: string | Date) => {
@@ -208,14 +220,14 @@ export default function Community() {
       
       <div className="max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto px-4 py-6">
         {/* Demo Access Banner for non-members */}
-        {membershipStatus.isDemoAccess && (
+        {!membershipStatus.isActive && (
           <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-4 mb-4">
             <div className="flex items-center space-x-2 mb-2">
               <Crown className="w-4 h-4 text-amber-600" />
-              <span className="text-sm font-medium text-amber-800">Demo Access Active</span>
+              <span className="text-sm font-medium text-amber-800">Preview Access Active</span>
             </div>
             <p className="text-xs text-amber-700">
-              You're viewing community features as a tester. Join as a member for full access and to share your own connections.
+              You're viewing an early preview of the community space while we keep building the full experience.
             </p>
           </div>
         )}
@@ -347,10 +359,6 @@ export default function Community() {
                             {greeting.reflection}
                           </p>
                           <div className="flex items-center justify-between text-xs text-leaf/50">
-                            <div className="flex items-center space-x-2">
-                              <Calendar className="w-3 h-3" />
-                              <span>Day {greeting.day}</span>
-                            </div>
                             <span>{formatDate(greeting.createdAt)}</span>
                           </div>
                         </div>
@@ -417,10 +425,10 @@ export default function Community() {
           <Button
             variant="outline"
             className="w-full border-sage/30 text-sage hover:bg-sage/10"
-            onClick={() => setLocation("/gallery")}
+            onClick={() => setLocation("/world-map")}
           >
             <Heart className="w-4 h-4 mr-2" />
-            View Your Garden Gallery
+            View World Map
           </Button>
           <Button
             onClick={() => setLocation('/plant-calendar')}
@@ -454,10 +462,6 @@ export default function Community() {
                 <div className="flex items-center space-x-2 mb-2">
                   <MapPin className="w-4 h-4 text-sage" />
                   <span>{selectedGreeting.locationName}</span>
-                </div>
-                <div className="flex items-center space-x-2 mb-3">
-                  <Calendar className="w-4 h-4 text-sage" />
-                  <span>Day {selectedGreeting.day} • Plant {selectedGreeting.plantNumber}</span>
                 </div>
               </div>
               

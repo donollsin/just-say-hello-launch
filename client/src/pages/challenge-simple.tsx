@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Plus, Camera, Settings, Share2, Heart } from "lucide-react";
+import { Plus, Camera, Share2, Heart } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
 import { ProgressRing } from "@/components/progress-ring";
 import { Button } from "@/components/ui/button";
@@ -120,9 +120,9 @@ export default function Challenge() {
             {/* Action buttons */}
             <div className="py-2">
               <div className="my-3">
-                <Link href="/gallery">
+                <Link href="/world-map">
                   <Button className="w-full h-12 bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white shadow-lg font-semibold text-lg">
-                    View Your Garden Gallery
+                    View World Map
                   </Button>
                 </Link>
               </div>
@@ -242,13 +242,13 @@ export default function Challenge() {
                   </Link>
                 ) : progress.currentDay <= 3 ? (
                   <div className="space-y-3">
-                    <h3 className="font-medium text-forest mb-2">Day {progress.currentDay} of 3</h3>
+                    <h3 className="font-medium text-forest mb-2">Plant {progress.currentDay} of 3</h3>
                     <p className="text-sm text-leaf/70 mb-4">
                       {hasCompletedCurrentDay 
                         ? progress.currentDay < 3 
-                          ? `Day ${progress.currentDay} complete! Ready for Day ${progress.currentDay + 1}`
-                          : "All days complete! View your journey."
-                        : `Ready for Day ${progress.currentDay} plant connection.`
+                          ? `Plant ${progress.currentDay} complete! Ready for Plant ${progress.currentDay + 1}`
+                          : "All three plants complete! View your journey."
+                        : `Ready for Plant ${progress.currentDay} connection.`
                       }
                     </p>
                     
@@ -260,13 +260,13 @@ export default function Challenge() {
                           setLocation("/daily-greeting");
                         }}
                         className="w-full bg-forest text-white hover:bg-forest/90"
-                      >Start Day {progress.currentDay + 1}→
+                      >Start Plant {progress.currentDay + 1}→
                                               </Button>)
                     ) : (
                       // Show current day button if not complete
                       (<Link href="/daily-greeting">
                         <Button className="w-full bg-sage text-white hover:bg-sage/90">
-                          {hasCompletedCurrentDay ? 'Add More Connections' : `Begin Day ${progress.currentDay}`}
+                          {hasCompletedCurrentDay ? 'Add More Connections' : `Begin Plant ${progress.currentDay}`}
                         </Button>
                       </Link>)
                     )}
@@ -279,9 +279,9 @@ export default function Challenge() {
                     <p className="text-xs text-leaf/60 leading-relaxed">
                       You've created a beautiful sacred connection. Your photo and reflection capture this special moment.
                     </p>
-                    <Link href="/gallery">
+                    <Link href="/world-map">
                       <Button className="w-full bg-sage text-white hover:bg-sage/90">
-                        View Your Connection
+                        View on World Map
                       </Button>
                     </Link>
                   </div>
@@ -348,22 +348,12 @@ export default function Challenge() {
       <section className="px-4 pb-6">
         <div className="max-w-md mx-auto">
           <div className="grid grid-cols-2 gap-4">
-            <Link href="/gallery">
+            <Link href="/world-map">
               <Card className="cursor-pointer hover:shadow-md transition-shadow">
                 <CardContent className="p-4 text-center">
                   <Heart className="w-6 h-6 text-sage mx-auto mb-2" />
-                  <p className="text-sm font-medium text-forest">View Gallery</p>
+                  <p className="text-sm font-medium text-forest">View World Map</p>
                   <p className="text-xs text-leaf/60">{greetings.length} memories</p>
-                </CardContent>
-              </Card>
-            </Link>
-            
-            <Link href="/settings">
-              <Card className="cursor-pointer hover:shadow-md transition-shadow">
-                <CardContent className="p-4 text-center">
-                  <Settings className="w-6 h-6 text-sage mx-auto mb-2" />
-                  <p className="text-sm font-medium text-forest">Settings</p>
-                  <p className="text-xs text-leaf/60">Customize</p>
                 </CardContent>
               </Card>
             </Link>

@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import gardenImagePath from "@assets/UBC_Botanical_Gardens.jpeg";
-import logoImagePath from "@assets/8BB99201-C740-4D17-8E5E-41A188A7D656 2.png";
+const logoImagePath = "/earthsong-logo.png";
 
 export default function Welcome() {
   const [currentStep, setCurrentStep] = useState(0);

@@ -14,6 +14,11 @@ export { errorHandler, notFoundHandler } from "./middleware/error";
 export function createApp(): express.Application {
   const app = express();
 
+  // So secure cookies and req.protocol match the client when behind a reverse proxy (Replit, etc.)
+  if (env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+  }
+
   // Security middleware - Helmet for security headers
   app.use(helmet({
     contentSecurityPolicy: env.NODE_ENV === 'production' ? {

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Clock, Users, Star, CheckCircle, Sparkles, Heart, Leaf, LogIn } from "lucide-react";
-import logoImagePath from "@assets/8BB99201-C740-4D17-8E5E-41A188A7D656 2.png";
+const logoImagePath = "/earthsong-logo.png";
 
 export default function CourseInvitation() {
   return (
@@ -230,7 +230,7 @@ export default function CourseInvitation() {
                         size="lg" 
                         className="w-full bg-forest hover:bg-forest/90 text-white px-4 py-4 text-base sm:text-lg font-semibold min-h-[56px]"
                       >
-                        Learn About Membership
+                        Enter the Community
                       </Button>
                     </Link>
                   </div>

@@ -64,9 +64,13 @@ export default function Login() {
       setLocation("/courses");
       
     } catch (error: any) {
+      const rawMessage = String(error?.message || "");
+      const friendlyMessage = rawMessage.includes("401:")
+        ? "Invalid email or password."
+        : (error?.message || "Please check your credentials.");
       toast({
         title: "Sign In Failed", 
-        description: error.message || "Please check your credentials.",
+        description: friendlyMessage,
         variant: "destructive",
       });
     }

@@ -7,8 +7,6 @@ import Home from "@/pages/home";
 import Welcome from "@/pages/welcome";
 import ChallengeSimple from "@/pages/challenge-simple";
 import DailyGreeting from "@/pages/daily-greeting";
-import Gallery from "@/pages/gallery";
-import Settings from "@/pages/settings";
 import Donate from "@/pages/donate";
 import Membership from "@/pages/membership";
 import Register from "@/pages/register";
@@ -19,7 +17,7 @@ import ThankYou from "@/pages/thank-you";
 import Community from "@/pages/community";
 import PlantAttunementCircles from "@/pages/plant-attunement-circles";
 import PlantCalendar from "@/pages/plant-calendar";
-import WorldMap from "@/pages/world-map";
+import WorldMapPage from "@/pages/world-map-page";
 import Courses from "@/pages/courses";
 import CourseInvitation from "@/pages/course-invitation";
 import CourseEnrollment from "@/pages/course-enrollment";
@@ -41,9 +39,8 @@ function Router() {
       <Route path="/plant-experience" component={Welcome} />
       <Route path="/welcome" component={Welcome} />
       <Route path="/challenge" component={ChallengeSimple} />
+      <Route path="/plant/:plantNum" component={DailyGreeting} />
       <Route path="/daily-greeting" component={DailyGreeting} />
-      <Route path="/gallery" component={Gallery} />
-      <Route path="/settings" component={Settings} />
       <Route path="/donate" component={Donate} />
       <Route path="/membership" component={Membership} />
       <Route path="/register" component={Register} />
@@ -54,7 +51,7 @@ function Router() {
       <Route path="/community" component={Community} />
       <Route path="/earthsong-circles" component={PlantAttunementCircles} />
       <Route path="/plant-calendar" component={PlantCalendar} />
-      <Route path="/world-map" component={WorldMap} />
+      <Route path="/world-map" component={WorldMapPage} />
       <Route path="/course-invitation" component={CourseInvitation} />
       <Route path="/course-enrollment" component={CourseEnrollment} />
       <Route path="/courses" component={Courses} />

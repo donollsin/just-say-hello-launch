@@ -4,7 +4,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production"]).default("development"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   SESSION_SECRET: z.string().default("development-secret"),
-  PORT: z.string().transform(Number).default("5000"),
+  PORT: z.string().transform(Number).default("3001"),
   EMAIL_FROM: z.string().default("hello@donollsin.com"),
   EMAIL_REPLY_TO: z.string().default("don@donollsin.com"),
 });
@@ -21,7 +21,7 @@ function validateEnv(): Env {
         NODE_ENV: "development" as const,
         DATABASE_URL: process.env.DATABASE_URL || "",
         SESSION_SECRET: "development-secret",
-        PORT: 5000,
+        PORT: 3001,
         EMAIL_FROM: process.env.EMAIL_FROM || "hello@donollsin.com",
         EMAIL_REPLY_TO: process.env.EMAIL_REPLY_TO || "don@donollsin.com",
       };

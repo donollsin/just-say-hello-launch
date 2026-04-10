@@ -1,5 +1,6 @@
-import { PaymentsCommunityPlaceholder } from "@/components/payments-community-placeholder";
+import { Redirect } from "wouter";
 
+/** Community access is soft entry on /membership (email, no checkout). Old /subscribe links land there. */
 export default function Subscribe() {
-  return <PaymentsCommunityPlaceholder />;
+  return <Redirect to="/membership" replace />;
 }

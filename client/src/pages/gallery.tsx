@@ -269,8 +269,7 @@ export default function Gallery() {
                                       {greeting.locationName}
                                     </p>
                                     <p className="text-xs text-leaf/70 truncate">
-                                      Day {greeting.day} • Plant {greeting.plantNumber}
-                                      {distance && distance > 0 && ` • ${distance.toFixed(0)} miles away`}
+                                      {distance && distance > 0 ? `${distance.toFixed(0)} miles away` : '\u00A0'}
                                     </p>
                                   </div>
                                 </div>
@@ -393,10 +392,10 @@ export default function Gallery() {
                     <div className="flex items-center space-x-2 mb-3">
                       <Calendar className="w-4 h-4 text-sage" />
                       <h2 className="font-nature text-lg font-semibold text-forest">
-                        Day {day}
+                        Greetings
                       </h2>
                       <span className="text-sm text-leaf/60">
-                        {dayGreetings.length} plants
+                        {dayGreetings.length} {dayGreetings.length === 1 ? 'greeting' : 'greetings'}
                       </span>
                     </div>
 
@@ -410,11 +409,6 @@ export default function Gallery() {
                           >
                             <div className="p-4 space-y-3">
                               <div className="flex items-center space-x-2 mb-3">
-                                <div className="bg-forest/80 backdrop-blur-sm rounded-full px-3 py-1">
-                                  <span className="text-white text-xs font-medium">
-                                    Day {greeting.day} • Plant {greeting.plantNumber}
-                                  </span>
-                                </div>
                                 {greeting.plantName && (
                                   <span className="text-sm font-medium text-forest">
                                     {greeting.plantName}
@@ -458,7 +452,7 @@ export default function Gallery() {
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle className="text-forest font-nature">
-                {selectedGreeting.locationName ? 'Community Plant Greeting' : `Day ${selectedGreeting.day} - Plant ${selectedGreeting.plantNumber}`}
+                {selectedGreeting.locationName ? 'Community Plant Greeting' : `Plant ${selectedGreeting.day}`}
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
@@ -467,10 +461,6 @@ export default function Gallery() {
                   <div className="flex items-center space-x-2 mb-2">
                     <MapPin className="w-4 h-4 text-sage" />
                     <span>{selectedGreeting.locationName}</span>
-                  </div>
-                  <div className="flex items-center space-x-2 mb-3">
-                    <Calendar className="w-4 h-4 text-sage" />
-                    <span>Day {selectedGreeting.day} • Plant {selectedGreeting.plantNumber}</span>
                   </div>
                 </div>
               )}

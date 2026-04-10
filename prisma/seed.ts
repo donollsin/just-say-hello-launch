@@ -1,4 +1,4 @@
-import { PrismaClient, GroupKind } from "../generated/prisma";
+import { PrismaClient, GroupKind } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
@@ -50,7 +50,24 @@ async function main() {
       })
     ]);
 
-    console.log(`✅ Created ${user1 ? 3 : 0} users`);
+    // Primary demo login used in UI copy / local testing (same password as other seed users).
+    const demoUser = await prisma.user.upsert({
+      where: { email: "demo@earthsong.org" },
+      update: {
+        passwordHash: hashedPassword,
+        subscriptionStatus: "active",
+      },
+      create: {
+        name: "EarthSong Demo Student",
+        email: "demo@earthsong.org",
+        passwordHash: hashedPassword,
+        bio: "Demo account for EarthSong course and community testing.",
+        subscriptionStatus: "active",
+        subscriptionPlan: "monthly",
+      },
+    });
+
+    console.log(`✅ Created/updated demo users (incl. demo@earthsong.org)`);
 
     // Create groups with different kinds
     console.log("Creating groups...");
@@ -227,12 +244,105 @@ async function main() {
 
     console.log(`✅ Created group posts`);
 
+    // Seed plant greetings with location so the World Map has markers
+    console.log("Creating plant greetings for map...");
+    await Promise.all([
+      prisma.plantGreeting.create({
+        data: {
+          userId: user1.id,
+          day: 1,
+          plantNumber: 1,
+          plantName: "Oak",
+          reflection: "A moment of stillness with an old friend.",
+          locationName: "Victoria, BC, Canada",
+          latitude: 48.4284,
+          longitude: -123.3656,
+          isLocationShared: true,
+          isPublic: true,
+        },
+      }),
+      prisma.plantGreeting.create({
+        data: {
+          userId: user2.id,
+          day: 1,
+          plantNumber: 1,
+          plantName: "Sage",
+          reflection: "Gratitude for this healing plant.",
+          locationName: "Barcelona, Spain",
+          latitude: 41.3851,
+          longitude: 2.1734,
+          isLocationShared: true,
+          isPublic: true,
+        },
+      }),
+      prisma.plantGreeting.create({
+        data: {
+          userId: user3.id,
+          day: 2,
+          plantNumber: 2,
+          plantName: "Maple",
+          reflection: "The leaves spoke of autumn.",
+          locationName: "Portland, OR, USA",
+          latitude: 45.5152,
+          longitude: -122.6784,
+          isLocationShared: true,
+          isPublic: true,
+        },
+      }),
+    ]);
+    console.log("✅ Created plant greetings for map");
+
+    // Course + enrollment so /login "Course Student" flow can find /api/my-enrollments.
+    let earthsongCourse = await prisma.course.findFirst({
+      where: { title: "The EarthSong Course" },
+    });
+    if (!earthsongCourse) {
+      earthsongCourse = await prisma.course.create({
+        data: {
+          title: "The EarthSong Course",
+          description:
+            "Introduction to conscious relationship with the plant world — seeded for demo access.",
+          instructorId: user1.id,
+          instructorName: user1.name,
+          isActive: true,
+          totalWeeks: 12,
+        },
+      });
+      await prisma.lesson.create({
+        data: {
+          courseId: earthsongCourse.id,
+          title: "Week 1 — Saying hello",
+          content:
+            "Welcome to the EarthSong Course. Take a breath, notice a plant near you, and offer a simple hello.",
+          weekNumber: 1,
+          isPublished: true,
+        },
+      });
+      console.log("✅ Created The EarthSong Course + first lesson");
+    }
+
+    const existingEnrollment = await prisma.courseEnrollment.findFirst({
+      where: { userId: demoUser.id, courseId: earthsongCourse.id },
+    });
+    if (!existingEnrollment) {
+      await prisma.courseEnrollment.create({
+        data: {
+          userId: demoUser.id,
+          courseId: earthsongCourse.id,
+          currentWeek: 1,
+          isActive: true,
+        },
+      });
+      console.log("✅ Enrolled demo@earthsong.org in The EarthSong Course");
+    }
+
     console.log("✅ Database seeding completed successfully!");
     console.log("🌿 Seeded Plant Elder group.");
     console.log("Seeded groups:");
     console.log(`  - ${plantElderGroup.name} (${plantElderGroup.kind})`);
     console.log(`  - ${oakGroup.name} (${oakGroup.kind})`);
     console.log(`  - ${mushroomGroup.name} (${mushroomGroup.kind})`);
+    console.log("Demo sign-in: demo@earthsong.org / password123");
 
   } catch (error) {
     console.error("❌ Error seeding database:", error);

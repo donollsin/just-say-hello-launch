@@ -14,8 +14,13 @@
     "db:generate": "npx prisma generate",
     "db:migrate": "npx prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
+    "seed": "tsx prisma/seed.ts",
     "test:email": "tsx server/scripts/test-email.ts",
-    "check:email": "tsx server/scripts/check-email-config.ts"
+    "check:email": "tsx server/scripts/check-email-config.ts",
+    "db:clear-greetings": "tsx server/scripts/clear-greetings.ts",
+    "db:backfill-geocode": "tsx server/scripts/backfill-geocode.ts",
+    "db:check-map": "tsx server/scripts/check-map-data.ts",
+    "db:list-map-coords": "tsx server/scripts/list-map-coords.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -92,6 +97,7 @@
     "openid-client": "^6.6.4",
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
+    "pg": "^8.20.0",
     "pigeon-maps": "^0.22.1",
     "prettier": "^3.6.2",
     "prisma": "^6.16.2",
@@ -122,6 +128,7 @@
     "@types/node": "20.16.11",
     "@types/passport": "^1.0.16",
     "@types/passport-local": "^1.0.38",
+    "@types/pg": "^8.20.0",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
     "@types/ws": "^8.5.13",

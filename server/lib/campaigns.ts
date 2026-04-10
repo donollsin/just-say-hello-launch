@@ -114,9 +114,11 @@ export class CampaignManager {
 /**
  * Default campaign configuration for personal outreach
  */
+import { env } from '../config/env.js';
+
 export const defaultCampaignConfig: CampaignConfig = {
   senderName: 'Don Richards',
-  replyToEmail: 'don@earthsong.app',
+  replyToEmail: env.EMAIL_REPLY_TO,
   followUpDelayDays: 3,
   maxFollowUps: 2,
 };

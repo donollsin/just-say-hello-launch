@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Send, Crown } from "lucide-react";
+import { MessageSquare, Send, Leaf } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { getMembershipStatus } from "@/lib/membership";
+import { useAuth } from "@/hooks/useAuth";
 import type { Comment } from "@shared/schema";
 
 interface ReflectionCommentsProps {
@@ -17,17 +18,22 @@ export function ReflectionComments({ greetingId, reflection }: ReflectionComment
   const [newComment, setNewComment] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const membershipStatus = getMembershipStatus();
+  const { isAuthenticated } = useAuth();
+  const numericGreetingId = Number(greetingId);
+  const isPersistableGreeting = Number.isInteger(numericGreetingId);
+  const canPostComments = isAuthenticated && isPersistableGreeting;
 
   // Fetch comments for this greeting
   const { data: comments = [], isLoading } = useQuery({
     queryKey: [`/api/comments/${greetingId}`],
+    enabled: isPersistableGreeting,
     queryFn: async () => {
-      const response = await fetch(`/api/comments/${greetingId}`);
+      const response = await fetch(`/api/comments/${greetingId}`, { credentials: "include" });
       if (!response.ok) throw new Error('Failed to fetch comments');
       return response.json();
     }
   });
+  const visibleComments = isPersistableGreeting ? comments : [];
 
   // Create comment mutation
   const createComment = useMutation({
@@ -35,6 +41,7 @@ export function ReflectionComments({ greetingId, reflection }: ReflectionComment
       const response = await fetch('/api/comments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ greetingId, content })
       });
       if (!response.ok) {
@@ -62,6 +69,14 @@ export function ReflectionComments({ greetingId, reflection }: ReflectionComment
 
   const handleSubmitComment = () => {
     if (!newComment.trim()) return;
+    if (!canPostComments) {
+      toast({
+        title: "Comments are not open yet",
+        description: "Comments stay disabled until your community identity is fully confirmed.",
+        variant: "destructive",
+      });
+      return;
+    }
     createComment.mutate(newComment.trim());
   };
 
@@ -77,12 +92,12 @@ export function ReflectionComments({ greetingId, reflection }: ReflectionComment
         <div className="flex items-center justify-between">
           <h4 className="font-medium text-forest flex items-center">
             <MessageSquare className="w-4 h-4 mr-2" />
-            Community Comments ({comments.length})
+            Community Comments ({visibleComments.length})
           </h4>
-          {!membershipStatus.isActive && (
-            <div className="flex items-center text-xs text-amber-600">
-              <Crown className="w-3 h-3 mr-1" />
-              Members Only
+          {!canPostComments && (
+            <div className="flex items-center text-xs text-leaf/60">
+              <Leaf className="w-3 h-3 mr-1 text-sage" />
+              Comments coming soon
             </div>
           )}
         </div>
@@ -90,17 +105,17 @@ export function ReflectionComments({ greetingId, reflection }: ReflectionComment
         {/* Comment List */}
         {isLoading ? (
           <div className="text-center py-4 text-leaf/60">Loading comments...</div>
-        ) : comments.length === 0 ? (
+        ) : visibleComments.length === 0 ? (
           <div className="text-center py-6 text-leaf/50">
             <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-50" />
             <p>No comments yet</p>
-            {membershipStatus.isActive && (
+            {canPostComments && (
               <p className="text-sm">Be the first to share your thoughts!</p>
             )}
           </div>
         ) : (
           <div className="space-y-2 max-h-40 overflow-y-auto">
-            {comments.map((comment: Comment) => (
+            {visibleComments.map((comment: Comment) => (
               <Card key={comment.id} className="shadow-sm">
                 <CardContent className="p-3">
                   <p className="text-sm text-leaf/80">{comment.content}</p>
@@ -114,7 +129,7 @@ export function ReflectionComments({ greetingId, reflection }: ReflectionComment
         )}
 
         {/* Comment Input - Members Only */}
-        {membershipStatus.isActive ? (
+        {canPostComments ? (
           <div className="space-y-2">
             <Textarea
               placeholder="Share your thoughts about this plant connection..."
@@ -133,21 +148,14 @@ export function ReflectionComments({ greetingId, reflection }: ReflectionComment
             </Button>
           </div>
         ) : (
-          <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-center">
-            <Crown className="w-6 h-6 mx-auto mb-2 text-amber-600" />
-            <p className="text-sm text-amber-800 mb-2">
-              <strong>Member-Only Feature</strong>
+          <div className="p-4 rounded-lg text-center border border-sage/25 bg-[#F6F1E6]/80">
+            <Leaf className="w-6 h-6 mx-auto mb-2 text-forest/70" />
+            <p className="text-sm text-forest font-medium mb-2">
+              Want to leave a note here?
             </p>
-            <p className="text-xs text-amber-700 mb-3">
-              Join our community to comment on plant reflections and connect with fellow nature lovers.
+            <p className="text-xs text-leaf/75 mb-3 leading-relaxed max-w-sm mx-auto">
+              We&apos;re keeping comments off until community identity is stable across entry and refresh.
             </p>
-            <Button 
-              size="sm" 
-              className="bg-amber-600 hover:bg-amber-700 text-white"
-              onClick={() => window.location.href = '/membership'}
-            >
-              Join Community
-            </Button>
           </div>
         )}
       </div>

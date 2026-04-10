@@ -1,4 +1,4 @@
-import { Sprout, Settings, Menu, Camera, Heart, Home, Gift, GraduationCap, Globe, Users, Mail } from "lucide-react";
+import { Sprout, Menu, Camera, Heart, Home, Gift, GraduationCap, Globe, Users, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
@@ -7,12 +7,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { features } from "@/config/features";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 interface NavigationHeaderProps {
   onMenuClick?: () => void;
 }
 
 export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
+  const { state } = useLocalStorage();
+  const hasPlant1 = state.greetings.some((g) => g.day === 1);
+  const hasPlant2 = state.greetings.some((g) => g.day === 2);
+  const hasPlant3 = state.greetings.some((g) => g.day === 3);
+  const nextPlant = !hasPlant1 ? 1 : !hasPlant2 ? 2 : !hasPlant3 ? 3 : null;
   return (
     <>
       {/* Development Preview Banner */}
@@ -47,66 +54,60 @@ export function NavigationHeader({ onMenuClick }: NavigationHeaderProps) {
                   <span>Home</span>
                 </Link>
               </DropdownMenuItem>
+              {features.dailyGreeting && (
+                <DropdownMenuItem asChild>
+                  <Link href={nextPlant ? `/plant/${nextPlant}` : "/world-map?completed=1"} className="flex items-center space-x-2 w-full">
+                    <Camera className="w-4 h-4" />
+                    <span>{nextPlant ? (nextPlant === 1 ? "Say Hello" : `Plant ${nextPlant}`) : "View World Map"}</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {features.worldMap && (
+                <DropdownMenuItem asChild>
+                  <Link href="/world-map" className="flex items-center space-x-2 w-full">
+                    <Globe className="w-4 h-4" />
+                    <span>World Map</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem asChild>
-                <Link href="/plant-experience" className="flex items-center space-x-2 w-full">
-                  <Sprout className="w-4 h-4" />
-                  <span>Plant Experience</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/challenge" className="flex items-center space-x-2 w-full">
-                  <Sprout className="w-4 h-4" />
-                  <span>Challenge Overview</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/daily-greeting" className="flex items-center space-x-2 w-full">
-                  <Camera className="w-4 h-4" />
-                  <span>Daily Greeting</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/gallery" className="flex items-center space-x-2 w-full">
+                <Link href="/membership" className="flex items-center space-x-2 w-full">
                   <Heart className="w-4 h-4" />
-                  <span>Gallery</span>
+                  <span>Enter Community</span>
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/world-map" className="flex items-center space-x-2 w-full">
-                  <Globe className="w-4 h-4" />
-                  <span>World Map</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/groups" className="flex items-center space-x-2 w-full">
-                  <Users className="w-4 h-4" />
-                  <span>Groups</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/courses" className="flex items-center space-x-2 w-full">
-                  <GraduationCap className="w-4 h-4" />
-                  <span>Courses</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/creator-login" className="flex items-center space-x-2 w-full">
-                  <Mail className="w-4 h-4" />
-                  <span>Creator Dashboard</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/donate" className="flex items-center space-x-2 w-full">
-                  <Gift className="w-4 h-4" />
-                  <span>Support Mission</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/settings" className="flex items-center space-x-2 w-full">
-                  <Settings className="w-4 h-4" />
-                  <span>Settings</span>
-                </Link>
-              </DropdownMenuItem>
+              {features.groups && (
+                <DropdownMenuItem asChild>
+                  <Link href="/groups" className="flex items-center space-x-2 w-full">
+                    <Users className="w-4 h-4" />
+                    <span>Groups</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {features.courses && (
+                <DropdownMenuItem asChild>
+                  <Link href="/courses" className="flex items-center space-x-2 w-full">
+                    <GraduationCap className="w-4 h-4" />
+                    <span>Courses</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {features.creatorDashboard && (
+                <DropdownMenuItem asChild>
+                  <Link href="/creator-login" className="flex items-center space-x-2 w-full">
+                    <Mail className="w-4 h-4" />
+                    <span>Creator Dashboard</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {features.supportMission && (
+                <DropdownMenuItem asChild>
+                  <Link href="/donate" className="flex items-center space-x-2 w-full">
+                    <Gift className="w-4 h-4" />
+                    <span>Support Mission</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

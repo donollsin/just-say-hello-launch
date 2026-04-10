@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useRegister } from "@/hooks/useAuth";
+import { enableDemoAccess } from "@/lib/membership";
 import { Home, ArrowRight } from "lucide-react";
 
 const registerSchema = z.object({
@@ -39,20 +40,31 @@ export default function Register() {
   const onSubmit = async (data: RegisterForm) => {
     try {
       await register.mutateAsync(data);
-      
-      // Get the selected plan from URL params
-      const urlParams = new URLSearchParams(window.location.search);
-      const selectedPlan = urlParams.get('plan') || 'monthly';
-      
-      toast({
-        title: "Welcome to the EarthSong Community!",
-        description: "Your account has been created successfully. Setting up your membership...",
+
+      // Soft entry (same spirit as /membership): optional CRM sync, then open community—no paywall.
+      void fetch("/api/contacts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          email: data.email.trim().toLowerCase(),
+          name: data.name.trim(),
+          tags: ["community-interest", "account-registration"],
+          source: "register-page",
+          status: "subscribed",
+          notes: "EarthSong account created (soft community entry)",
+        }),
+      }).catch(() => {
+        /* non-blocking: account + session already succeeded */
       });
-      
-      // Small delay to ensure session is properly set, then redirect
-      setTimeout(() => {
-        setLocation(`/subscribe?plan=${selectedPlan}`);
-      }, 500);
+
+      enableDemoAccess();
+      toast({
+        title: "Welcome in",
+        description: "Your account is ready. Taking you to the community space.",
+      });
+
+      setTimeout(() => setLocation("/community"), 500);
     } catch (error: any) {
       toast({
         title: "Registration Failed",
@@ -77,10 +89,10 @@ export default function Register() {
         <Card className="shadow-lg border-sage/20">
           <CardHeader className="text-center">
             <CardTitle className="font-nature text-2xl text-forest">
-              Join the Community
+              Create your account
             </CardTitle>
             <p className="text-leaf/70">
-              Connect with fellow plant lovers worldwide
+              One step to save your reflections and step into the community—no plans or checkout on this path.
             </p>
           </CardHeader>
           <CardContent>

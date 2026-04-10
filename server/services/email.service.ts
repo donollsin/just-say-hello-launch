@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import { logger } from '../lib/logger.js';
+import { env } from '../config/env.js';
 
 // Make email service optional for local development
 let resend: Resend | null = null;
@@ -25,8 +26,8 @@ export interface EmailTemplate {
 }
 
 export class EmailService {
-  private defaultFrom = 'EarthSong Movement <hello@earthsong.app>';
-  private defaultReplyTo = 'Don <don@earthsong.app>';
+  private defaultFrom = `EarthSong Movement <${env.EMAIL_FROM}>`;
+  private defaultReplyTo = `Don <${env.EMAIL_REPLY_TO}>`;
 
   async sendEmail(template: EmailTemplate): Promise<boolean> {
     if (!resend) {
@@ -305,7 +306,7 @@ export class EmailService {
               </div>
 
               <p style="color: #6b7280; line-height: 1.6; margin: 30px 0 0 0; font-size: 14px; text-align: center;">
-                Need help? Contact us at hello@earthsong.app
+                Need help? Contact us at ${env.EMAIL_FROM}
               </p>
             </div>
 
@@ -762,7 +763,7 @@ export class EmailService {
 
               <!-- CTA Button -->
               <div style="text-align: center; margin: 30px 0;">
-                <a href="mailto:${this.defaultFrom.match(/<(.+)>/)?.[1] || 'hello@earthsong.app'}?subject=Re: Podcast Invitation - ${podcastName}" 
+                <a href="mailto:${this.defaultFrom.match(/<(.+)>/)?.[1] || env.EMAIL_FROM}?subject=Re: Podcast Invitation - ${podcastName}" 
                    style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; text-decoration: none; padding: 15px 30px; border-radius: 8px; font-weight: 600; font-size: 16px;">
                   Let's Connect!
                 </a>
@@ -843,7 +844,7 @@ export class EmailService {
 
               <!-- CTA Button -->
               <div style="text-align: center; margin: 25px 0;">
-                <a href="mailto:${this.defaultFrom.match(/<(.+)>/)?.[1] || 'hello@earthsong.app'}?subject=Re: ${originalSubject}" 
+                <a href="mailto:${this.defaultFrom.match(/<(.+)>/)?.[1] || env.EMAIL_FROM}?subject=Re: ${originalSubject}" 
                    style="display: inline-block; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: #ffffff; text-decoration: none; padding: 12px 25px; border-radius: 6px; font-weight: 600; font-size: 15px;">
                   Reply Here
                 </a>

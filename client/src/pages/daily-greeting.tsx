@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
-import { ArrowLeft, Heart, Leaf, Users, Share2, MapPin, MapPinOff } from "lucide-react";
+import { useLocation, useParams } from "wouter";
+import { ArrowLeft, Heart, Users, Share2, MapPin } from "lucide-react";
 import { NavigationHeader } from "@/components/navigation-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,6 +15,54 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { LocalStorage } from "@/lib/storage";
 import { useToast } from "@/hooks/use-toast";
+import { features } from "@/config/features";
+
+// Intro copy for each plant in the three-hello journey
+const PLANT_INTRO_COPY: Record<number, { title: string; paragraphs: string[] }> = {
+  1: {
+    title: "Plant 1 — Your First Hello",
+    paragraphs: [
+      "Before you begin, take a moment to consider:",
+      "What is your relationship with plants right now?",
+      "Pause and notice a plant near you.",
+      "It might be a tree, a houseplant, moss, or even your morning coffee.",
+      "Offer a simple hello.",
+      "You can say it aloud or silently.",
+      "Then pause.",
+      "Notice what you notice.",
+      "There is no right experience.",
+    ],
+  },
+  2: {
+    title: "Plant 2 — A Moment of Attention",
+    paragraphs: [
+      "Take a little longer this time.",
+      "Look closely at the plant.",
+      "Notice its shape, its colors, the way it holds itself.",
+      "Look at the place it is growing.",
+      "Is it in a room, a garden, a café, or along a street?",
+      "Offer your hello again, noticing your heart and how it feels.",
+      "Pause.",
+      "Pay attention to what you notice.",
+      "There is no right experience.",
+    ],
+  },
+  3: {
+    title: "Plant 3 — A Moment of Presence",
+    paragraphs: [
+      "Choose a third plant.",
+      "Take a moment to fully experience the plant — seeing it, sensing it, being with it.",
+      "Notice its form, its life, and the place it occupies.",
+      "Giving the plant your presence, offer your hello once more.",
+      "Simply rest there.",
+      "Pay attention to what you notice.",
+      "When you're ready, look at the plants around the plant you're with. Say hello to them too.",
+      "There is no right experience.",
+      "Please place your hello for the main plant on the EarthSong World Map. In the reflection, share what you experienced with the main plant, and also what you experienced with the other plants. We've found that writing or sharing it deepens the experience. If you didn't this time, that's okay. When you're ready, saying hello to the plants nearby often brings two realizations: how many plants are there, and that they live in community with each other.",
+      "Join us in acknowledging the plants that sustain life on Earth.",
+    ],
+  },
+};
 
 const plantSuggestions = [
   {
@@ -46,6 +94,9 @@ const plantSuggestions = [
 
 export default function DailyGreeting() {
   const [, setLocation] = useLocation();
+  const params = useParams<{ plantNum?: string }>();
+  // Plant 1–3 from URL; default to 1 when on /daily-greeting
+  const plantNum = Math.min(3, Math.max(1, parseInt(params?.plantNum ?? "1", 10) || 1));
   const { state, addGreeting, advanceToNextDay, updateProgress, syncState } = useLocalStorage();
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
@@ -59,96 +110,18 @@ export default function DailyGreeting() {
   const [selectedGroups, setSelectedGroups] = useState<number[]>([]);
   const [shareWithCommunity, setShareWithCommunity] = useState(false);
   
-  // Location sharing state
+  // City-only location (no geolocation): user types their city for the world map
   const [shareLocation, setShareLocation] = useState(false);
-  const [userLocation, setUserLocation] = useState<{latitude: number; longitude: number; locationName: string} | null>(null);
-  const [locationLoading, setLocationLoading] = useState(false);
+  const [cityName, setCityName] = useState("");
 
   // Sync state on mount to get latest data
   useEffect(() => {
     syncState();
   }, []);
 
-  // Get user's location when they enable location sharing
-  const getCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      toast({
-        title: "Location not supported",
-        description: "Your browser doesn't support location services.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setLocationLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          
-          // Get location name using reverse geocoding
-          const response = await fetch(
-            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
-          );
-          const data = await response.json();
-          
-          // Build location string with city + province/state + country for better context
-          const city = data.city || data.locality || data.localityInfo?.administrative?.[0]?.name;
-          const region = data.principalSubdivision || data.localityInfo?.administrative?.[1]?.name; // Province/State
-          const country = data.countryName || data.countryCode;
-          
-          // Format: "Victoria, BC, Canada" or "Victoria, Canada" if no region
-          let locationParts = [];
-          if (city) locationParts.push(city);
-          if (region) locationParts.push(region);
-          if (country && (!region || locationParts.length < 2)) locationParts.push(country);
-          
-          const locationName = locationParts.length > 0 ? locationParts.join(', ') : 'Your Location';
-          
-          setUserLocation({
-            latitude,
-            longitude,
-            locationName
-          });
-          
-          setLocationLoading(false);
-        } catch (error) {
-          console.error('Error getting location name:', error);
-          setUserLocation({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            locationName: 'Your Location'
-          });
-          setLocationLoading(false);
-        }
-      },
-      (error) => {
-        console.error('Error getting location:', error);
-        setLocationLoading(false);
-        toast({
-          title: "Location access denied",
-          description: "Please allow location access to share your plant greeting location.",
-          variant: "destructive",
-        });
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 300000 // 5 minutes
-      }
-    );
-  };
-
-  // Get location when user enables location sharing
-  useEffect(() => {
-    if (shareLocation && !userLocation) {
-      getCurrentLocation();
-    }
-  }, [shareLocation]);
-
   const { progress } = state;
-  const currentDayGreetings = state.greetings.filter(g => g.day === progress.currentDay);
-  const currentPlantNumber = currentDayGreetings.length + 1;
+  // Use plant from URL as source of truth for this page
+  const currentPlantNumber = plantNum;
   
   // Check if user has completed reflection for today
   // Allow multiple greetings per day - only hide button after saving this specific one
@@ -157,8 +130,9 @@ export default function DailyGreeting() {
 
   
   // Get suggestion for current plant
-  const plantIndex = ((progress.currentDay - 1) * 5 + (currentPlantNumber - 1)) % plantSuggestions.length;
+  const plantIndex = (plantNum - 1) % plantSuggestions.length;
   const currentPlant = plantSuggestions[plantIndex];
+  const introCopy = PLANT_INTRO_COPY[plantNum] ?? PLANT_INTRO_COPY[1];
 
   // Combine reflection parts into a single reflection text
   const getFullReflection = () => {
@@ -168,10 +142,10 @@ export default function DailyGreeting() {
     return parts.join('\n\n');
   };
 
-  // Query for user's groups
+  // Query for user's groups (skipped when groups feature is off — keeps network quiet; UI is hidden)
   const { data: userGroups } = useQuery({
     queryKey: ["/api/groups"],
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && features.groups,
     // Provide mock groups for offline mode
     initialData: isAuthenticated ? undefined : [
       {
@@ -202,17 +176,35 @@ export default function DailyGreeting() {
       // Server supports anonymous greetings (userId nullable)
       return await apiRequest("/api/greetings", "POST", greetingData);
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
       console.log('🎉 Greeting saved successfully:', data);
       setSavedGreetingId(data.id);
-      setShowGroupSharing(true); // Always show group sharing interface
-      console.log('📤 Group sharing interface should now be visible');
+      queryClient.invalidateQueries({ queryKey: ["/api/plant-connections-count"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/map-data"] });
       toast({
         title: "Connection saved!",
-        description: isAuthenticated 
-          ? "Your plant greeting has been saved to the community."
-          : "Your plant greeting has been saved locally. Sign in to share with the community.",
+        description: variables?.isPublic 
+          ? "Your hello has been saved and shared to the World Map."
+          : isAuthenticated 
+            ? "Your plant greeting has been saved to the community."
+            : "Your plant greeting has been saved locally. Sign in to share with the community.",
       });
+      // When shared with global community, redirect to World Map with next plant prompt
+      if (variables?.isPublic) {
+        const day = variables?.day ?? 1;
+        const nextPlant = day < 3 ? day + 1 : null;
+        const completed = day >= 3;
+        const qs = new URLSearchParams({ greetingId: String(data.id) });
+        if (nextPlant) qs.set("nextPlant", String(nextPlant));
+        if (completed) qs.set("completed", "1");
+        const url = `/world-map?${qs.toString()}`;
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/b3155206-788c-44fa-a49a-899883a9271a',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'daily-greeting.tsx:redirect',message:'public share redirect',data:{url,greetingId:String(data.id),isPublic:variables?.isPublic},timestamp:Date.now(),hypothesisId:'H2'})}).catch(()=>{});
+        // #endregion
+        setTimeout(() => setLocation(url), 800);
+      } else if (features.groups) {
+        setShowGroupSharing(true);
+      }
     },
     onError: () => {
       toast({
@@ -249,31 +241,29 @@ export default function DailyGreeting() {
           : `Your plant connection has been shared to ${selectedGroups.length} group(s) locally. Sign in to sync with the community.`,
       });
       
-      // Advance to next day after successful sharing
+      // After group sharing, go to World Map with next plant prompt (same flow as public share)
       setTimeout(() => {
-        console.log('🚀 Advancing to next day from day:', progress.currentDay);
-        if (progress.currentDay < 3) {
-          console.log('📅 Advancing to day:', progress.currentDay + 1);
-          advanceToNextDay();
-          // Ensure state is synced before navigation
-          setTimeout(() => {
-            syncState();
-            console.log('🧭 Navigating to /challenge');
-            setLocation("/challenge");
-          }, 50);
-        } else {
-          console.log('🏁 Completing journey on day 3');
-          // Mark as completed on day 3 and advance to day 4 (completion state)
+        const nextPlant = plantNum < 3 ? plantNum + 1 : null;
+        const completed = plantNum >= 3;
+        const qs = new URLSearchParams();
+        if (nextPlant) qs.set("nextPlant", String(nextPlant));
+        if (completed) qs.set("completed", "1");
+        // #region agent log
+        const hasGreetingId = !!savedGreetingId;
+        fetch('http://127.0.0.1:7242/ingest/b3155206-788c-44fa-a49a-899883a9271a',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'daily-greeting.tsx:groupRedirect',message:'group share redirect',data:{qsString:qs.toString(),savedGreetingId,hasGreetingIdInQs:qs.has('greetingId')},timestamp:Date.now(),hypothesisId:'H5'})}).catch(()=>{});
+        // #endregion
+        if (plantNum < 3) advanceToNextDay();
+        else {
           const currentState = LocalStorage.getAppState();
-          currentState.progress.currentDay = 4; // Move beyond day 3
+          currentState.progress.currentDay = 4;
           currentState.progress.isCompleted = true;
           LocalStorage.saveAppState(currentState);
-          setTimeout(() => {
-            syncState();
-            setLocation("/challenge");
-          }, 50);
         }
-      }, 1000); // Small delay to let the user see the success message
+        setTimeout(() => {
+          syncState();
+          setLocation(`/world-map?${qs.toString()}`);
+        }, 50);
+      }, 1000);
       
       // Invalidate relevant queries only if authenticated
       if (isAuthenticated) {
@@ -304,16 +294,16 @@ export default function DailyGreeting() {
     console.log('✅ About to save greeting with reflection:', fullReflection);
 
     const greetingData = {
-      day: progress.currentDay,
+      day: plantNum,
       plantNumber: currentPlantNumber,
       plantName: plantNameText,
       reflection: fullReflection,
       isPublic: shareWithCommunity, // Only public if user chooses to share
-      // Include location data if user chose to share location
-      latitude: shareLocation && userLocation ? userLocation.latitude.toString() : null,
-      longitude: shareLocation && userLocation ? userLocation.longitude.toString() : null,
-      locationName: shareLocation && userLocation ? userLocation.locationName : null,
-      isLocationShared: shareLocation,
+      // City-only: send city name; server geocodes to lat/lng for the map
+      latitude: null,
+      longitude: null,
+      locationName: shareWithCommunity && cityName.trim() ? cityName.trim() : null,
+      isLocationShared: shareWithCommunity && !!cityName.trim(),
       // Note: userId will be set by server from auth session
     };
     
@@ -322,33 +312,7 @@ export default function DailyGreeting() {
     // Save locally first
     addGreeting(greetingData);
 
-    // 1. Build the combined reflection text for Mighty Networks
-    // (plant name + main reflection + optional insight)
-    const reflectionForCommunity = `
-🌿 *Plant Greeting Reflection* 🌿
-
-**Plant:** ${plantNameText}
-
-**What the plant communicated:**  
-${plantCommunication.trim()}
-
-**Other insights:**  
-${optionalInsights.trim() || "(none)"}
-`.trim();
-
-    // 2. If user checked "Share with Community", redirect them to Mighty Networks
-    if (shareWithCommunity === true) {
-      const postUrl = buildMightyNetworksPostUrl(reflectionForCommunity);
-
-      // Save locally so you don't lose anything on redirect
-      localStorage.setItem("earthsong_last_reflection", reflectionForCommunity);
-
-      // Hard redirect into Mighty Networks
-      window.location.href = postUrl;
-      return; // Exit early to prevent normal flow
-    }
-
-    // Always call the mutation to trigger the group sharing interface
+    // Save greeting via API; when shareWithCommunity is true, isPublic is set and it appears on the World Map
     createGreetingMutation.mutate(greetingData);
 
     // Sync state to ensure immediate updates
@@ -384,13 +348,6 @@ ${optionalInsights.trim() || "(none)"}
 
   const canCompleteDay = isReflectionComplete();
 
-  // Build Mighty Networks create-post URL
-  const buildMightyNetworksPostUrl = (reflectionText: string) => {
-    const base = "https://the-healing-journey-herbal-mentroship.mn.co/share";
-    const encoded = encodeURIComponent(reflectionText);
-    return `${base}?text=${encoded}`;
-  };
-
   return (
     <div className="min-h-screen bg-natural">
       <NavigationHeader />
@@ -399,7 +356,7 @@ ${optionalInsights.trim() || "(none)"}
         {/* Back Button */}
         <Button
           variant="ghost"
-          onClick={() => setLocation("/challenge")}
+          onClick={() => setLocation("/")}
           className="mb-4 text-leaf hover:bg-sage/10"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -409,49 +366,34 @@ ${optionalInsights.trim() || "(none)"}
         {/* Daily Plant Connection */}
         <Card className="shadow-sm border-sage/10 mb-6">
           <CardContent className="p-0">
-            <div className="p-4 border-b border-sage/10">
-              <div className="flex items-center justify-between">
-                <h3 className="font-nature text-lg font-semibold text-forest">Plant Connection</h3>
-                <span className="text-sm text-leaf/60">
-                  Day {progress.currentDay} of 3
-                </span>
-              </div>
-            </div>
-            
             <div className="p-6">
-              <div className="text-center mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-sage/20 to-earth/20 rounded-full shadow-sm flex items-center justify-center border-2 border-sage/30 mx-auto mb-4">
-                  <Leaf className="w-10 h-10 text-forest" />
-                </div>
-                <h4 className="font-nature text-xl font-semibold text-forest mb-2">
-                  Connect with a Plant
+              <div className="mb-6">
+                <p className="text-leaf text-base leading-relaxed mb-4 font-bold">
+                  This experience unfolds through three simple hellos.
+                </p>
+                <h4 className="font-nature text-xl font-semibold text-forest mb-4">
+                  {introCopy.title}
                 </h4>
-                <p className="text-leaf/70 text-sm leading-relaxed">
-                  Find a plant that calls to you - indoors or outdoors. Sit quietly with them and open your heart to connection.
-                </p>
-              </div>
-              
-              {/* Connection Guidance */}
-              <div className="bg-sage/10 rounded-lg p-4 mb-6">
-                <p className="text-sm text-forest text-center italic leading-relaxed">
-                  <strong>Take your time.</strong> This isn't about getting it right - it's about being present with a living being and staying open to whatever unfolds.
-                </p>
-                <p className="text-sm text-forest text-center italic leading-relaxed mt-3">
-                  The act of "Just Say Hello" is really a ritual of re-belonging. Every hello is a stitch in the torn fabric between humans and the living world.
-                </p>
+                <div className="space-y-3 text-leaf text-base leading-relaxed">
+                  {introCopy.paragraphs.map((p, i) => (
+                    <p key={i}>
+                      {plantNum === 1 && i === 1 ? <strong>{p}</strong> : p}
+                    </p>
+                  ))}
+                </div>
               </div>
               
               <div className="space-y-6">
-                {/* Plant Name */}
+                {/* Plant Name — for Plant 3, "Main plant" since they may have greeted neighbors too */}
                 <div>
                   <Label className="block text-sm font-medium text-leaf mb-2">
-                    Plant Name/Type
+                    {plantNum === 3 ? "Main plant name/type" : "Plant Name/Type"}
                   </Label>
                   <Input 
                     value={plantName}
                     onChange={(e) => setPlantName(e.target.value)}
                     className="focus:ring-forest/20 border-sage/20" 
-                    placeholder="e.g., Oak Tree, Peace Lily, Rose Bush..."
+                    placeholder={plantNum === 3 ? "e.g., Oak Tree (the plant you were with)" : "e.g., Oak Tree, Peace Lily, Rose Bush..."}
                   />
                 </div>
                 
@@ -461,14 +403,14 @@ ${optionalInsights.trim() || "(none)"}
                   
                   <div>
                     <Label className="block text-sm font-medium text-leaf mb-2">
-                      What did the plant communicate to you?
+                      What did you notice or feel?
                     </Label>
                     <Textarea 
                       value={plantCommunication}
                       onChange={(e) => setPlantCommunication(e.target.value)}
                       className="resize-none focus:ring-forest/20 border-sage/20" 
                       rows={3} 
-                      placeholder="What feelings, sensations, images, or thoughts came through?"
+                      placeholder={plantNum === 3 ? "Share what you experienced with the other plants." : "You might describe feelings, sensations, images, or thoughts that arose during your hello."}
                       data-testid="input-plant-communication"
                     />
                   </div>
@@ -499,68 +441,28 @@ ${optionalInsights.trim() || "(none)"}
                     />
                     <div className="flex-1">
                       <Label htmlFor="share-with-community" className="text-sm font-medium text-forest cursor-pointer">
-                        Share with the global plant community
+                        Share with the Global Plant Community
                       </Label>
                       <p className="text-xs text-leaf/70 mt-1 leading-relaxed">
-                        Would you like to let this reflection join the chorus of voices on the EarthSong map? Every hello strengthens the web of connection.
+                        Each hello becomes part of a living map of human–plant connection across the Earth.
+                      </p>
+                      <p className="text-xs font-medium text-forest mt-2">
+                        Add your city so your hello appears on the World Map:
+                      </p>
+                      <div className="mt-2">
+                        <Input
+                          value={cityName}
+                          onChange={(e) => setCityName(e.target.value)}
+                          placeholder="e.g. Victoria, BC or London, UK"
+                          className="text-sm border-sage/20 focus:ring-forest/20"
+                          data-testid="input-city-name"
+                        />
+                      </div>
+                      <p className="text-xs text-leaf/60 mt-1">
+                        We only show the city, not your exact location.
                       </p>
                     </div>
                   </div>
-                  
-                  {/* Share with Community Explanation */}
-                  <div className="mt-3 pt-3 border-t border-blue-200/50">
-                    <p className="text-xs font-medium text-forest mb-1">
-                      Share with the Community
-                    </p>
-                    <p className="text-xs text-leaf/70 leading-relaxed">
-                      Your reflection will be copied automatically. When you continue, you'll go to the EarthSong Community to paste and post it. If you're not signed in, Mighty Networks will guide you through a quick login first.
-                    </p>
-                  </div>
-                  
-                  {/* Location Sharing Toggle - only show if sharing with community */}
-                  {shareWithCommunity && (
-                    <div className="mt-4 p-3 bg-sage/5 rounded-lg border border-sage/20">
-                      <div className="flex items-start space-x-3">
-                        <Checkbox
-                          id="share-location"
-                          checked={shareLocation}
-                          onCheckedChange={(checked) => setShareLocation(checked === true)}
-                          className="mt-1"
-                        />
-                        <div className="flex-1">
-                          <Label htmlFor="share-location" className="text-sm font-medium text-forest cursor-pointer flex items-center">
-                            <MapPin className="w-4 h-4 mr-2 text-sage" />
-                            Include my location on the world map
-                          </Label>
-                          <p className="text-xs text-leaf/70 mt-1 leading-relaxed">
-                            Share your location to help others see where plant connections are happening around the world. Your exact location is approximate for privacy.
-                          </p>
-                          
-                          {/* Location Status */}
-                          {shareLocation && (
-                            <div className="mt-2 p-2 bg-white/50 rounded border border-sage/30">
-                              {locationLoading ? (
-                                <div className="flex items-center text-xs text-leaf/60">
-                                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-sage mr-2"></div>
-                                  Getting your location...
-                                </div>
-                              ) : userLocation ? (
-                                <div className="flex items-center text-xs text-leaf/80">
-                                  <MapPin className="w-3 h-3 mr-1 text-sage" />
-                                  <span>{userLocation.locationName}</span>
-                                </div>
-                              ) : (
-                                <div className="flex items-center text-xs text-leaf/60">
-                                  <MapPinOff className="w-3 h-3 mr-1 text-leaf/40" />
-                                  <span>Location not available</span>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 {!canCompleteDay && (plantName.trim() || plantCommunication.trim()) && (
@@ -607,11 +509,16 @@ ${optionalInsights.trim() || "(none)"}
                 🎉 Your Plant Connection is on the Map!
               </h3>
               <p className="text-sm text-leaf/70 max-w-md mx-auto">
-                You've just added your {plantName.trim() || 'plant'} to the global EarthSong community. 
+                You've just added your {plantName.trim() || 'plant'} to the global EarthSong Community.
                 See where your connection appears alongside greetings from plant lovers around the world!
               </p>
               <Button
-                onClick={() => setLocation(`/world-map?greetingId=${savedGreetingId}`)}
+                onClick={() => {
+                  const qs = new URLSearchParams({ greetingId: String(savedGreetingId) });
+                  if (plantNum < 3) qs.set("nextPlant", String(plantNum + 1));
+                  if (plantNum >= 3) qs.set("completed", "1");
+                  setLocation(`/world-map?${qs.toString()}`);
+                }}
                 className="bg-forest text-white hover:bg-forest/90"
               >
                 <MapPin className="w-4 h-4 mr-2" />
@@ -621,8 +528,8 @@ ${optionalInsights.trim() || "(none)"}
           </Card>
         )}
 
-        {/* Group Sharing */}
-        {showGroupSharing && savedGreetingId && (
+        {/* Group Sharing — gated by features.groups */}
+        {features.groups && showGroupSharing && savedGreetingId && (
           <Card className="bg-gradient-to-br from-blue-50 to-sage/10 border-sage/20 mt-6">
             <CardContent className="p-6">
               <div className="text-center mb-4">
@@ -694,29 +601,23 @@ ${optionalInsights.trim() || "(none)"}
                       variant="outline"
                       onClick={() => {
                         setShowGroupSharing(false);
-                        // Advance to next day when skipping
                         setTimeout(() => {
-                          console.log('⏭️ Skipping groups, advancing from day:', progress.currentDay);
-                          if (progress.currentDay < 3) {
-                            console.log('📅 Skip: Advancing to day:', progress.currentDay + 1);
-                            advanceToNextDay();
-                            setTimeout(() => {
-                              syncState();
-                              console.log('🧭 Skip: Navigating to /challenge');
-                              setLocation("/challenge");
-                            }, 50);
-                          } else {
-                            console.log('🏁 Skip: Completing journey on day 3');
+                          const nextPlant = plantNum < 3 ? plantNum + 1 : null;
+                          const completed = plantNum >= 3;
+                          const qs = new URLSearchParams();
+                          if (nextPlant) qs.set("nextPlant", String(nextPlant));
+                          if (completed) qs.set("completed", "1");
+                          if (plantNum < 3) advanceToNextDay();
+                          else {
                             const currentState = LocalStorage.getAppState();
                             currentState.progress.currentDay = 4;
                             currentState.progress.isCompleted = true;
                             LocalStorage.saveAppState(currentState);
-                            setTimeout(() => {
-                              syncState();
-                              console.log('🧭 Skip: Navigating to /challenge');
-                              setLocation("/challenge");
-                            }, 50);
                           }
+                          setTimeout(() => {
+                            syncState();
+                            setLocation(`/world-map?${qs.toString()}`);
+                          }, 50);
                         }, 500);
                       }}
                       data-testid="button-skip-sharing"
@@ -741,7 +642,23 @@ ${optionalInsights.trim() || "(none)"}
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={() => setShowGroupSharing(false)}
+                    onClick={() => {
+                      setShowGroupSharing(false);
+                      const nextPlant = plantNum < 3 ? plantNum + 1 : null;
+                      const completed = plantNum >= 3;
+                      const qs = new URLSearchParams();
+                      if (nextPlant) qs.set("nextPlant", String(nextPlant));
+                      if (completed) qs.set("completed", "1");
+                      if (plantNum < 3) advanceToNextDay();
+                      else {
+                        const currentState = LocalStorage.getAppState();
+                        currentState.progress.currentDay = 4;
+                        currentState.progress.isCompleted = true;
+                        LocalStorage.saveAppState(currentState);
+                      }
+                      syncState();
+                      setLocation(`/world-map?${qs.toString()}`);
+                    }}
                     data-testid="button-skip-sharing-no-groups"
                   >
                     Skip
@@ -763,30 +680,25 @@ ${optionalInsights.trim() || "(none)"}
                 </p>
                 <Button 
                   onClick={() => {
-                    // Advance to next day or complete if on day 3
-                    if (progress.currentDay < 3) {
-                      advanceToNextDay();
-                      // Ensure state is synced before navigation
-                      setTimeout(() => {
-                        syncState();
-                        setLocation("/challenge");
-                      }, 50);
-                    } else {
-                      // Mark as completed on day 3 and advance to day 4 (completion state)
+                    const nextPlant = plantNum < 3 ? plantNum + 1 : null;
+                    const completed = plantNum >= 3;
+                    const qs = new URLSearchParams();
+                    if (nextPlant) qs.set("nextPlant", String(nextPlant));
+                    if (completed) qs.set("completed", "1");
+                    if (plantNum < 3) advanceToNextDay();
+                    else {
                       const currentState = LocalStorage.getAppState();
-                      currentState.progress.currentDay = 4; // Move beyond day 3
+                      currentState.progress.currentDay = 4;
                       currentState.progress.isCompleted = true;
                       LocalStorage.saveAppState(currentState);
-                      setTimeout(() => {
-                        syncState();
-                        setLocation("/challenge");
-                      }, 50);
                     }
+                    syncState();
+                    setLocation(`/world-map?${qs.toString()}`);
                   }}
                   className="bg-forest text-white hover:bg-forest/90 px-8 py-2 font-semibold shadow-lg transition-all duration-200 hover:shadow-xl"
                   data-testid="button-continue-journey"
                 >
-                  {progress.currentDay < 3 ? 'Next Day →' : 'Complete Journey →'}
+                  {plantNum < 3 ? 'Next Plant →' : 'Complete Journey →'}
                 </Button>
               </div>
             </CardContent>

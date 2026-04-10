@@ -34,10 +34,11 @@ import {
   Contact
 } from "@shared/schema";
 import { z } from "zod";
-import { getSessionMiddleware, authenticateUser, requireAuth, requireActiveMembership } from "./auth";
+import { authenticateUser, requireAuth, requireActiveMembership } from "./auth";
 import bcrypt from "bcryptjs";
 import { emailService } from "./services/email.service.js";
 import { env } from "./config/env.js";
+import { geocodePlace } from "./lib/geocode.js";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Security middleware (disabled in development to avoid Vite conflicts)
@@ -83,10 +84,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Request logging
   app.use(requestLogger);
-  
-  // Setup session middleware
-  app.use(getSessionMiddleware());
-  
+
+  // Session is mounted once in server/server.ts (do not mount again here—two stores
+  // caused “logged in” on /api/users/login but missing session on other handlers).
+
   // Health check endpoints
   app.get('/healthz', healthzHandler);
   app.get('/readyz', readyzHandler);
@@ -208,11 +209,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/greetings", async (req, res) => {
     try {
       // Normalize payload for validation and Prisma Decimal compatibility
+      let latitude: string | null = req.body.latitude != null ? String(req.body.latitude) : null;
+      let longitude: string | null = req.body.longitude != null ? String(req.body.longitude) : null;
+      const locationName = req.body.locationName != null ? String(req.body.locationName).trim() : null;
+      const isLocationShared = !!req.body.isLocationShared;
+
+      // City-only location: if user shared location by city name, geocode to get map coordinates
+      if (isLocationShared && locationName && !latitude && !longitude) {
+        const geo = await geocodePlace(locationName);
+        if (geo) {
+          latitude = String(geo.lat);
+          longitude = String(geo.lon);
+        }
+      }
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/b3155206-788c-44fa-a49a-899883a9271a',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'routes.ts:POST /api/greetings',message:'greeting created payload',data:{isLocationShared,locationName,latitude,longitude},timestamp:Date.now(),hypothesisId:'H4'})}).catch(()=>{});
+      // #endregion
+
       const normalized = {
         ...req.body,
         userId: req.session?.userId ?? req.body.userId ?? null,
-        latitude: req.body.latitude != null ? String(req.body.latitude) : null,
-        longitude: req.body.longitude != null ? String(req.body.longitude) : null,
+        latitude,
+        longitude,
+        locationName: (locationName || req.body.locationName) ?? null,
       };
 
       const validatedData = insertPlantGreetingSchema.parse(normalized);
@@ -252,6 +271,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Total plant connections count (ongoing record)
+  app.get("/api/plant-connections-count", async (req, res) => {
+    try {
+      const count = await storage.getPlantGreetingsCount();
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching plant connections count:", error);
+      res.status(500).json({ error: "Failed to fetch count" });
+    }
+  });
+
   // Map data endpoint - only greetings with location data
   app.get("/api/map-data", async (req, res) => {
     try {
@@ -267,7 +297,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           locationName: greeting.locationName,
           day: greeting.day,
           reflection: greeting.reflection,
-          userName: greeting.userName || 'Anonymous',
+          userName: greeting.userName || 'A plant friend',
           userBio: greeting.userBio,
           userId: greeting.userId,
           createdAt: greeting.createdAt
@@ -408,7 +438,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = loginUserSchema.parse(req.body);
       console.log("📝 Validated data:", validatedData);
       
-      const user = await authenticateUser(validatedData.email, validatedData.password);
+      const user = await authenticateUser(
+        validatedData.email.trim().toLowerCase(),
+        validatedData.password
+      );
       console.log("👤 Authentication result:", user ? "SUCCESS" : "FAILED");
       
       if (!user) {
@@ -506,7 +539,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
-      const userId = req.session.userId!; // From requireAuth middleware
+      const userId = req.session.userId!;
       
       // Get the plant greeting and its author to send notification email
       const greeting = await storage.getPlantGreeting(parseInt(greetingId));
@@ -569,41 +602,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error fetching user:", error);
       res.status(500).json({ error: "Failed to fetch user" });
-    }
-  });
-
-  // Comment routes for members only
-  app.get("/api/comments/:greetingId", async (req, res) => {
-    try {
-      const greetingId = parseInt(req.params.greetingId);
-      const comments = await storage.getCommentsByGreeting(greetingId);
-      res.json(comments);
-    } catch (error: any) {
-      console.error("Error fetching comments:", error);
-      res.status(500).json({ error: "Failed to fetch comments" });
-    }
-  });
-
-  app.post("/api/comments", requireAuth, async (req, res) => {
-    try {
-      const { greetingId, content } = req.body;
-
-      // Check if user has active membership for commenting
-      const user = await storage.getUserById(req.session.userId!);
-      if (!user || user.subscriptionStatus !== 'active') {
-        return res.status(403).json({ error: "Active membership required for commenting" });
-      }
-
-      const comment = await storage.createComment({
-        greetingId,
-        userId: req.session.userId!,
-        content
-      });
-
-      res.json(comment);
-    } catch (error: any) {
-      console.error("Error creating comment:", error);
-      res.status(500).json({ error: "Failed to create comment" });
     }
   });
 
@@ -1707,6 +1705,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertContactSchema.parse(req.body);
       const normalizedEmail = validatedData.email.toLowerCase();
+      const ensureCommunityIdentity = async () => {
+        let lightweightUser = await storage.getUserByEmail(normalizedEmail);
+
+        if (!lightweightUser) {
+          lightweightUser = await storage.createUser({
+            email: normalizedEmail,
+            password: `community-entry-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+            name: validatedData.name?.trim() || "Community Member",
+            bio: "Lightweight community preview identity",
+          });
+        }
+
+        req.session.userId = lightweightUser.id;
+        await new Promise<void>((resolve, reject) => {
+          req.session.save((err) => {
+            if (err) reject(err);
+            else resolve();
+          });
+        });
+
+        return lightweightUser;
+      };
       
       // Check if contact already exists
       let existing = await storage.getContactByEmail(normalizedEmail);
@@ -1723,6 +1743,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           status: validatedData.status || existing.status,
           notes: validatedData.notes || existing.notes,
         });
+        await ensureCommunityIdentity();
         res.json({ ...contact, wasUpdated: true });
       } else {
         // Create new contact - handle race condition if another request created it
@@ -1731,6 +1752,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             ...validatedData,
             email: normalizedEmail
           });
+          await ensureCommunityIdentity();
           res.json({ ...contact, wasUpdated: false });
         } catch (createError: any) {
           // If unique constraint error, contact was created by another request - fetch and update it
@@ -1747,6 +1769,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 status: validatedData.status || existing.status,
                 notes: validatedData.notes || existing.notes,
               });
+              await ensureCommunityIdentity();
               res.json({ ...contact, wasUpdated: true });
             } else {
               throw createError; // Re-throw if we can't find it

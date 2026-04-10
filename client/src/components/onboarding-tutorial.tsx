@@ -90,13 +90,14 @@ const tutorialSteps: TutorialStep[] = [
   },
   {
     id: "membership",
-    title: "Full Community Access",
-    description: "Unlock all features and support plant conservation",
+    title: "The community space",
+    description: "A soft next step after the map—not a feed, a field of small hellos",
     icon: <Heart className="w-8 h-8 text-forest" />,
-    content: "Membership ($20/month or $90/year) gives you full access to community features, plant communication calendar, member discussions, and directly supports plant conservation efforts worldwide.",
-    actionText: "View Membership",
+    content:
+      "When you are ready, you can enter with your email—no pricing wall here. Read reflections, stay in touch, and explore at your own pace.",
+    actionText: "Enter the Community",
     actionPath: "/membership",
-    highlight: "Join the Community"
+    highlight: "Enter the Community"
   }
 ];
 

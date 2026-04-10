@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -54,6 +53,7 @@ model PlantGreeting {
   plantName        String?
   plantNumber      Int
   userId           Int?
+  creatorDisplayName String?  @map("creator_display_name") // Optional first name for map; if blank we show "A plant friend"
   comments         Comment[]
   user             User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
