@@ -65,12 +65,16 @@ export default function WorldMap() {
   const completed = urlParams.get('completed') === '1'; // Just finished Plant 3
   const isGroupFiltered = !!groupId;
 
-  // When dialog closes, clear greetingId/nextPlant/completed from URL so the popup doesn’t reopen on next visit or Back
+  // When dialog closes, clear only the focused greeting id.
+  // Keep nextPlant/completed in the URL so the map still offers a clear way
+  // back into the journey after the user dismisses the greeting dialog.
   const handleDialogOpenChange = (open: boolean) => {
     setIsDialogOpen(open);
     if (!open && (focusGreetingId || nextPlant || urlParams.get('completed'))) {
       const keep = new URLSearchParams();
       if (groupsMapUiEnabled && groupId) keep.set('groupId', groupId);
+      if (nextPlant) keep.set('nextPlant', nextPlant);
+      if (completed) keep.set('completed', '1');
       setLocation('/world-map' + (keep.toString() ? `?${keep.toString()}` : ''));
     }
   };

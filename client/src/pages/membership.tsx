@@ -33,19 +33,19 @@ export default function Membership() {
       icon: <Globe className="w-5 h-5 text-forest" />,
       title: "Same map, more context",
       description:
-        "Every marker is a real hello—a pause with a plant somewhere on Earth. This space is for staying with that feeling after you leave the map.",
+        "Every marker is a real hello. This space lets you stay with it a little longer.",
     },
     {
       icon: <Users className="w-5 h-5 text-forest" />,
       title: "You're in good company",
       description:
-        "Others are noticing plants the same way you are: quietly, in their own neighborhoods. No pressure to perform—just people remembering they belong to the living world.",
+        "Others are doing this quietly, in their own places. No performance—just remembering.",
     },
     {
       icon: <BookOpen className="w-5 h-5 text-forest" />,
       title: "Reflections, when you're ready",
       description:
-        "Read shared reflections and conversation as it grows. Nothing here needs to be rushed.",
+        "A place to share what you notice, when it feels natural.",
     },
   ];
 
@@ -164,13 +164,22 @@ export default function Membership() {
 
         <div className="text-center max-w-2xl mx-auto mb-10 space-y-5">
           <h1 className="font-nature text-3xl md:text-4xl font-bold text-forest tracking-tight">
-            Step inside the EarthSong Community
+            EarthSong Community
           </h1>
           <p className="text-leaf/80 text-lg leading-relaxed">
-            If you&apos;ve already spent a moment with the map, you&apos;ve felt what this is: not a feed, but a field of small hellos across the world. This screen is the next gentle step—same rhythm, same tone.
+            As people begin saying hello to plants, something is happening.
           </p>
           <p className="text-forest/75 text-base font-medium leading-relaxed">
-            There is no checkout here. Tap below when you&apos;re ready; we&apos;ll only ask for your email so you can browse and stay in touch.
+            We are discovering each other.
+          </p>
+          <p className="text-leaf/80 text-lg leading-relaxed">
+            The EarthSong Community is where these simple acts begin to grow, into conversation, shared noticing, and, over time, real connection.
+          </p>
+          <p className="text-leaf/80 text-lg leading-relaxed">
+            What begins as a single hello can become a living network, people reconnecting with plants, and with each other.
+          </p>
+          <p className="text-forest/80 text-lg font-medium leading-relaxed">
+            Join the EarthSong Community.
           </p>
         </div>
 
@@ -205,10 +214,10 @@ export default function Membership() {
             </p>
           )}
           <p className="text-leaf/80 text-base leading-relaxed max-w-lg mx-auto">
-            This is an early preview. You&apos;re stepping into something that&apos;s just beginning to take shape.
+            This is an early preview.
           </p>
           <p className="text-leaf/80 text-base leading-relaxed max-w-lg mx-auto">
-            Enter your email to step into the community…
+            Enter your email to step into the community.
           </p>
           <Button
             size="lg"

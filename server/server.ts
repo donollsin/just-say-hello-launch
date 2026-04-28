@@ -35,6 +35,7 @@ export function createApp(): express.Application {
       },
     } : false, // Disable CSP in development to avoid Vite conflicts
     crossOriginEmbedderPolicy: false,
+    hsts: env.NODE_ENV === 'production',
   }));
 
   // CORS configuration
