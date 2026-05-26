@@ -214,7 +214,7 @@ export default function Membership() {
             </p>
           )}
           <p className="text-leaf/80 text-base leading-relaxed max-w-lg mx-auto">
-            This is an early preview.
+            You are welcome here.
           </p>
           <p className="text-leaf/80 text-base leading-relaxed max-w-lg mx-auto">
             Enter your email to step into the community.

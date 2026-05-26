@@ -9,11 +9,11 @@ export const features = {
   dailyGreeting: true,
   gallery: true,
   worldMap: true,
-  supportMission: true,
-  settings: true,
+  supportMission: false,
+  settings: false,
 
   // Hidden for launch; code remains, not linked in nav or home
-  community: false,
+  community: true,
   earthsongCircles: false,
   plantCalendar: false,
   contactImport: false,

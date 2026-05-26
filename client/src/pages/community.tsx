@@ -224,10 +224,10 @@ export default function Community() {
           <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-4 mb-4">
             <div className="flex items-center space-x-2 mb-2">
               <Crown className="w-4 h-4 text-amber-600" />
-              <span className="text-sm font-medium text-amber-800">Preview Access Active</span>
+              <span className="text-sm font-medium text-amber-800">Community Access Active</span>
             </div>
             <p className="text-xs text-amber-700">
-              You're viewing an early preview of the community space while we keep building the full experience.
+              You're in the community space.
             </p>
           </div>
         )}

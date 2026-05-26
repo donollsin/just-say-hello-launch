@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PlantMapCanvas } from "@/components/plant-map-canvas";
-import { ArrowLeft, MapPin, Leaf, Users, Globe, X, MessageCircle, User, Filter, Sprout } from "lucide-react";
+import { ArrowLeft, MapPin, Leaf, Users, Globe, X, MessageCircle, User, Filter, Sprout, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -184,6 +184,9 @@ export default function WorldMap() {
   const mapDataRef = useRef(mapDataPlottable);
   mapDataRef.current = mapDataPlottable;
 
+  const zoomInMap = () => setMapZoom((prev) => Math.min(prev + 1, 18));
+  const zoomOutMap = () => setMapZoom((prev) => Math.max(prev - 1, 1));
+
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const media = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -259,7 +262,7 @@ export default function WorldMap() {
       setSelectedGroupPost(null);
       setIsDialogOpen(true);
       setMapCenter([Number(target.latitude), Number(target.longitude)]);
-      setMapZoom(10);
+      setMapZoom(12);
     }
   }, [focusGreetingId, individualData, effectiveViewMode, groupsMapUiEnabled]);
 
@@ -305,7 +308,7 @@ export default function WorldMap() {
     }
     setIsDialogOpen(true);
     setMapCenter([item.latitude, item.longitude]);
-    setMapZoom(10);
+    setMapZoom(12);
   };
 
   const formatDate = (dateString: string) => {
@@ -424,13 +427,6 @@ export default function WorldMap() {
                     <Users className="w-5 h-5 text-forest" />
                     <span className="font-medium">Enter the community</span>
                     <span className="text-xs text-leaf/70">Soft next step—email, no checkout</span>
-                  </Button>
-                </Link>
-                <Link href="/course-invitation">
-                  <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2 border-sage/40 hover:bg-sage/10">
-                    <Leaf className="w-5 h-5 text-forest" />
-                    <span className="font-medium">Learn deeper connection</span>
-                    <span className="text-xs text-leaf/70">Courses & plant wisdom</span>
                   </Button>
                 </Link>
               </div>
@@ -609,6 +605,28 @@ export default function WorldMap() {
             ) : (
               <MapErrorBoundary>
                 <div className="h-96 md:h-[500px] relative overflow-hidden rounded-b-lg">
+                  <div className="absolute right-3 top-3 z-20 flex flex-col gap-2">
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="outline"
+                      onClick={zoomInMap}
+                      className="h-10 w-10 rounded-full border-sage/30 bg-white/95 text-forest shadow-md hover:bg-white"
+                      aria-label="Zoom in on map"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="outline"
+                      onClick={zoomOutMap}
+                      className="h-10 w-10 rounded-full border-sage/30 bg-white/95 text-forest shadow-md hover:bg-white"
+                      aria-label="Zoom out on map"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </Button>
+                  </div>
                   {isHoverCapable && hoveredMarker && !isDialogOpen && (
                     <div className="absolute top-3 left-3 z-20 pointer-events-none max-w-xs rounded-md border border-sage/20 bg-white/95 shadow-md backdrop-blur-sm px-3 py-2">
                       <p className="text-sm font-semibold text-forest leading-tight">
