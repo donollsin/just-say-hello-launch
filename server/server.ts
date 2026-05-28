@@ -41,7 +41,7 @@ export function createApp(): express.Application {
   // CORS configuration
   app.use(cors({
     origin: env.NODE_ENV === 'production' 
-      ? (process.env.CORS_ORIGIN?.split(",") || false)
+      ? (process.env.CORS_ORIGIN?.split(",") || process.env.CORS_ORIGINS?.split(",") || false)
       : (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
           // Development: allow localhost and Replit origins
           if (!origin) return callback(null, true);
