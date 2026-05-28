@@ -229,7 +229,22 @@ export class PrismaStorage implements IStorage {
   }
 
   async createPlantGreeting(greeting: InsertPlantGreeting): Promise<PlantGreeting> {
-    return await prisma.plantGreeting.create({ data: greeting });
+    return await prisma.plantGreeting.create({
+      data: {
+        userId: greeting.userId ?? null,
+        day: greeting.day,
+        plantNumber: greeting.plantNumber,
+        plantName: greeting.plantName ?? null,
+        photoPath: greeting.photoPath ?? null,
+        reflection: greeting.reflection ?? null,
+        latitude: greeting.latitude != null ? String(greeting.latitude) : null,
+        longitude: greeting.longitude != null ? String(greeting.longitude) : null,
+        locationName: greeting.locationName ?? null,
+        isLocationShared: greeting.isLocationShared ?? false,
+        isPublic: greeting.isPublic ?? true,
+        creatorDisplayName: greeting.creatorDisplayName ?? null,
+      },
+    });
   }
 
   async getPlantGreetingsByDay(day: number): Promise<PlantGreeting[]> {

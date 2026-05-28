@@ -40,20 +40,20 @@ model User {
 }
 
 model PlantGreeting {
-  id               Int       @id @default(autoincrement())
-  day              Int
-  reflection       String?
-  latitude         Decimal?  @db.Decimal(10, 8)
-  longitude        Decimal?  @db.Decimal(11, 8)
-  createdAt        DateTime  @default(now())
-  isLocationShared Boolean   @default(false)
-  isPublic         Boolean   @default(true)
-  locationName     String?
-  photoPath        String?
-  plantName        String?
-  plantNumber      Int
-  userId           Int?
-  creatorDisplayName String?  @map("creator_display_name") // Optional first name for map; if blank we show "A plant friend"
+  id                 Int       @id @default(autoincrement())
+  day                Int
+  reflection         String?
+  latitude           Decimal?  @db.Decimal(10, 8)
+  longitude          Decimal?  @db.Decimal(11, 8)
+  createdAt          DateTime  @default(now()) @map("created_at")
+  isLocationShared   Boolean   @default(false) @map("is_location_shared")
+  isPublic           Boolean   @default(true) @map("is_public")
+  locationName       String?   @map("location_name")
+  photoPath          String?   @map("photo_path")
+  plantName          String?   @map("plant_name")
+  plantNumber        Int       @map("plant_number")
+  userId             Int?      @map("user_id")
+  creatorDisplayName String?   @map("creator_display_name") // Optional first name for map; if blank we show "A plant friend"
   comments         Comment[]
   user             User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
