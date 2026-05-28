@@ -11,7 +11,7 @@ export const config = {
   sessionTtl: 7 * 24 * 60 * 60 * 1000, // 1 week
   
   // CORS Configuration
-  corsOrigins: process.env.CORS_ORIGINS?.split(',') || ['http://localhost:3000', 'http://localhost:5000'],
+  corsOrigins: process.env.CORS_ORIGINS?.split(',') || ['http://localhost:3001', 'http://localhost:3000', 'http://localhost:5000'],
   
   // External APIs
   openaiApiKey: process.env.OPENAI_API_KEY,
