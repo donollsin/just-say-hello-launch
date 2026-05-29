@@ -8,7 +8,7 @@ import { testConnection } from "./lib/db";
 import { getSessionMiddleware } from "./auth";
 import { healthzHandler, readyzHandler } from "./routes/health";
 import apiRoutes from "./routes/index";
-import { registerRoutes } from "./routes";
+import { registerLaunchRoutes } from "./launch-routes";
 export { errorHandler, notFoundHandler } from "./middleware/error";
 
 export function createApp(): express.Application {
@@ -71,8 +71,8 @@ export function createApp(): express.Application {
   // API routes
   app.use('/api', apiRoutes);
 
-  // Register main authentication and application routes
-  registerRoutes(app);
+  // Launch API routes (greetings, map, contacts, comments)
+  registerLaunchRoutes(app);
 
   return app;
 }
